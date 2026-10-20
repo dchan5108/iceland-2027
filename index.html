@@ -651,10 +651,33 @@ let SHCF={};
 /* 開啟記錄：隨機裝置代號（只存喺呢部機）、版本、裝置類型；預覽模式同本機檔案唔記 */
 function visitQ(){try{if(location.protocol==="file:"&&!window.__VLOG)return "";const h=location.hash.replace("#",""),q=new URLSearchParams(location.search);if(/^dt5x-/.test(h))return "";
   try{const rl=+sessionStorage.getItem("iceland-sync-rl")||0;if(Date.now()-rl<20000)return ""}catch(e){}
-  const m=localStorage.getItem("iceland-mode"),r=localStorage.getItem("iceland-sync-user")?localStorage.getItem("iceland-role"):"",v=r==="owner"?"own":r==="admin"?"dt":(h==="n8f3"||q.has("n8f3")||m==="r")?"real":"pub";
+  const m=localStorage.getItem("iceland-mode"),r=localStorage.getItem("iceland-key")?localStorage.getItem("iceland-role"):"",v=r==="owner"?"own":r==="admin"?"dt":(h==="n8f3"||q.has("n8f3")||m==="r")?"real":"pub";
   let id=localStorage.getItem("iceland-dev");if(!/^[a-z0-9]{4,12}$/.test(id||"")){id=Math.random().toString(36).slice(2,8).replace(/[^a-z0-9]/g,"x").padEnd(6,"x");localStorage.setItem("iceland-dev",id)}
   const u=navigator.userAgent||"",t=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?(/Mobile/.test(u)?"Android 手機":"Android 平板"):/Macintosh/.test(u)?(navigator.maxTouchPoints>1?"iPad":"Mac"):/Windows/.test(u)?"Windows":"其他";
   return "&lv="+v+"&ld="+id+"&lm="+encodeURIComponent(t)}catch(e){return ""}}
+/* 秘密連結：網址 # 後面係 12 個字嘅鑰匙 → 解開網頁入面加密咗嘅私人資料，並記住呢部機嘅身分（管理者／終極管理者）。
+   鑰匙唔會寫喺網頁；打開後即刻由網址列清走。 */
+const PRIVBOX=null;
+async function privUnlock(){try{
+  const h=location.hash.replace("#","");let key=null,fromHash=false;
+  if(/^[a-z0-9]{12}$/.test(h)){key=h;fromHash=true}else key=localStorage.getItem("iceland-key");
+  const su=localStorage.getItem("iceland-sync-user");
+  if(su&&su!=="key"){["iceland-sync-user","iceland-sync-pass","iceland-role"].forEach(k=>localStorage.removeItem(k))}
+  const wipe=()=>{["iceland-key","iceland-role","iceland-sync-user","iceland-sync-pass"].forEach(k=>localStorage.removeItem(k));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^iceland-priv-\d+$/.test(k))localStorage.removeItem(k)}};
+  if(!key){if(!localStorage.getItem("iceland-key"))wipe();return}
+  if(!PRIVBOX||!window.crypto||!crypto.subtle)return;
+  const b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),enc=new TextEncoder();
+  const km=await crypto.subtle.importKey("raw",enc.encode(key),"PBKDF2",false,["deriveKey"]);
+  const wk=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(PRIVBOX.salt),iterations:PRIVBOX.it,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  let raw=null,role="";for(const r of ["owner","admin"]){const w=PRIVBOX.w[r];if(!w)continue;try{raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:b(w.iv)},wk,b(w.ct));role=r;break}catch(e){}}
+  if(fromHash)history.replaceState(null,"",location.pathname+location.search);
+  if(!raw){if(!fromHash)wipe();return}
+  const dk=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+  const pt=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b(PRIVBOX.iv)},dk,b(PRIVBOX.ct)));
+  const N=40000;let i=0;for(;i*N<pt.length;i++)localStorage.setItem("iceland-priv-"+i,pt.slice(i*N,(i+1)*N));for(let j=i;j<i+10;j++)localStorage.removeItem("iceland-priv-"+j);
+  localStorage.setItem("iceland-key",key);localStorage.setItem("iceland-role",role);localStorage.setItem("iceland-sync-user","key");localStorage.setItem("iceland-sync-pass",key);
+  if(localStorage.getItem("iceland-mode")==="r")localStorage.removeItem("iceland-mode");
+}catch(e){}}
 function __load(cb){
   const KEY="iceland-content-cache",fin={v:false};
   const done=c=>{try{SHCF=(c&&c.cf&&typeof c.cf==="object")?c.cf:{}}catch(e){SHCF={}};let o={};try{o={stays:c&&c.stays?OVR_STAY(c.stays):null,tips:c&&c.tips?OVR_TIPS(c.tips):null,plan:c&&c.plan?c.plan:null}}catch(e){o={}}cb(o)};
@@ -862,24 +885,24 @@ const REAL_KEY="n8f3",OFS=0;const isRealUrl=()=>{try{return location.hash.replac
 let REAL=isRealUrl();try{if(REAL)store.set("iceland-mode","r");else REAL=store.get("iceland-mode")==="r"}catch(e){}
 /* Dorcas & Tebe version (private link #dt5x): real times plus their own days before the group trip */
 const DT_KEY="dt5x";const isDtUrl=()=>{try{return location.hash.replace("#","")===DT_KEY||new URLSearchParams(location.search).has(DT_KEY)}catch(e){return false}};
-/* 管理者／終極管理者：由登入決定（伺服器確認咗嘅身分存喺 iceland-role），唔再靠網址
-   ?dt5x 只會打開登入框 */
-const ROLE=(()=>{try{return localStorage.getItem("iceland-sync-user")&&localStorage.getItem("iceland-sync-pass")?(localStorage.getItem("iceland-role")||""):""}catch(e){return ""}})();
+/* 管理者／終極管理者：由秘密連結決定（解開咗私人資料先算） */
+const ROLE=(()=>{try{return localStorage.getItem("iceland-key")?(localStorage.getItem("iceland-role")||""):""}catch(e){return ""}})();
 let OWNER=ROLE==="owner";let DT=OWNER||ROLE==="admin";if(DT)REAL=true;
 try{const m=localStorage.getItem("iceland-mode");if(m==="d"||m==="o")localStorage.removeItem("iceland-mode")}catch(e){}
 /* view-only preview of the other versions, reachable only from the Dorcas & Tebe link; nothing is saved while previewing */
-const PV=(()=>{try{if(!(localStorage.getItem("iceland-sync-user")&&localStorage.getItem("iceland-role")))return "";const h=location.hash.replace("#","");return h==="dt5x-pub"?"pub":h==="dt5x-real"?"real":""}catch(e){return ""}})();
+const PV=(()=>{try{if(!(localStorage.getItem("iceland-key")&&localStorage.getItem("iceland-role")))return "";const h=location.hash.replace("#","");return h==="dt5x-pub"?"pub":h==="dt5x-real"?"real":""}catch(e){return ""}})();
 if(PV){REAL=PV==="real";DT=false;OWNER=false;store.set=()=>{}}
 const HASH0=location.hash;
 window.addEventListener("hashchange",()=>{const h=location.hash.replace("#","");if(location.hash===HASH0)return;
-  if(h==="dt5x"){if(!DT)loginOpen();return}
+  if(h==="dt5x")return;
+  if(/^[a-z0-9]{12}$/.test(h)){location.reload();return}
   if(h==="n8f3"){try{localStorage.setItem("iceland-mode","r")}catch(e){}location.reload()}
   else if(h==="dt5x-pub"||h==="dt5x-real")location.reload()});
 const DTO="只限 Dorcas & Tebe";
 /* ---- optional shared sync through a Google Sheet + Apps Script web app (set up under ⋯ 工具) ----
    synced: booking ticks, free-cancel dates, pre-departure checklist, emergency numbers, budget (incl. who paid) */
 const SYNC={user:store.get("iceland-sync-user")||"",pass:store.get("iceland-sync-pass")||"",url:"",ready:0,boot:1};SYNC.url=(!PV&&SYNC.user&&SYNC.pass)?CONTENT_URL:"";setTimeout(()=>{SYNC.boot=0},0);
-const SYNCRX=/^iceland-(bkc|bcancel|pre|emer|pack|edit|budget-v\d+|edit-d\d+|edit-base-d\d+|shift-d-?\d+|edit-log-[\w-]+|stayinfo-\d+|cf|recp|upts|priv-\d+|devnames|txt-(notes-d\d+|tip-[\w%.-]+|sp-\w+|opt-[\w-]+|rec-d\d+))$/;
+const SYNCRX=/^iceland-(bkc|bcancel|pre|emer|pack|edit|budget-v\d+|edit-d\d+|edit-base-d\d+|shift-d-?\d+|edit-log-[\w-]+|stayinfo-\d+|cf|recp|upts|devnames|txt-(notes-d\d+|tip-[\w%.-]+|sp-\w+|opt-[\w-]+|rec-d\d+))$/;
 let SYNCT={};try{SYNCT=JSON.parse(localStorage.getItem("iceland-sync-t")||"{}")}catch(e){}
 const syncQ=new Set();let syncTm=null,SYNCST={s:"",m:""};
 const hhmm=()=>new Date().toLocaleTimeString("zh-HK",{hour:"2-digit",minute:"2-digit",hour12:false});
@@ -889,7 +912,7 @@ if(!PV){const _get=store.get,_set=store.set;store.set=(k,v)=>{const old=_get(k);
 /* 程式自己改嘅同步資料（例如自動清走舊改動）：開機時都要記低，等佢上載一次，其他機唔會再收返舊版 */
 function syncMark(k){if(!SYNC.url||!SYNCRX.test(k))return;SYNCT[k]=Date.now();try{localStorage.setItem("iceland-sync-t",JSON.stringify(SYNCT))}catch(e){}syncQ.add(k);clearTimeout(syncTm);syncTm=setTimeout(syncPush,1500)}
 /* 登出：清走登入、身分同私人資料（行程改動等共用資料保留，下次登入再同步） */
-function logoutLocal(){try{sessionStorage.removeItem("iceland-login-msg")}catch(e){}try{["iceland-sync-user","iceland-sync-pass","iceland-role"].forEach(k=>localStorage.removeItem(k));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^iceland-priv-\d+$/.test(k))localStorage.removeItem(k)}}catch(e){}}
+function logoutLocal(){try{sessionStorage.removeItem("iceland-login-msg")}catch(e){}try{["iceland-sync-user","iceland-sync-pass","iceland-role","iceland-key"].forEach(k=>localStorage.removeItem(k));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^iceland-priv-\d+$/.test(k))localStorage.removeItem(k)}}catch(e){}}
 /* 登入框（公開版／真實版都有個細細嘅「登入」） */
 function loginOpen(){if(document.querySelector("dialog.logindlg"))return;const d=document.createElement("dialog");d.className="logindlg";
   d.innerHTML=`<form method="dialog" id="lg-form"><h3>登入</h3><label>用戶名<input type="text" id="lg-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label>密碼<input type="password" id="lg-pass" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><p class="rhint" id="lg-msg"></p><div class="row"><button type="submit" class="mini">登入</button><button type="button" class="mini" id="lg-cancel">取消</button></div></form>`;
@@ -902,10 +925,10 @@ async function syncPush(){if(!SYNC.url||!SYNC.ready||!syncQ.size)return;const it
   catch(e){items.forEach(x=>syncQ.add(x.key));syncSt("bad","上載失敗（冇網絡？），改動留喺呢部機，稍後再試")}}
 async function syncPull(){if(!SYNC.url)return;syncSt("","同步中…");
   try{const r=await fetch(SYNC.url,{method:"POST",body:JSON.stringify({op:"pull",u:SYNC.user,k:SYNC.pass})}),j=await r.json();
-    if(j.err==="pass"){logoutLocal();try{sessionStorage.setItem("iceland-login-msg",j.sv?(j.cfg&&(!j.cfg.user||!j.cfg.pass)?"登入失敗：Apps Script 搵唔到 "+[!j.cfg.user&&"USER",!j.cfg.pass&&"PASS"].filter(Boolean).join("、")+"（要喺同一個 Apps Script 專案嘅「指令碼屬性」設定）":"登入失敗：用戶名或者密碼唔啱（留意大細楷）"+(j.cfg&&!j.cfg.owner?"。Apps Script 未設定 owner，暫時只可以用 PASS 登入":"")):"登入失敗：Google Sheet 嘅 Apps Script 仲係舊版。請貼上新程式碼，再「管理部署 → 編輯 → 新版本」。舊版只接受 PASS，唔接受 owner 密碼。")}catch(e){}if(ROLE||sessionStorage.getItem("iceland-login-try"))location.reload();else syncSt("bad","通關密碼唔啱");return}
+    if(j.err==="pass"){syncSt("bad","共用同步未連到：Apps Script 未認得呢條連結（要更新 private.gs 再部署新版本）");return}
+    if(0){try{sessionStorage.setItem("iceland-login-msg",j.sv?(j.cfg&&(!j.cfg.user||!j.cfg.pass)?"登入失敗：Apps Script 搵唔到 "+[!j.cfg.user&&"USER",!j.cfg.pass&&"PASS"].filter(Boolean).join("、")+"（要喺同一個 Apps Script 專案嘅「指令碼屬性」設定）":"登入失敗：用戶名或者密碼唔啱（留意大細楷）"+(j.cfg&&!j.cfg.owner?"。Apps Script 未設定 owner，暫時只可以用 PASS 登入":"")):"登入失敗：Google Sheet 嘅 Apps Script 仲係舊版。請貼上新程式碼，再「管理部署 → 編輯 → 新版本」。舊版只接受 PASS，唔接受 owner 密碼。")}catch(e){}if(ROLE||sessionStorage.getItem("iceland-login-try"))location.reload();else syncSt("bad","通關密碼唔啱");return}
     if(j.err){syncSt("bad","同步出錯："+j.err);return}
-    {const nr=j.role===undefined?"admin":(j.role||"");try{sessionStorage.removeItem("iceland-login-try")}catch(e){}if(nr!==ROLE){localStorage.setItem("iceland-role",nr);if(nr)try{sessionStorage.setItem("iceland-login-msg",nr==="owner"?"已登入：終極管理者版":"已登入：管理者版")}catch(e){}location.reload();return}}
-    const D=j.data||{};let ch=0,chp=0;
+    const D=j.data||{};let ch=0,chp=0;for(const k in D)if(/^iceland-priv-/.test(k))delete D[k];
     for(const k in D){if(!SYNCRX.test(k))continue;const x=D[k];const pv=/^iceland-priv-\d+$/.test(k);if(+x.t>(SYNCT[k]||0)||(pv&&localStorage.getItem(k)!==x.v&&!(x.v===""&&localStorage.getItem(k)==null))){if(localStorage.getItem(k)!==x.v){localStorage.setItem(k,x.v);ch=1;if(pv)chp=1}SYNCT[k]=+x.t}}
     for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNCRX.test(k)&&!D[k]){SYNCT[k]=SYNCT[k]||Date.now();syncQ.add(k)}}
     for(const k in SYNCT)if(D[k]&&+D[k].t<SYNCT[k])syncQ.add(k);
@@ -1004,7 +1027,7 @@ function dtSunrise(day){const x=SUNRISE[day.d];if(!x||(x.scen&&x.scen!==scen))re
 const devNames=()=>{try{return JSON.parse(store.get("iceland-devnames")||"{}")||{}}catch(e){return {}}};
 async function visLoad(){const out=document.getElementById("vis-out");if(!out)return;out.innerHTML=`<p class="rhint">載入中…</p>`;
   try{const r=await fetch(SYNC.url,{method:"POST",body:JSON.stringify({op:"visits",u:SYNC.user,k:SYNC.pass})}),j=await r.json();
-    if(j.err==="owner"){out.innerHTML=`<p class="rhint">要用終極管理密碼登入先睇到。</p>`;return}
+    if(j.err==="owner"||j.err==="pass"){out.innerHTML=`<p class="rhint">Apps Script 未認得呢條連結：要將新嘅 private.gs 貼入 Apps Script，再「管理部署 → 編輯 → 新版本」。</p>`;return}
     if(j.err){out.innerHTML=`<p class="rhint">${j.err==="pass"?"通關密碼唔啱":"讀取失敗："+escA(j.err)}</p>`;return}
     const V=j.visits||[];if(!V.length){out.innerHTML=`<p class="rhint">未有記錄（要部署新版 Apps Script 之後先開始記）。</p>`;return}
     const N=devNames(),me=localStorage.getItem("iceland-dev"),f=t=>new Date(t).toLocaleString("zh-HK",{hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
@@ -1019,14 +1042,13 @@ function grpHead(a,i){const f=x=>!!(x.food||x.lunch||x.meal);const o=a[i],mixed=
   if(mixed&&(i===0||f(o)!==f(a[i-1])))h+=`<div class="sub3">${f(o)?"美食":"景點"}</div>`;
   if(f(o)&&o.grp&&(i===0||!f(a[i-1])||a[i-1].grp!==o.grp))h+=`<div class="grp">${o.grp}</div>`;
   return h}
-function privHTML(){return `<h4>私人資料（H0–H5、D0、機票等）</h4><p class="rhint">${HASPRIV?"已載入呢部機。":"未載入：喺下面「共用同步」填用戶名同密碼，登入後會自動載入。"}私人資料唔會放喺公開網頁。</p><label class="mini privimp">（後備）匯入私人資料檔<input type="file" id="privfile" accept=".json,application/json" hidden></label> <span id="privmsg" class="rhint"></span>`}
-function visHTML(){if(!SYNC.url)return `<h4>開啟記錄</h4><p class="rhint">登入共用同步之後，可以睇邊部機幾時打開過網頁。</p>`;
+function privHTML(){return `<h4>私人資料（H0–H5、D0、機票等）</h4><p class="rhint">${HASPRIV?"已載入呢部機。":"未載入：請重新打開你嘅秘密連結。"}私人資料唔會放喺公開網頁。</p><label class="mini privimp">（後備）匯入私人資料檔<input type="file" id="privfile" accept=".json,application/json" hidden></label> <span id="privmsg" class="rhint"></span>`}
+function visHTML(){
   return `<h4>開啟記錄</h4><p class="rhint">每部機只記隨機代號、手機／電腦、版本同時間（冇 IP、冇名）。名可以自己改，例如「Tebe 手機」，會同步。</p><div class="row"><button type="button" class="mini" id="vis-load">睇開啟記錄</button></div><div id="vis-out"></div>`}
 function toolsHTML(){return `<details class="tools" id="tools"><summary>⋯ 工具</summary><div class="tmenu">${DT?privHTML():""}${OWNER?visHTML():""}${DT?edBackupHTML():""}
   <h4>預覽其他人睇到嘅版本（只供睇）</h4><div class="row"><a class="mini" href="#dt5x-pub">公開版</a><a class="mini" href="#dt5x-real">真實版</a></div>
   <h4>共用同步（Google Sheet）</h4><span class="syncst ${SYNCST.s}">${SYNC.url?(SYNCST.m||"已設定"):"未設定：預訂剔號、取消日期、預算只存喺呢部機"}</span>
-  <input type="text" id="sy-user" placeholder="用戶名" value="${escA(SYNC.user)}" autocomplete="username" aria-label="用戶名"><input type="text" id="sy-pass" placeholder="通關密碼" value="${escA(SYNC.pass)}" autocomplete="off" aria-label="通關密碼">
-  <div class="row"><button type="button" class="mini" id="sy-save">儲存並同步</button>${SYNC.url?`<button type="button" class="mini" id="sy-now">而家同步</button><button type="button" class="mini" id="sy-off">登出</button>`:""}<button type="button" class="mini" id="sy-help">點樣設定？</button></div>
+  <div class="row">${SYNC.url?`<button type="button" class="mini" id="sy-now">而家同步</button>`:""}<button type="button" class="mini" id="sy-off">呢部機變返公開版</button><button type="button" class="mini" id="sy-help">點樣設定？</button></div>
   <h4>備份呢部機嘅資料</h4><div class="row"><button type="button" class="mini" id="bk-exp">匯出</button><label class="mini" style="cursor:pointer">匯入<input type="file" id="bk-imp" accept=".json,application/json" hidden></label></div></div></details>`}
 document.addEventListener("click",e=>{const t=document.getElementById("tools");if(t&&t.open&&!t.contains(e.target))t.open=false});
 document.addEventListener("keydown",e=>{const t=document.getElementById("tools");if(e.key==="Escape"&&t&&t.open)t.open=false});
@@ -1063,8 +1085,8 @@ function syncHelp(){const d=document.createElement("dialog");d.className="syhelp
    <li>選單「擴充功能 → Apps Script」，刪走原本內容，貼上下面程式碼；儲存。</li>
       <li>左邊「檔案 ＋ → 指令碼」新增 <code>private</code>，貼上 private.gs 內容（私人資料，唔會公開）；儲存。</li>
    <li>右上角「部署 → 新增部署作業」→ 類型揀「網頁應用程式」；執行身分揀「我」；存取權揀「所有人」→ 部署，跟住授權。</li>
-   <li>打開網頁，撳標題下面嘅「登入」，填用戶名同密碼。用管理者帳戶登入係管理者版，用終極管理者帳戶登入係終極管理者版（帳戶寫喺 private.gs）。</li>
-   <li>Tebe 部機打開同一個網頁，撳「登入」，用管理者帳戶登入。</li></ol>
+   <li>用你嘅秘密連結打開網頁（終極管理者連結或者管理者連結），之後部機會記住。</li>
+   <li>Tebe 部機打開管理者秘密連結就得。</li></ol>
    <p class="bnote">之後改程式碼要「管理部署作業 → 編輯 → 新版本」先生效。資料存喺你自己嘅 Google Sheet；冇密碼嘅人讀唔到。</p>
    <textarea readonly rows="10" style="width:100%;font-family:ui-monospace,monospace;font-size:12px">${escA(GAS_CODE)}</textarea>
    <div class="row" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="mini" id="gas-copy">複製程式碼</button><button type="button" class="mini" id="gas-close">關閉</button></div>`;
@@ -1076,15 +1098,13 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.id==="sy-save"){const u=$("sy-user").value.trim(),pw=$("sy-pass").value.trim();if(!u||!pw){alert("請填用戶名同密碼");return}
     localStorage.setItem("iceland-sync-user",u);localStorage.setItem("iceland-sync-pass",pw);localStorage.removeItem("iceland-sync-url");location.reload();return}
   if(t.id==="sy-now"){syncPull();return}
-  if(t.id==="sy-off"){if(!confirm("登出？呢部機會變返公開版，私人資料會由呢部機清走。"))return;logoutLocal();location.reload();return}
+  if(t.id==="sy-off"){if(!confirm("呢部機變返公開版？私人資料會由呢部機清走；要再用就再打開秘密連結。"))return;logoutLocal();location.reload();return}
   if(t.id==="bk-exp"){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^iceland-/.test(k)&&k!=="iceland-sync-pass")o[k]=localStorage.getItem(k)}
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download="iceland-2027-backup.json";document.body.appendChild(a);a.click();a.remove()}});
 document.addEventListener("change",e=>{if(e.target.id!=="bk-imp"||!e.target.files[0])return;const f=new FileReader();f.onload=()=>{try{const o=JSON.parse(f.result);if(!confirm("用備份檔取代呢部機嘅資料？"))return;
   Object.keys(o).filter(k=>/^iceland-/.test(k)).forEach(k=>{localStorage.setItem(k,o[k]);if(SYNCRX.test(k)){SYNCT[k]=Date.now()}});localStorage.setItem("iceland-sync-t",JSON.stringify(SYNCT));location.reload()}catch(err){alert("讀唔到呢個檔案")}};f.readAsText(e.target.files[0])});
 setTimeout(()=>{if(!SHARED)return;const bn=document.createElement("div");bn.className="pvbar on";bn.innerHTML=`📩 你打開咗一個分享嘅行程方案（只供睇）　<a href="#" id="shapply">套用到我部機</a><a href="${location.pathname}">唔要，睇返我嘅</a>`;
   document.querySelector("h1").insertAdjacentElement("afterend",bn);document.getElementById("shapply").addEventListener("click",ev=>{ev.preventDefault();if(!confirm("用呢個方案取代你部機嘅調整？"))return;EDITS=SHARED;store.set("iceland-edit",JSON.stringify(EDITS));location.href=location.pathname})},0);try{const vb=document.getElementById("vbadge");vb.textContent=(OWNER?"終極管理者版":DT?"管理者版":REAL?"真實版":PV?"公開版":"")+(PV?"（預覽）":"");if(!vb.textContent)vb.remove();
-  if(!DT&&!PV){const sub=document.querySelector(".hero .sub");if(sub){const lb=document.createElement("button");lb.type="button";lb.className="loginbtn";lb.textContent=SYNC.url?"登入中…":"登入";lb.onclick=loginOpen;sub.appendChild(lb)}
-    try{if(isDtUrl()&&!SYNC.url)setTimeout(loginOpen,300)}catch(e){}}
   try{const msg=sessionStorage.getItem("iceland-login-msg");if(msg){setTimeout(()=>{try{sessionStorage.removeItem("iceland-login-msg")}catch(e){}},4000);const n=document.createElement("p");n.className="loginmsg";n.setAttribute("role","status");n.textContent=msg;const sub=document.querySelector(".hero .sub");if(sub)sub.insertAdjacentElement("afterend",n);setTimeout(()=>n.remove(),6000)}}catch(e){}
   if(DT||PV){const b=document.createElement("div");b.className="pvbar"+(PV?" on":"");
     if(PV){b.innerHTML=`👀 你而家預覽緊「${PV==="pub"?"公開版":"真實版"}」：只供睇，唔會儲存任何改動　<a href="${location.pathname}">返回${ROLE==="owner"?"終極管理者版":"管理者版"}</a><a href="#dt5x-${PV==="pub"?"real":"pub"}">睇${PV==="pub"?"真實版":"公開版"}</a>`;document.querySelector("h1").insertAdjacentElement("afterend",b)}
@@ -2654,7 +2674,7 @@ document.addEventListener("change",e=>{const f=e.target;if(!f||f.id!=="privfile"
     if(msg)msg.textContent="已匯入，重新載入中…";setTimeout(()=>location.reload(),SYNC&&SYNC.url?2500:300)}catch(err){if(msg)msg.textContent="讀唔到呢個檔（唔係私人資料檔）"}};rd.readAsText(f.files[0])});
 if(OVRK.size||(OV.stays&&OV.stays.length)){try{select(sel);renderStays();renderTips()}catch(e){}}
 }
-__load(__start);
+privUnlock().then(()=>__load(__start),()=>__load(__start));
 </script>
 <style id="dash">
 /* ===== 設計層（Dashboard，淺色）：只負責外觀，唔改資料同功能。
