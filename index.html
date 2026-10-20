@@ -2090,6 +2090,7 @@ function card(raw){
   return `<article class="day" style="--dc:${dayCol(day.d)}">
     ${dnav("dtop")}
     <h3><span>${day.d<0?"Dorcas & Tebe":"Day "+day.d} · ${day.date}${day.tag?`<span class="vtag">${day.tag}</span>`:""}${day.only?`<span class="vtag">${day.only}</span>`:""}</span>${wkm?`<small>徒步約 ${wkm} km（唔使開車）</small>`:day.bus?"<small>未取車，坐巴士</small>":tot?`<small>${drv==="raw"?"實際車程約":(REAL?"車程預留約":"車程約")} ${fmt(tot)}</small>`:"<small>不用開車</small>"}</h3>${raw.v?scenH():""}
+    ${DT&&EDITING===raw.d&&!SHARED?"":`<div class="cprow"><button type="button" class="mini cpday" data-cpday="${raw.d}">📋 複製行程</button></div>`}
     ${todayHTML(day)}
     ${REAL&&day.firmT?`<div class="golin"><span>公開版寫（話俾大家知）：<b>${day.toldT}</b> 出發</span><span class="late">一定要走：<b>${day.firmT}</b></span></div>`:""}${pubDep}
     ${DT&&EDITING===raw.d&&!SHARED?editorHTML(raw,day):`${edWarn(raw,day)}${richRows(day)}${DT?edBar(raw):""}`}
@@ -2127,6 +2128,21 @@ function dim(){
   svg.querySelectorAll("[data-days]").forEach(e=>e.classList.toggle("dim",sel!==ALL&&!e.dataset.days.split(" ").includes(String(sel))));
   applyVB();
 }
+/* 一鍵複製當日行程：照住畫面上見到嘅時間表（即係而家呢個版本、揀咗嘅選項）砌成純文字 */
+function dayText(art){const h=art.querySelector("h3"),t=[];
+  if(h){const a=h.querySelector("span"),b=h.querySelector("small");t.push((a?a.textContent:h.textContent).trim().replace(/\s+/g," ")+(b?"（"+b.textContent.trim()+"）":""))}
+  t.push("");
+  const cells=[...art.querySelectorAll(".sched.rich > .t, .sched.rich > .a")];let tm="";
+  cells.forEach(c=>{if(c.classList.contains("t")){const x=c.cloneNode(true),e=x.querySelector(".est");if(e)e.remove();tm=x.textContent.trim()+(e?"（預計）":"");return}
+    const n=c.querySelector(".tl-n");let tx=(n?n.textContent:c.textContent).replace(/\s+/g," ").replace(/⟦[^⟧]*⟧/g,"").trim();
+    if(tx)t.push((tm?tm+"　":"")+tx);tm=""});
+  try{if(/^https?:/.test(location.protocol))t.push("",location.origin+location.pathname)}catch(e){}
+  return t.join("\n").replace(/\n{3,}/g,"\n\n").trim()}
+async function copyText(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){}
+  try{const ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(e){return false}}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-cpday]");if(!b)return;const art=b.closest("article.day");if(!art)return;
+  const txt=dayText(art),ok=await copyText(txt),o=b.textContent;b.textContent=ok?"✓ 已複製":"複製唔到";b.disabled=true;setTimeout(()=>{b.textContent=o;b.disabled=false},1800);
+  if(!ok){const d=document.createElement("dialog");d.className="logindlg";d.innerHTML=`<h3>複製行程</h3><p class="rhint">請長按下面文字全選，再複製。</p><textarea readonly rows="12" style="width:100%;font:inherit;font-size:13px">${escA(txt)}</textarea><div class="row"><button type="button" class="mini">關閉</button></div>`;document.body.appendChild(d);d.querySelector("button").onclick=()=>{d.close();d.remove()};if(d.showModal)d.showModal();else d.setAttribute("open","")}});
 function renderPanel(){if(sel!==ALL&&!days.some(x=>x.d===sel))sel=ALL;$("panel").innerHTML=sel===ALL?overview():card(days.find(x=>x.d===sel))}
 function dShort(d){return ((days.find(x=>x.d===d)||{date:""}).date||"").replace(/（[^）]*）/g,"").replace(/\s/g,"")}
 /* bottom-nav label: "D1 9/12" for one day, 每日行程 for all */
@@ -2819,6 +2835,10 @@ html.print .wrap{margin-left:auto!important;margin-right:auto!important;max-widt
 html.print .hero{background:none!important;color:inherit!important;min-height:0!important;box-shadow:none!important}
 html.print .hero h1,html.print .hero .sub.meta{color:inherit!important;text-shadow:none!important}
 
+
+/* 19. 複製行程 */
+.cprow{display:flex;justify-content:flex-end;margin:-4px 0 6px}.cpday{font-size:13px}
+@media print{.cprow{display:none}}
 
 /* 18. 登入 */
 .loginbtn{background:none;border:0;padding:0 0 0 8px;margin:0;font:inherit;font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
