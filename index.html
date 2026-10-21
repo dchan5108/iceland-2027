@@ -675,7 +675,7 @@ async function privUnlock(){try{
   localStorage.setItem("iceland-key","1");localStorage.setItem("iceland-role",r.role==="owner"?"owner":"admin");
 }catch(e){}}
 /* 試算表「每日行程」「住宿」係按行號對應：Apps Script 嘅版本（sver）同呢個網頁唔同，就先用網頁自己嘅行程同住宿 */
-const PLAN_SEED="b1d78ae963";
+const PLAN_SEED="3e4c394b69";
 function __load(cb){
   const KEY="iceland-content-cache",fin={v:false};
   const done=c=>{try{SHCF=(c&&c.cf&&typeof c.cf==="object")?c.cf:{}}catch(e){SHCF={}};let o={};const same=!!(c&&PLAN_SEED&&c.sver===PLAN_SEED);try{o={stays:same&&c.stays?OVR_STAY(c.stays):null,tips:c&&c.tips?OVR_TIPS(c.tips):null,plan:same&&c.plan?c.plan:null}}catch(e){o={}}cb(o)};
@@ -846,7 +846,7 @@ const days=[
   plan:[["08:30–09:30","早餐：Hótel Jökulsárlón 慢慢起身（想休息可以浸熱水池、桑拿）","m"],["10:30","退房出發，向西去 Vík（沿路景點想去邊個就去邊個）","c"],["11:15–11:45","Hofskirkja 草皮教堂",""],["12:05–12:50","午餐：斯卡夫塔山遊客中心或 Freysnes 油站餐廳","m"],["13:00–15:00","Skaftafell 斯卡夫塔山：Svartifoss 黑瀑布步道，加行到 Sjónarnípa 觀景點望冰川",""],["15:15","出發去 Vík 維克（約 1 小時 55 分鐘）","c"],["17:10","到 Vík、入住（Vík Apartments／Hotel Vík í Mýrdal）","c"],["19:00","晚餐：Vík 鎮上餐廳或住處","m"]],
   opt:[{id:"fjad8",k:"fjad",t:"Fjaðrárgljúfur 羽毛峽谷",add:"+約 1 小時 5 分鐘",d:"去 Vík 途中，喺 Kirkjubæjarklaustur 附近轉入 206 號公路約 3 公里。沿峽谷上方步道行到盡頭觀景台。植被受損時會臨時封閉，出發前睇有冇封、同 206 號公路路況。",leg:{a:"skaf",b:"vik",to:"fjad",m1:60,m2:70},ins:{anchor:/^出發去 Vík/,gap:60,dur:50,row:"Fjaðrárgljúfur 羽毛峽谷（行峽谷上方步道到觀景台）",shift:65}}]},
  {d:9,wx:"雷尼斯黑沙灘有 safetravel 黃色或紅色警告就唔好落沙灘，只喺停車場睇。騎馬因天氣取消可以改去 Hvolsvöllur 嘅 Lava Centre 火山展覽館。",date:"9/20（一）",stay:"Mr Iceland 農場（Efri-Úlfsstaðir）",arrive:"16:05",legs:[L("vik","reyn",15,{c:1}),L("reyn","skog",35,{c:1}),L("skog","skal",15,{c:1}),L("skal","selj",15,{c:1}),L("selj","self",25,{c:1})],
-  plan:[["07:15–07:50","早餐：Vík 住處自理","m"],["08:00","退房出發，前往 Reynisfjara 雷尼斯黑沙灘（約 15 分鐘）","c"],["08:15–09:00","Reynisfjara 雷尼斯黑沙灘（先看 safetravel.is）","c"],["09:35–11:30","Skógafoss 斯科加爾瀑布＋瀑布頂步道（行 500 幾級樓梯上頂，再沿 Skógá 河步道行 1 個多鐘，睇多幾條瀑布；隨時可以折返，唔使預約）",""],["11:30–12:10","午餐：Skógar","m"],["12:30–14:30","Skálakot 騎馬（約 2 小時；要改預約到 9/20 12:30 左右，原本 9/21 13:05）","c"],["14:55–15:40","Seljalandsfoss 水簾洞瀑布＋Gljúfrabúi 隱藏瀑布（可以行到瀑布後面，著防水衫褲）",""],["16:05","到 Mr Iceland 農場（Efri-Úlfsstaðir）、入住<details class='stinfo'><summary>Mr Iceland 農場入住詳情</summary><dl><dt>名稱</dt><dd>Mr Iceland 農場（Efri-Úlfsstaðir）</dd><dt>地址</dt><dd>Landeyjavegur, 861 Hvolsvöllur, Iceland</dd><dt>房間</dt><dd>待確認：Sleeping with the Horses 小屋或 Jakob's House</dd><dt>入住</dt><dd>網站未列明，待確認</dd><dt>聯絡</dt><dd>電話 +354 844 7220｜info@mriceland.is</dd><dt>地圖</dt><dd><a href='https://www.google.com/maps/search/?api=1&query=Mr+Iceland+Efri-Ulfsstadir+Iceland' target='_blank' rel='noopener'>Google Map ↗</a></dd></dl></details>","c"],["19:00","晚餐：住處自己煮","m"]],
+  plan:[["07:15–07:50","早餐：Vík 住處自理","m"],["08:00","退房出發，前往 Reynisfjara 雷尼斯黑沙灘（約 15 分鐘）","c"],["08:15–09:00","Reynisfjara 雷尼斯黑沙灘（先看 safetravel.is）","c"],["09:35–11:30","Skógafoss 斯科加爾瀑布＋瀑布頂步道（行 500 幾級樓梯上頂，再沿 Skógá 河步道行 1 個多鐘，睇多幾條瀑布；隨時可以折返，免費自由行）",""],["11:30–12:10","午餐：Skógar","m"],["12:30–14:30","Skálakot 騎馬（約 2 小時；要改預約到 9/20 12:30 左右，原本 9/21 13:05）","c"],["14:55–15:40","Seljalandsfoss 水簾洞瀑布＋Gljúfrabúi 隱藏瀑布（可以行到瀑布後面，著防水衫褲）",""],["16:05","到 Mr Iceland 農場（Efri-Úlfsstaðir）、入住<details class='stinfo'><summary>Mr Iceland 農場入住詳情</summary><dl><dt>名稱</dt><dd>Mr Iceland 農場（Efri-Úlfsstaðir）</dd><dt>地址</dt><dd>Landeyjavegur, 861 Hvolsvöllur, Iceland</dd><dt>房間</dt><dd>待確認：Sleeping with the Horses 小屋或 Jakob's House</dd><dt>入住</dt><dd>網站未列明，待確認</dd><dt>聯絡</dt><dd>電話 +354 844 7220｜info@mriceland.is</dd><dt>地圖</dt><dd><a href='https://www.google.com/maps/search/?api=1&query=Mr+Iceland+Efri-Ulfsstadir+Iceland' target='_blank' rel='noopener'>Google Map ↗</a></dd></dl></details>","c"],["19:00","晚餐：住處自己煮","m"]],
   notes:[["騎馬約 2 小時，所以 09:00 出發；由 Vík 去 Reynisfjara 只要約 15 分鐘",1],["Mr Iceland 農場位置係估計，入住前用 Google Map 核實",1]],
   opt:[{id:"dyr",k:"dyr",t:"Dyrhólaey 迪霍拉里",add:"+約 50 分鐘",d:"巨大海蝕拱門同燈塔，可以由高處望黑沙灘。只去下層停車場；上燈塔條路係碎石，唔上。",leg:{a:"reyn",b:"skog",to:"dyr",m1:20,m2:30},ins:{anchor:/^Reynisfjara/,gap:20,dur:30,row:"Dyrhólaey 迪霍拉里（只去下層停車場）",shift:50}}]},
  {d:10,wx:"Silfra 冇後備日；大風時黃金瀑布下層步道會封，只去上層觀景台。",choice:{label:"浮唔浮潛（揀一個）",opts:[
@@ -1718,15 +1718,17 @@ function richRows(day){
     const isDep0=i===dep,bk=(kd==="bk"||/獨木舟|Kayak|騎馬|冰川健行|Silfra 浮潛|預約\s*\d/.test(plain))&&!isDep0&&!meal,mv=/^(前往|開車|出發|退房|返回|駛往|沿|坐|經|南下|北上)/.test(plain),stayIn=/^(入住|抵達|到[^，；（]*(住處|入住|農場|酒店))|入住/.test(plain)&&!meal,isDep=i===dep,key=isDep||bk||stayIn,firm=isDep||bk;
     const m0=String(t).match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/),dur=m0?((+m0[3]*60+ +m0[4])-(+m0[1]*60+ +m0[2])+1440)%1440:0;
     const meta=[];if(dur)meta.push(meal||mv?`約 ${fmt(dur)}`:`停留約 ${fmt(dur)}`);
-    if(SK[i]&&!(i>0&&isDrv(plan[i-1][1]))){const lg=driveTo(SK[i]);if(lg&&lg.walk)meta.push(`徒步約 ${lg.walk} km`);else if(lg&&lg.ride)meta.push(`${lg.ride}約 ${fmt(lg.m)}`);else if(lg&&lg.m)meta.push(`車程約 ${fmt(lg.m)}`)}else if(SK[i])driveTo(SK[i]);
+    if(SK[i]&&!(i>0&&isDrv(plan[i-1][1]))){const lg=driveTo(SK[i]);if(lg&&lg.walk)meta.push(`徒步約 ${lg.walk} km`);else if(lg&&lg.ride)meta.push(`${lg.ride}約 ${fmt(lg.m)}`);else if(lg&&lg.m){const pv=i>0?String(plan[i-1][1]).replace(/<[^>]*>/g,""):"",pm=pv.match(/(\d+)\s*(?:個)?小時\s*(?:(\d+)\s*分)?|(\d+)\s*分鐘/),pmin=pm?(pm[1]?+pm[1]*60+(+pm[2]||0):+pm[3]):null;if(!(/^(出發|前往|退房|開車|返回|經|南下|北上|駛往)/.test(pv)&&(pmin===lg.m||pmin===buf(lg.m))))meta.push(`車程約 ${fmt(lg.m)}`)}}else if(SK[i])driveTo(SK[i]);
     const sn=SN[i]?`<i class="snum" style="background:${dayCol(day.d)}" title="地圖第 ${SN[i]} 站">${SN[i]}</i>`:"";
     const lgM=+((meta.join(" ").match(/車程約 (?:(\d+)小時)?(?:(\d+)分鐘)?/)||[]).slice(1).reduce((a,v,q)=>a+(+v||0)*(q?1:60),0)),longD=(mv&&dur>=120)||lgM>=120;
     const al=[longD?`<span class="alrt drvA">長途駕駛</span>`:"",/潮/.test(plain)?`<span class="alrt tideA">潮汐</span>`:"",/天黑/.test(plain)?`<span class="alrt darkA">會天黑</span>`:"",!bk&&/準時|報到/.test(plain)?`<span class="alrt bookA">要準時</span>`:""].join("");
     const svc=!meal&&/超市|油站|入油|加油|補給|Bónus|Krónan|Nettó/.test(plain),pri=!meal&&!svc&&!mv&&!stayIn&&!isDep&&(SN[i]||x.sp.length)&&f!=="pk"&&f!=="o";
+    {const dm=x=>{const m=String(x).match(/(\d+)\s*(?:個)?小時\s*(?:(\d+)\s*分)?|(\d+)\s*分鐘/);return m?(m[1]?+m[1]*60+(+m[2]||0):+m[3]):null},mm=new Set(meta.map(dm).filter(v=>v!=null));
+      if(sp.intro&&mm.size){sp.intro=String(sp.intro).replace(/(?:車程)?約\s*\d+\s*(?:個)?小時(?:\s*\d+\s*分(?:鐘)?)?|(?:車程)?約\s*\d+\s*分鐘/g,m=>mm.has(dm(m))?"":m).replace(/([；，、])\s*[；，、]+/g,"$1").replace(/（\s*）/g,"").replace(/^[\s；，、。:：]+|[\s；，、。:：]+$/g,"")}}
     const head=`<div class="tl-h">${sn}${tag}<span class="tl-n">${sp.name}</span>${bk?`<span class="bkb">預約</span>`:""}${al}</div>${meta.length?`<div class="tl-m">${meta.join(" · ")}</div>`:""}${sp.intro?`<div class="tl-d">${sp.intro}</div>`:""}`;
     const full=[sp.intro,sp.more].filter(Boolean).join("；"),longI=sp.intro&&sp.intro.length>22;
     const det=`${(longI||sp.more)?`<p class="tl-more">${full}</p>`:""}${sp.html}${x.eat.length?eatList(x.eat):""}${x.sp.map(spDetail).join("")}`;
-    const inner0=det.replace(/\s+/g,"")?`${head}<details${x.sp[0]?` data-spot="${x.sp[0]}"`:""}><summary>詳情</summary>${det}</details>`:head,inner=pri?`<div class="tl-card">${inner0}</div>`:inner0;
+    const inner0=det.replace(/\s+/g,"")?`${head}<details class="dsx"${x.sp[0]?` data-spot="${x.sp[0]}"`:""}><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary>${det}</details>`:head,inner=pri?`<div class="tl-card">${inner0}</div>`:inner0;
     const ck=cfKey(day.d,t,a),fix=isConf(day.d,a,f),on=fix||!!CF[ck]||!!SHCF[ck],btn=fix?`<span class="cfb fix" role="button" aria-disabled="true" aria-pressed="true" aria-label="已確認（大家都見到）" title="已確認（大家都見到）"></span>`:DT?`<button type="button" class="cfb" data-cf="${ck}" data-txt="${escA(`D${day.d} ${t} ${plain.slice(0,40)}`)}" aria-pressed="${on}" aria-label="標記已確認"></button>`:"";
     const est=!firm&&!on&&/\d{1,2}:\d{2}/.test(String(t))?`<small class="est">預計</small>`:"";
     const m1=String(t).match(/(\d{1,2}):(\d{2})/),pd=m1?(+m1[1]<12?0:+m1[1]<18?1:2):null;let sep="";if(pd!=null&&pd!==PD.v){PD.v=pd;sep=`<div class="tod tod${pd}" aria-hidden="true">${["早上","下午","晚上"][pd]}</div>`}
@@ -1734,7 +1736,7 @@ function richRows(day){
   if(DT){const sr=dtSunrise(day);if(sr){let at=bodyA.length;for(let q=0;q<plan.length;q++){const m0=startMin(plan[q][0]);if(m0!=null&&m0>=sr.m){at=q;break}}bodyA.splice(at,0,sr.h)}}
   const body=bodyA.join("");
   const isOn=(t,a,f)=>isConf(day.d,a,f)||!!CF[cfKey(day.d,t,a)]||!!SHCF[cfKey(day.d,t,a)];const nFix=plan.filter(([t,a,f])=>isConf(day.d,a,f)||!!SHCF[cfKey(day.d,t,a)]).length,nOn=plan.filter(([t,a,f])=>isOn(t,a,f)).length,showCf=DT||nFix;
-  return `${KBLG}${showCf?`<div class="cfbar"><span class="cfc">已確認 <b>${nOn}</b> / ${plan.length}</span>${DT?`<span>撳圓圈即時確認，會同步到共用資料，大家重新打開網頁就見到</span>`:`<span>綠色 ✓ = 已確認</span>`}</div>`:""}<p class="tlnote">時間軸上標「預計」嘅時間只係參考，按當日天氣同節奏調整；粗體係出發、預約同入住。</p><div class="sched rich${DT?" cfon":""}">${body}</div>${left.length?eatList(left):""}`;
+  return `${KBLG}${showCf?`<div class="cfbar"><span class="cfc">已確認 <b>${nOn}</b> / ${plan.length}</span>${DT?`<span>撳圓圈確認（會同步畀大家）</span>`:`<span>綠色 ✓ = 已確認</span>`}</div>`:""}<p class="tlnote">「預計」時間只供參考；粗體係出發、預約同入住。</p><div class="sched rich${DT?" cfon":""}">${body}</div>${left.length?eatList(left):""}`;
 }
 const rows=p=>`<div class="sched">${EP(p).map(([t,a,f])=>{const kd=kindOf(t,a,f),kb="";return `<span class="t${TAGS[f]?" y":""}">${t}</span><span class="a${f?" "+f:""}${f==="n"||f==="w"||f==="g"?" y":""}">${TAGS[f]?`<span class="ytag">${TAGS[f]}</span>`:""}${kb}${a}</span>`}).join("")}</div>`;
 /* D0 (Dorcas & Tebe): picked recommendations become the 10:00–18:00 timetable; picks saved on this device */
@@ -3204,6 +3206,28 @@ dialog.logindlg::backdrop{background:rgba(0,0,0,.35)}
 .pkgh svg{width:20px;height:20px;color:var(--route)}
 #prep .pk ul li.done span{color:var(--muted);text-decoration:line-through}
 @media (max-width:560px){.pdash{grid-template-columns:minmax(0,1fr)}.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style>
+/* ===== 15. 時間軸「詳情」改做細圖示 ===== */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sched.rich .a,.tl-card{position:relative}
+.sched.rich details.dsx{margin:0}
+.sched.rich details.dsx>summary.dsm{position:absolute;top:5px;right:0;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:var(--route);background:color-mix(in srgb,var(--route) 10%,transparent);cursor:pointer;list-style:none;padding:0;font-size:0}
+.tl-card>details.dsx>summary.dsm{top:7px;right:7px}
+.sched.rich details.dsx>summary.dsm::before,.sched.rich details.dsx>summary.dsm::after{content:none!important;display:none}
+.sched.rich details.dsx>summary.dsm::-webkit-details-marker{display:none}
+.sched.rich details.dsx>summary.dsm:hover{background:color-mix(in srgb,var(--route) 18%,transparent)}
+.sched.rich details.dsx[open]>summary.dsm{background:var(--route);color:var(--card)}
+.sched.rich summary.dsm svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.sched.rich details.dsx>summary.dsm:focus-visible{outline:2px solid var(--route);outline-offset:2px}
+.sched.rich .a:has(>details.dsx)>.tl-h,.sched.rich .a:has(>details.dsx)>.tl-m,.sched.rich .a:has(>details.dsx)>.tl-d,.tl-card:has(>details.dsx)>.tl-h,.tl-card:has(>details.dsx)>.tl-m,.tl-card:has(>details.dsx)>.tl-d{padding-right:34px}
+.sched.rich details.dsx[open]>*:not(summary){margin-top:6px}
+.tlnote{font-size:12px!important;margin:2px 0 6px!important}
+</style>
+<style>
+/* 打開「詳情」時，唔再重複顯示上面嗰行簡介 */
+.sched.rich .a:has(>details.dsx[open]>.tl-more)>.tl-d,.tl-card:has(>details.dsx[open]>.tl-more)>.tl-d{display:none}
 </style>
 
 </body>
