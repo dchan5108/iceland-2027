@@ -2107,8 +2107,8 @@ function card(raw){
   return `<article class="day" style="--dc:${dayCol(day.d)}">
     ${dnav("dtop")}
     <h3><span>${day.d<0?"Dorcas & Tebe":"Day "+day.d} · ${day.date}${day.tag?`<span class="vtag">${day.tag}</span>`:""}${day.only?`<span class="vtag">${day.only}</span>`:""}</span>${wkm?`<small>徒步約 ${wkm} km（唔使開車）</small>`:day.bus?"<small>未取車，坐巴士</small>":tot?`<small>${drv==="raw"?"實際車程約":(REAL?"車程預留約":"車程約")} ${fmt(tot)}</small>`:"<small>不用開車</small>"}</h3>${(()=>{const fk=SQ[0],tk=SQ[SQ.length-1];if(!fk||!pts[fk])return "";const nn=k=>pts[k]?String(nm(k)).replace(/（.*/,""):"",reg=fk===tk||!tk?nn(fk):`${nn(fk)} → ${nn(tk)}`;
-      const dT=wkm?`徒步約 ${wkm} km`:day.bus?"坐巴士":tot?`${drv==="raw"?"實際約":(REAL?"預留約":"約")} ${fmt(tot)}`:"不用開車",lgMax=Math.max(0,...day.legs.filter(l=>!l.c2&&!l.walk&&!l.ride).map(l=>l.m));
-      return `<div class="dsum"><dl><div><dt>地區</dt><dd>${reg}</dd></div><div><dt>車程</dt><dd>${dT}${lgMax>=120?`<span class="alrt drvA">最長一段 ${fmt(lgMax)}</span>`:""}</dd></div>${day.stay?`<div><dt>住宿</dt><dd>${String(day.stay).replace(/（.*$/,"")}</dd></div>`:""}</dl><div class="dact">${du&&(REAL||DT)?`<a class="navbtn" href="${du}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 19-7-4-7 4z"/></svg>Google Maps 導航</a>`:""}<button type="button" class="mapbtn" data-showmap="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/></svg>睇地圖</button></div></div>`})()}${raw.v?scenH():""}
+      const dT=wkm?`徒步 ${wkm} km`:day.bus?"坐巴士":tot?fmt(tot):"唔使開車",I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+      return `<div class="dsum2"><ul><li title="地區">${I('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>')}<span>${reg}</span></li><li title="${drv==="raw"?"實際車程":REAL?"車程（已預留）":"車程"}">${I('<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/>')}<span>${dT}</span></li>${day.stay?`<li title="住宿">${I('<path d="M3 12l9-8 9 8"/><path d="M6 10v10h12V10"/>')}<span>${String(day.stay).replace(/（.*$/,"")}</span></li>`:""}</ul><div class="dact">${du&&(REAL||DT)?`<a class="navbtn" href="${du}" target="_blank" rel="noopener" aria-label="Google Maps 整日導航">${I('<path d="M12 2l7 19-7-4-7 4z"/>')}<span>導航</span></a>`:""}<button type="button" class="mapbtn" data-showmap="1" aria-label="睇地圖">${I('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>')}<span>地圖</span></button></div></div>`})()}${raw.v?scenH():""}
     ${viewBar(raw)}${DT&&EDITING===raw.d&&!SHARED?"":`<div class="cprow"><button type="button" class="mini cpday" data-cpday="${raw.d}">📋 複製行程</button></div>`}
     ${todayHTML(day)}
     ${REAL&&day.firmT?`<div class="golin"><span>公開版寫（話俾大家知）：<b>${day.toldT}</b> 出發</span><span class="late">一定要走：<b>${day.firmT}</b></span></div>`:""}${pubDep}
@@ -2408,6 +2408,7 @@ const ACTSAFE=[
  ["Silfra 浮潛（D10）","要預先填健康聲明、要識游水；水溫好低，乾衣入面著厚底層衫褲同羊毛襪。"],
  ["騎馬（D9）","預約時問清楚體重上限；頭盔由馬場提供，跟從教練指示。"],
  ["瀑布同懸崖","水花令地面好滑，Seljalandsfoss 後面步道要著防滑鞋同防水衫；唔好越過圍欄或者行近懸崖邊影相。"]];
+let TCAT=(()=>{try{const v=store.get("iceland-tcat");return /^(drive|wx|safe|tide|sos|misc|save)$/.test(v||"")?v:"drive"}catch(e){return "drive"}})();
 function TIDETIP(){return [
  ["Stokksnes／蝙蝠山（D6）",`退潮時黑沙灘最闊、倒影最靚；預計 9/17 退潮約 ${typeof TIDE_EST!=="undefined"?TIDE_EST:"10:10"}（誤差約 ±1 小時）。D6 有「潮退」版本，可以按實際退潮時間排。`,null],
  ["Ytri Tunga 海豹（D2）","海豹多數喺退潮時上石頭休息；D2 時間表已按預估退潮時間安排，出發前再核實。",null],
@@ -2434,10 +2435,9 @@ function renderTips(){
    ["misc","其他",TIC.info,"付款、飲水",TI("其他",a=>!SAFEK.test(a))]];
   const sosBody=`<dl class="tipsdl tgrid">${EMFIX.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>${sec("sos-own",`自己填（只儲存喺呢部裝置${SYNC.url?"，會同步":""}）`,`<div class="emin">${EMIN.map(([k,l])=>`<label>${l}<input type="text" data-em="${k}" value="${escA(EMV[k]||"")}" placeholder="未填" inputmode="${k==="pol"?"text":"tel"}">${EMV[k]&&k!=="pol"?`<a href="tel:${escA(String(EMV[k]).replace(/[^\d+]/g,""))}">撥打</a>`:""}</label>`).join("")}</div>`)}${wxRows.length?sec("sos-wx","每日天氣差後備",tdl(wxRows)):""}`;
   $("tips").innerHTML=`<div class="pghead"><h2>注意事項</h2><p>按類別快速查閱</p></div>
-   <nav class="tcatnav" aria-label="注意事項分類">${CATS.map(([k,h,ic,sub,xs])=>`<a href="#tc-${k}" class="tct tc-${k}">${ic}<b>${h}</b><small>${k==="sos"?"112":xs.length+" 項"}</small></a>`).join("")}<a href="#t-save" class="tct tc-save">${TIC.save}<b>省錢・美食</b><small>攻略</small></a></nav>
-   ${DT?`<p class="bnote">出發前清單喺「出發準備」。</p>`:""}
-   <section id="t-day">${CATS.map(([k,h,ic,sub,xs])=>`<details class="tcat tc-${k}" id="tc-${k}" data-k="c:${k}"${keep.has("c:"+k)||(!keep.size&&k==="drive")?" open":""}><summary><span class="tci">${ic}</span><span class="tch"><b>${h}</b><small>${sub}</small></span><span class="tcn">${k==="sos"?"":xs.length}</span></summary><div class="tcb">${k==="sos"?sosBody:tdl(xs)}</div></details>`).join("")}</section>
-   <section id="t-save"><h2>省錢攻略</h2>
+   <div class="tcatnav" role="tablist" aria-label="注意事項分類">${[...CATS,["save","省錢・美食",TIC.save,"",null]].map(([k,h,ic])=>`<button type="button" role="tab" id="tt-${k}" aria-controls="tc-${k}" aria-selected="${TCAT===k}" class="tct tc-${k}" data-tcat="${k}">${ic}<b>${h}</b></button>`).join("")}</div>
+   <section id="t-day">${CATS.map(([k,h,ic,sub,xs])=>`<section class="tpanel tc-${k}" id="tc-${k}" role="tabpanel" aria-labelledby="tt-${k}"${TCAT===k?"":" hidden"}><p class="tps">${sub}</p>${k==="sos"?sosBody:tdl(xs)}</section>`).join("")}</section>
+   <section id="t-save" class="tpanel tc-save" role="tabpanel" aria-labelledby="tt-save"${TCAT==="save"?"":" hidden"}>
     ${sec("s:top","最慳錢的幾招（按慳得多排先）",saveTop)}
     ${saveGroups}
     ${low.length?sec("s:low","唔太抵／唔使理",dl(low)):""}
@@ -2445,7 +2445,7 @@ function renderTips(){
     ${DT?sec("s:gift","特色手信（只喺 Dorcas & Tebe 版）",`<p class="bnote">價錢係參考，以店內為準。</p>${giftDl}`):""}
    </section>
    `;
-  $("tips").querySelectorAll(".gnav a,.tcatnav a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=document.querySelector(a.getAttribute("href"));if(!t)return;if(t.tagName==="DETAILS")t.open=true;t.scrollIntoView({behavior:"smooth",block:"start"})}))}
+  $("tips").querySelectorAll("[data-tcat]").forEach(b=>b.addEventListener("click",()=>{TCAT=b.dataset.tcat;store.set("iceland-tcat",TCAT);$("tips").querySelectorAll("[data-tcat]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));$("tips").querySelectorAll(".tpanel").forEach(p=>p.hidden=p.id!==(TCAT==="save"?"t-save":"tc-"+TCAT))}))}
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.pre){if(t.checked)PREK[t.dataset.pre]=1;else delete PREK[t.dataset.pre];store.set("iceland-pre",JSON.stringify(PREK));const y=window.scrollY;if(typeof renderPack==="function")renderPack();try{window.scrollTo(0,y)}catch(err){}}
   else if(t.dataset&&t.dataset.em){const v=t.value.trim();if(v)EMV[t.dataset.em]=v;else delete EMV[t.dataset.em];store.set("iceland-emer",JSON.stringify(EMV));renderTips()}});
 /* guide page: money-saving tips, in-depth food picks, booking checklist */
@@ -2602,14 +2602,14 @@ document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.datas
 function bkProg(){const all=[...document.querySelectorAll("#bookp input[data-bk]")],done=all.filter(x=>x.checked).length;
   document.querySelectorAll("#bookp .bkc").forEach(c=>{const xs=[...c.closest("h3").nextElementSibling.querySelectorAll("input")];c.textContent=`${xs.filter(x=>x.checked).length}/${xs.length}`});
   const t=$("bkprog");if(t)t.innerHTML=`已完成 <b>${done}</b> / ${all.length}<div class="bkbar"><i style="width:${all.length?Math.round(done/all.length*100):0}%"></i></div>`;if(typeof prepDash==="function")try{prepDash()}catch(e){}}
-document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.bk;if(!id)return;if(e.target.checked)BKC[id]=1;else delete BKC[id];store.set("iceland-bkc",JSON.stringify(BKC));const li=e.target.closest("li");li.classList.toggle("done",e.target.checked);const bid=bkBud((li.querySelector(".bkn")||{}).textContent||""),ex=li.querySelector(".bkb");if(bid){if(e.target.checked&&!ex)li.insertAdjacentHTML("beforeend",actHTML(bid));if(!e.target.checked&&ex)ex.remove()}bkProg()});
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.bk;if(!id)return;if(e.target.checked)BKC[id]=1;else delete BKC[id];store.set("iceland-bkc",JSON.stringify(BKC));const li=e.target.closest("li");li.classList.toggle("done",e.target.checked);{const cx=li.querySelector(".bkx:not(.bkb)");if(e.target.checked&&!cx&&!/唔接受訂位/.test(li.textContent)){const m=li.querySelector(".bkmore")||li.querySelector(".bkm");m.insertAdjacentHTML("afterend",cxHTML(id))}else if(!e.target.checked&&cx)cx.remove()}const bid=bkBud((li.querySelector(".bkn")||{}).textContent||""),ex=li.querySelector(".bkb");if(bid){if(e.target.checked&&!ex)li.insertAdjacentHTML("beforeend",actHTML(bid));if(!e.target.checked&&ex)ex.remove()}bkProg()});
 /* group booking items by the first day number in their date text; ids stay bk{category}_{row} so old ticks survive */
 const BOOKDT=(PRIV.BOOKDT||["",[]]);
 function bkDays(){const cats=DT?[...BOOK,BOOKDT]:BOOK,g=new Map(),pre=[],walk=[];
   cats.forEach(([h,rows],ci)=>rows.forEach((r,ri)=>{const it={r,ci,ri,h};if(r[0]==="唔接受訂位"){walk.push(it);return}
     const m=String(r[1]).match(/D(\d+)/);if(!m){pre.push(it);return}const d=+m[1];if(!g.has(d))g.set(d,[]);g.get(d).push(it)}));
   const tag=h=>h.replace(/（.*）/,"");
-  const li=({r,ci,ri,h})=>{const id=`bk${ci}_${ri}`,on=!!BKC[id],due=bkDue(r);return `<li class="${on?"done":""}"><label><input type="checkbox" data-bk="${id}"${on?" checked":""}><span class="bkn">${r[0]}</span><span class="bktag">${tag(h)}</span></label><div class="bkm">${[r[1]&&`日子：${r[1]}`,r[2]&&r[2]!=="—"&&`點訂：${r[2]}`,r[3]&&r[3]!=="—"&&`提早：${r[3]}`,due&&(due.asap?"<b>最遲：越早越好</b>":`<b>最遲：${due.d.getUTCFullYear()}/${mdD(due.d)}</b>`),r[4]].filter(Boolean).join("　")}</div>${r[0]==="唔接受訂位"?"":cxHTML(id)}${on&&bkBud(r[0])?actHTML(bkBud(r[0])):""}</li>`};
+  const li=({r,ci,ri,h})=>{const id=`bk${ci}_${ri}`,on=!!BKC[id],due=bkDue(r);return `<li class="${on?"done":""}"><label><input type="checkbox" data-bk="${id}"${on?" checked":""}><span class="bkn">${r[0]}</span><span class="bktag">${tag(h)}</span></label><div class="bkm">${[r[1]&&`${r[1]}`,due&&(due.asap?"<b>最遲：越早越好</b>":`<b>最遲：${due.d.getUTCFullYear()}/${mdD(due.d)}</b>`)].filter(Boolean).join(" · ")}</div>${(()=>{const mo=[r[2]&&r[2]!=="—"&&`<dt>點訂</dt><dd>${r[2]}</dd>`,r[3]&&r[3]!=="—"&&`<dt>提早</dt><dd>${r[3]}</dd>`,r[4]&&`<dt>備註</dt><dd>${r[4]}</dd>`].filter(Boolean).join("");return mo?`<details class="bkmore"><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary><dl>${mo}</dl></details>`:""})()}${r[0]==="唔接受訂位"||!on?"":cxHTML(id)}${on&&bkBud(r[0])?actHTML(bkBud(r[0])):""}</li>`};
   const grp=(head,items,col)=>items.length?`<h3 class="tiph bkday"${col?` style="--dc:${col}"`:""}>${head}<span class="bkc"></span></h3><ul class="bkchk">${items.map(li).join("")}</ul>`:"";
   if(BKV==="dl"){const asap=[],mon=new Map(),none=[];cats.forEach(([h,rows],ci)=>rows.forEach((r,ri)=>{if(r[0]==="唔接受訂位")return;const it={r,ci,ri,h},due=bkDue(r);
       if(!due)none.push(it);else if(due.asap)asap.push(it);else{it.t=+due.d;const k=due.d.getUTCFullYear()*100+due.d.getUTCMonth()+1;if(!mon.has(k))mon.set(k,[]);mon.get(k).push(it)}}));
@@ -2727,6 +2727,8 @@ function prepDash(){const box=$("prep-dash");if(!box||!DT)return;
    ["car","交通",[bk(3,0),bk(3,5),bk(3,6),bk(3,7),pre(3),pre(4),pre(5),pre(6),pre(7)],"bookp"],
    ["act","活動及預訂",[...bkAll(0),...bkAll(1),...bkAll(2),bk(3,1),bk(3,3),bk(3,4),pre(8),...BOOKDT[1].map((_,ri)=>!!BKC[`bk4_${ri}`])],"bookp"]];
   const n=C.reduce((a,c)=>a+c[2].filter(Boolean).length,0),N=C.reduce((a,c)=>a+c[2].length,0),p=N?Math.round(n/N*100):0,R=34,L=2*Math.PI*R;
+  box.innerHTML=`<div class="pdash2"><div class="pd-h"><b>準備進度 ${p}%</b><small>${n} / ${N} 項</small></div><div class="pd-bar"><i style="width:${p}%"></i></div><div class="pd-c">${C.map(([k,h,xs,go])=>{const d=xs.filter(Boolean).length;return `<a href="#${go}" class="pd-i${d===xs.length&&xs.length?" full":""}">${PIC[k]}<span>${h}</span><b>${d}/${xs.length}</b></a>`}).join("")}</div></div>`;
+  box.querySelectorAll("a.pd-i").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.querySelector(a.getAttribute("href"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});return;
   box.innerHTML=`<div class="pdash"><div class="pring"><svg viewBox="0 0 80 80" role="img" aria-label="整體完成 ${p}%"><circle cx="40" cy="40" r="${R}" class="pr0"/><circle cx="40" cy="40" r="${R}" class="pr1" stroke-dasharray="${(L*p/100).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><div><b>${p}%</b><small>${n} / ${N} 項</small></div></div>
    <div class="ptiles">${C.map(([k,h,xs,go])=>{const d=xs.filter(Boolean).length,q=xs.length?Math.round(d/xs.length*100):0;return `<a class="ptile pt-${k}${d===xs.length&&xs.length?" full":""}" href="#${go}">${PIC[k]}<span><b>${h}</b><small>${d} / ${xs.length}</small></span><i class="pbar"><i style="width:${q}%"></i></i></a>`}).join("")}</div></div>`;
   box.querySelectorAll("a.ptile").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.querySelector(a.getAttribute("href"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})})}
@@ -3056,7 +3058,7 @@ dialog.logindlg::backdrop{background:rgba(0,0,0,.35)}
 .mapbtn{display:none;background:var(--card);color:var(--route);border:1.5px solid var(--route)}
 .navbtn svg,.mapbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .navbtn svg{fill:currentColor;stroke:none}
-.day h3:has(+ .dsum) small{display:none}
+.day h3:has(+ .dsum) small,.day h3:has(+ .dsum2) small{display:none}
 
 /* 時間軸：早上／下午／晚上分段 */
 .sched.rich .tod{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--tod)}
@@ -3229,6 +3231,52 @@ dialog.logindlg::backdrop{background:rgba(0,0,0,.35)}
 /* 打開「詳情」時，唔再重複顯示上面嗰行簡介 */
 .sched.rich .a:has(>details.dsx[open]>.tl-more)>.tl-d,.tl-card:has(>details.dsx[open]>.tl-more)>.tl-d{display:none}
 </style>
+
+<style>
+/* ===== 16. 更簡潔：每日摘要一行、注意事項分頁、出發準備進度條 ===== */
+.dsum2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:0 0 12px;padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.dsum2 ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;min-width:0;font-size:14px}
+.dsum2 li{display:inline-flex;align-items:center;gap:5px;min-width:0;font-weight:600}
+.dsum2 li span{overflow-wrap:anywhere}
+.dsum2 svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:var(--muted);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dsum2 .dact{display:flex;gap:6px}
+.dsum2 .navbtn,.dsum2 .mapbtn{min-height:36px;padding:0 13px;font-size:13.5px;gap:5px}
+.dsum2 .navbtn svg{fill:currentColor;stroke:none}.dsum2 .mapbtn svg{stroke:currentColor}
+@media screen and (max-width:999px){.dsum2 .mapbtn{display:inline-flex}}
+@media screen and (min-width:1000px){.dsum2 .mapbtn{display:none}}
+
+.tcatnav{display:flex!important;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.tcatnav .tct{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13.5px;cursor:pointer}
+.tcatnav .tct svg{width:18px;height:18px;color:var(--cc)}
+.tcatnav .tct b{font-size:13.5px;font-weight:600}
+.tcatnav .tct[aria-selected="true"]{background:var(--cc);border-color:var(--cc);color:var(--card)}
+.tcatnav .tct[aria-selected="true"] svg{color:var(--card)}
+.tpanel{border-top:3px solid var(--cc);padding-top:10px}
+.tps{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+#t-save.tpanel{margin-top:0}
+@media (max-width:560px){.tcatnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:2px}.tcatnav::-webkit-scrollbar{display:none}.tcatnav .tct{flex:0 0 auto}}
+
+.pdash2{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:4px 0 14px}
+.pd-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.pd-h b{font-size:15px}.pd-h small{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.pd-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 10px}.pd-bar i{display:block;height:100%;background:var(--ok2)}
+.pd-c{display:flex;flex-wrap:wrap;gap:6px}
+.pd-i{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--bg);color:var(--fg);text-decoration:none;font-size:13px}
+.pd-i svg{width:16px;height:16px;color:var(--route)}.pd-i b{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.pd-i.full{background:var(--okbg)}.pd-i.full svg,.pd-i.full b{color:var(--ok2)}
+.bkchk li{position:relative}
+.bkchk .bkm{font-size:12.5px!important;color:var(--muted)}
+.bkchk details.bkmore{margin:0}
+.bkchk details.bkmore>summary.dsm{position:absolute;top:8px;right:8px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:var(--route);background:color-mix(in srgb,var(--route) 10%,transparent);cursor:pointer;list-style:none}
+.bkchk details.bkmore>summary.dsm::-webkit-details-marker{display:none}
+.bkchk details.bkmore>summary.dsm::before,.bkchk details.bkmore>summary.dsm::after{content:none!important}
+.bkchk details.bkmore[open]>summary.dsm{background:var(--route);color:var(--card)}
+.bkchk details.bkmore svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.bkchk details.bkmore dl{display:grid;grid-template-columns:3em 1fr;gap:3px 10px;margin:6px 0 2px;font-size:12.5px}
+.bkchk details.bkmore dt{color:var(--muted)}.bkchk details.bkmore dd{margin:0;overflow-wrap:anywhere}
+.bkchk li>label{padding-right:36px}
+.bkchk .bktag{display:none}
+</style>
+<style>.tpanel .tgrid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;width:100%}</style>
 
 </body>
 </html>
