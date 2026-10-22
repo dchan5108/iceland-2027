@@ -696,7 +696,7 @@ async function privUnlock(){try{
 const PLAN_SEED="a26841131f";
 function __load(cb){
   const KEY="iceland-content-cache",fin={v:false};
-  const done=c=>{try{SHCF=(c&&c.cf&&typeof c.cf==="object")?c.cf:{}}catch(e){SHCF={}};let o={};const same=!!(c&&PLAN_SEED&&c.sver===PLAN_SEED);try{o={stays:same&&c.stays?OVR_STAY(c.stays):null,tips:c&&c.tips?OVR_TIPS(c.tips):null,plan:same&&c.plan?c.plan:null}}catch(e){o={}}cb(o)};
+  const done=c=>{try{SHCF=(c&&c.cf&&typeof c.cf==="object")?c.cf:{}}catch(e){SHCF={}};let o={};const same=!!(c&&PLAN_SEED&&c.sver===PLAN_SEED);try{o={stays:same&&c.stays?OVR_STAY(c.stays):null,tips:c&&c.tips?OVR_TIPS(c.tips):null,plan:same&&c.plan?c.plan:null}}catch(e){o={}}try{cb(o)}catch(e){try{window.__showErr&&window.__showErr(e,"啟動")}catch(_){}throw e}};
   const cached=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}};
   if(!CONTENT_URL)return done(null);
   const t=setTimeout(()=>{if(!fin.v){fin.v=true;done(cached())}},4000);
@@ -778,7 +778,7 @@ const MEALS=[[1,"午","Blue Café（藍湖）",-22.447,63.879,"Blue Lagoon Icela
  [8,"午","斯卡夫塔山遊客中心",-16.966,64.016,"Skaftafell Visitor Centre"],
  [8,"晚","Suður Vík",-19.0086,63.4194,"Suður Vík"],
  [9,"午","Mia's Country Grill（Skógar）",-19.50,63.527,"Mia's Country Grill Skógar"],
- [10,"午","Friðheimar 番茄溫室",-20.4067,64.1758,"Friðheimar"],
+ [10,"午","Friðheimar 番茄溫室",-20.4454,64.1780,"Friðheimar"],
  [11,"晚","Hlemmur 美食廣場",-21.9150,64.1430,"Hlemmur Mathöll"],
  [12,"早","Brauð & Co",-21.9262,64.1451,"Brauð & Co Frakkastígur"],
  [12,"午","Bæjarins Beztu 熱狗",-21.9405,64.1484,"Bæjarins Beztu Pylsur"]];
@@ -813,7 +813,7 @@ const pts={lmlg:["Landmannalaugar（H1 起點，海拔約 600 米）",-19.0600,6
  solh:["Sólheimajökull 冰川",-19.33,63.55,"spot",null,1,"t"],
  skog:["斯科加爾瀑布",-19.5114,63.5321,"spot",null,0,"b"], skal:["Skálakot 騎馬",-19.7971,63.5718,"spot",null,1,"t"],
  selj:["水簾洞瀑布",-19.99,63.62,"spot",null,1,"t"],
- self:["Mr Iceland 農場（D9）",-20.295,63.6409,"stay","b"], fridh:["Friðheimar 番茄農場",-20.4472,64.175,"spot","r"],
+ self:["Mr Iceland 農場（D9）",-20.295,63.6409,"stay","b"], fridh:["Friðheimar 番茄農場",-20.4454,64.1780,"spot","r"],
  gull:["黃金瀑布",-20.12,64.33,"spot","r"],
  geys:["間歇泉",-20.30,64.31,"spot","t"], silf:["Silfra 浮潛",-21.12,64.26,"spot","t",1],
  costco:["Costco",-21.93,64.07,"spot","r",1], skyl:["Sky Lagoon",-21.95,64.11,"spot",null,1],
@@ -2199,7 +2199,7 @@ function card(raw){
         return `<button type="button" class="sunbtn noen" data-view="${raw.d}|${on?back:"sunrise"}" aria-pressed="${on}" title="${on?"撳一下取消日出行程":"撳一下加入日出行程"}">${SI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')}<span>${on?"已加入日出":"加入日出"}</span></button>`})();
   return `<article class="day" style="--dc:${dayCol(day.d)}">
     ${dnav("dtop")}
-    <h3><span>${day.d<0?"Dorcas & Tebe":"Day "+day.d} · ${day.date}${day.tag?`<span class="vtag">${day.tag}</span>`:""}${day.only?`<span class="vtag">${day.only}</span>`:""}</span>${wkm?`<small>徒步約 ${wkm} km（唔使開車）</small>`:day.bus?"<small>未取車，坐巴士</small>":tot?`<small>${drv==="raw"?"實際車程約":(REAL?"車程預留約":"車程約")} ${fmt(tot)}</small>`:"<small>不用開車</small>"}${RO?"":`<span class="h3act">${sunBtn}<button type="button" class="cuopen" data-addtog="${raw.d}" aria-expanded="${ADDOPEN.has(raw.d)}">${ADDOPEN.has(raw.d)?"收起":"調整行程"}</button></span>`}</h3>${(()=>{const fk=SQ[0],tk=SQ[SQ.length-1];if(!fk||!pts[fk])return "";const nn=k=>pts[k]?String(nm(k)).replace(/（.*/,""):"",reg=fk===tk||!tk?nn(fk):`${nn(fk)} → ${nn(tk)}`,I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+    <h3><span>${day.d<0?"Dorcas & Tebe":"Day "+day.d} · ${day.date}${day.tag?`<span class="vtag">${day.tag}</span>`:""}${day.only?`<span class="vtag">${day.only}</span>`:""}</span>${wkm?`<small>徒步約 ${wkm} km（唔使開車）</small>`:day.bus?"<small>未取車，坐巴士</small>":tot?`<small>${drv==="raw"?"實際車程約":(REAL?"車程預留約":"車程約")} ${fmt(tot)}</small>`:"<small>不用開車</small>"}${!REAL&&!DT?"":`<span class="h3act">${sunBtn}<button type="button" class="cuopen" data-addtog="${raw.d}" aria-expanded="${ADDOPEN.has(raw.d)}">${ADDOPEN.has(raw.d)?"收起":"調整行程"}</button></span>`}</h3>${(()=>{const fk=SQ[0],tk=SQ[SQ.length-1];if(!fk||!pts[fk])return "";const nn=k=>pts[k]?String(nm(k)).replace(/（.*/,""):"",reg=fk===tk||!tk?nn(fk):`${nn(fk)} → ${nn(tk)}`,I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
       const dl=day.legs.filter(l=>!l.c2&&!l.walk&&!l.ride),rawT=dl.reduce((a,l)=>a+l.m,0),bufT=dl.reduce((a,l)=>a+buf(l.m),0),lgMax=Math.max(0,...dl.map(l=>l.m));
       const pl=EP(day.plan,DSH(day.d)),sm=t=>{const m=String(t||"").match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null},di=depI(pl),t0=di>=0?sm(pl[di][0]):null;
       let t1=null;pl.forEach(r=>{const p=String(r[1]).replace(/<[^>]*>/g,"");if(r[2]!=="y"&&/^(到|入住)|、入住|入住、/.test(p)&&sm(r[0])!=null)t1=sm(r[0])});if(t1==null&&day.arrive)t1=sm(day.arrive);
@@ -2217,7 +2217,7 @@ function card(raw){
         <div class="dact">${du&&(REAL||DT)?`<a class="navbtn" href="${du}" target="_blank" rel="noopener" aria-label="Google Maps 整日導航">${I('<path d="M12 2l7 19-7-4-7 4z"/>')}<span>導航</span></a>`:""}<button type="button" class="mapbtn" data-showmap="1" aria-label="睇地圖">${I('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>')}<span>地圖</span></button></div></div>`})()}${raw.v?scenH():""}
     ${viewBar(raw)}${DT&&EDITING===raw.d&&!SHARED?"":`<div class="cprow"><button type="button" class="mini cpday" data-cpday="${raw.d}">複製行程</button></div>`}
     ${todayHTML(day)}
-    ${!RO&&ADDOPEN.has(raw.d)?(()=>{const cu=cuGet(raw.d);return `<div class="addp">${DT&&!SHARED?`<section class="addsec"><div class="sub2">時間同內容</div>${edBar(raw)}</section>`:""}${String(pickH).replace(/\s+/g,"")?`<section class="addsec">${pickH}</section>`:""}<section class="addsec"><div class="sub2">自己加</div>${cu.length?`<ul class="cusum">${cu.map(x=>`<li class="noen">${x.t?`<b>${escA(x.t)}</b> `:""}${escA(x.a)}</li>`).join("")}</ul>`:""}<button type="button" class="mini cuedit" data-cuopen="${raw.d}">${cu.length?"編輯自訂項目":"＋ 新增自訂項目"}</button></section></div>`})():""}
+    ${(REAL||DT)&&ADDOPEN.has(raw.d)?(()=>{const cu=cuGet(raw.d);return `<div class="addp">${DT&&!SHARED?`<section class="addsec"><div class="sub2">時間同內容</div>${edBar(raw)}</section>`:""}${String(pickH).replace(/\s+/g,"")?`<section class="addsec">${pickH}</section>`:""}<section class="addsec"><div class="sub2">自己加</div>${cu.length?`<ul class="cusum">${cu.map(x=>`<li class="noen">${x.t?`<b>${escA(x.t)}</b> `:""}${escA(x.a)}</li>`).join("")}</ul>`:""}<button type="button" class="mini cuedit" data-cuopen="${raw.d}">${cu.length?"編輯自訂項目":"＋ 新增自訂項目"}</button></section></div>`})():""}
     ${REAL&&day.firmT?`<div class="golin"><span>公開版寫（話俾大家知）：<b>${day.toldT}</b> 出發</span><span class="late">一定要走：<b>${day.firmT}</b></span></div>`:""}${pubDep}
     ${DT&&EDITING===raw.d&&!SHARED?editorHTML(raw,day):`${edWarn(raw,day)}${richRows(day)}`}
     ${SEC("info",REAL?"注意事項、天氣後備、廁所":"注意事項",infoH)}
