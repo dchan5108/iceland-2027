@@ -2130,13 +2130,13 @@ let AKN=null;function autoKey(txt){const t=String(txt||"");if(!t||isDrv(t)||/^(�
   if(!AKN){AKN=[];Object.keys(pts).forEach(k=>{if(/^via/.test(k))return;const full=pts[k][0],base=full.replace(/（.*?）/g,"").trim(),lat=base.replace(/[\u3000-\u9fff\uff00-\uffef]+/g," ").replace(/\s+/g," ").trim(),names=new Set([base,N[k]||"",lat,lblEn(full)||"",...(full.match(/（[A-Za-zÁÉÍÓÚÝÞÆÖáéíóúýþæöð][^）]{3,}）/g)||[]).map(x=>x.slice(1,-1)),...(base.match(/[\u4e00-\u9fff·・]{2,}/g)||[])].map(x=>String(x).trim()).filter(x=>/[\u4e00-\u9fff]{2,}/.test(x)||x.length>=5));names.forEach(n=>AKN.push([n,k]))});AKN.sort((a,b)=>b[0].length-a[0].length)}
   const hit=AKN.find(([n])=>t.includes(n));return hit?hit[1]:""}
 function editorHTML(raw,day){const ev=EDITS[raw.d],top=[...new Set([...ev.map(r=>r[3]),...(R(raw).legs||[]).flatMap(l=>[l.a,l.b])].filter(k=>k&&pts[k]))],opts=Object.keys(pts).filter(k=>!/^via/.test(k)).sort((a,b)=>pts[a][0].localeCompare(pts[b][0],"zh-Hant"));
-  return `<div class="editor"><p class="rhint"><b>調整 ${dLab(raw.d)}</b>：改時間、文字；行入面寫咗景點名會自動放入地圖（撳地點掣可以改）；撳住 ≡ 拖動（或者 ↑↓）調次序；✕ 刪除；下面「加地點」可以貼 Google Maps 連結或座標。改動即時儲存喺呢部機；已連接同步就會上載，每次改動都有記錄。</p>
+  return `<div class="editor"><p class="rhint"><b>修改 ${dLab(raw.d)}</b>：直接改時間同內容；撳住 ≡ 拖動排序；📍 連去地圖站點。改動即時儲存，已連接同步就會上載。</p>
    <div class="edbar edtop"><button type="button" class="mini" data-ed="add">＋ 加一行</button><button type="button" class="mini" data-ed="opt">一鍵優化</button><label class="eauto"><input type="checkbox" id="edauto"${EDAUTO?" checked":""}> 改時間或者調次序時，之後嘅行程自動重新計時</label><button type="button" class="mini edone" data-ed="done">完成</button></div>
    ${ev.map((r,i)=>`<div class="er" data-i="${i}"><input class="et" value="${escA(r[0])}" aria-label="時間"><input class="ea" value="${escA(r[1])}" aria-label="內容">
-     ${EDPICK===i?`<select class="ek" aria-label="地圖站點"><option value="">（唔喺地圖）</option><optgroup label="今日用緊">${top.map(k=>`<option value="${k}"${r[3]===k?" selected":""}>${escA(pts[k][0])}</option>`).join("")}</optgroup>${Object.keys(UPTS).length?`<optgroup label="自訂地點">${Object.keys(UPTS).map(k=>`<option value="${k}"${r[3]===k?" selected":""}>${escA(pts[k][0])}</option>`).join("")}</optgroup>`:""}<optgroup label="全部景點">${opts.filter(k=>!top.includes(k)&&!UPTS[k]).map(k=>`<option value="${k}"${r[3]===k?" selected":""}>${escA(pts[k][0])}</option>`).join("")}</optgroup></select>`:`<button type="button" class="ekc${r[3]&&pts[r[3]]?"":" none"}" data-ed="pick" data-i="${i}">${r[3]&&pts[r[3]]?`<svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${escA(nm(r[3]))}`:`<svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>加入地圖`}</button>`}
+     ${EDPICK===i?`<select class="ek" aria-label="地圖站點"><option value="">（唔喺地圖）</option><optgroup label="今日用緊">${top.map(k=>`<option value="${k}"${r[3]===k?" selected":""}>${escA(pts[k][0])}</option>`).join("")}</optgroup>${Object.keys(UPTS).length?`<optgroup label="自訂地點">${Object.keys(UPTS).map(k=>`<option value="${k}"${r[3]===k?" selected":""}>${escA(pts[k][0])}</option>`).join("")}</optgroup>`:""}<optgroup label="全部景點">${opts.filter(k=>!top.includes(k)&&!UPTS[k]).map(k=>`<option value="${k}"${r[3]===k?" selected":""}>${escA(pts[k][0])}</option>`).join("")}</optgroup></select>`:`<button type="button" class="ekc${r[3]&&pts[r[3]]?"":" none"}" data-ed="pick" data-i="${i}" title="${r[3]&&pts[r[3]]?escA(nm(r[3])):"加入地圖"}" aria-label="${r[3]&&pts[r[3]]?"地圖站點："+escA(nm(r[3])):"加入地圖"}"><svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>`}
      <span class="eb"><button type="button" class="edrag" aria-label="拖動調次序" title="撳住拖動調次序">≡</button><button type="button" data-ed="up" data-i="${i}" aria-label="上移">↑</button><button type="button" data-ed="down" data-i="${i}" aria-label="下移">↓</button><button type="button" data-ed="del" data-i="${i}" aria-label="刪除">✕</button></span></div>`).join("")}
-   <div class="eadd"><b><svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>加地點（貼 Google Maps 連結或座標）</b><div class="row"><input id="eloc" placeholder="例如 64.1466, -21.9426 或 Google Maps 連結" autocomplete="off"><input id="elocn" placeholder="名稱（可留空）" autocomplete="off"><button type="button" class="mini" data-ed="addloc">加入今日</button></div>
-     <p class="elocmsg" id="elocmsg">手機最易：喺 Google Maps 撳住個地點 → 上面出現座標 → 撳一下複製 → 貼喺度。加咗會排喺最尾，再拖去啱嘅位置。</p>${upListHTML()}</div>
+   <details class="eadd"><summary><svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>加自訂地點（貼 Google Maps 連結或座標）</summary><div class="row"><input id="eloc" placeholder="例如 64.1466, -21.9426 或 Google Maps 連結" autocomplete="off"><input id="elocn" placeholder="名稱（可留空）" autocomplete="off"><button type="button" class="mini" data-ed="addloc">加入今日</button></div>
+     <p class="elocmsg" id="elocmsg">手機最易：喺 Google Maps 撳住個地點 → 上面出現座標 → 撳一下複製 → 貼喺度。加咗會排喺最尾，再拖去啱嘅位置。</p>${upListHTML()}</details>
 ${opHTML()}${logHTML(raw.d)}</div>`}
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="edauto"){EDAUTO=t.checked;return}
   const row=t.closest&&t.closest(".editor .er");if(!row||EDITING==null)return;const ev=EDITS[EDITING],i=+row.dataset.i;
@@ -4204,6 +4204,36 @@ dialog.optdlg:not([open]){display:none}
 @media (min-width:1000px){.editor .edtop{top:110px}}
 .optdlg .rhint:empty{display:none}</style>
 <style>@supports (overflow:clip){html,body{overflow-x:clip!important;overflow-y:visible!important}}</style>
+<style id="edsimple">
+/* 修改內容：一行一項 */
+.editor .er{display:grid!important;grid-template-columns:26px 84px minmax(0,1fr) 36px 36px;gap:6px!important;align-items:center;padding:6px 0!important;border-bottom:.5px solid var(--line)}
+.editor .er .eb{display:contents}
+.editor .er .edrag{order:1;min-width:26px!important;width:26px;height:40px;padding:0!important;background:none!important;color:var(--muted)!important;font-size:18px}
+.editor .er .et{order:2;min-width:0;padding:9px 8px!important;font-variant-numeric:tabular-nums;font-size:15px!important}
+.editor .er .ea{order:3;min-width:0;font-size:15px!important}
+.editor .er .ekc{order:4;width:36px;height:36px;min-height:36px;padding:0!important;display:grid;place-items:center;border-radius:10px!important}
+.editor .er .ekc .ii{margin:0;width:17px;height:17px}
+.editor .er [data-ed="del"]{order:5;width:36px;height:36px;min-width:36px!important;min-height:36px!important;padding:0!important;color:#c0392b!important;background:none!important}
+.editor .er [data-ed="up"],.editor .er [data-ed="down"]{display:none!important}
+.editor .er select.ek{order:6;grid-column:1/-1}
+.editor .eadd{margin-top:12px;padding:0!important;background:var(--fill);border-radius:12px}
+.editor .eadd>summary{padding:12px 14px;cursor:pointer;font-weight:600;color:var(--route);list-style:none}
+.editor .eadd>summary::-webkit-details-marker{display:none}
+.editor .eadd[open]{padding:0 12px 12px!important}.editor .eadd[open]>summary{padding:12px 2px}
+.editor>.rhint{font-size:13px}
+/* 可選行程視窗：剔選格一律喺左邊 */
+.optdlg .spots.opts{display:grid!important;grid-template-columns:44px minmax(0,1fr);background:var(--card);border-radius:12px;overflow:hidden;margin:0 0 10px}
+.optdlg .spots.opts>*{grid-column:1/-1}
+.optdlg .spots.opts>.recpick{grid-column:1;float:none!important;margin:0!important;display:flex!important;justify-content:center;align-items:flex-start;padding:12px 0 0;border-bottom:.5px solid var(--line)}
+.optdlg .spots.opts>.recpick+details{grid-column:2;margin:0!important;border-radius:0!important;border-bottom:.5px solid var(--line)!important;background:none!important}
+.optdlg .spots.opts>details{background:none!important;border-radius:0!important;margin:0!important;padding:10px 12px 10px 0!important}
+.optdlg .spots.opts>details>summary{padding:0!important}
+.optdlg .spots.opts .sub3{padding:8px 12px 4px;margin:0}
+.optdlg .opick label{align-items:center}
+.optdlg input[type=checkbox],.optdlg input[type=radio]{width:20px;height:20px;margin:0;flex:0 0 auto}
+.optdlg .opick label{padding-left:12px}
+</style>
+<style>.editor .er{grid-template-columns:22px 104px minmax(0,1fr) 34px 30px!important;gap:5px!important}.editor .er .et{font-size:14px!important;padding:9px 6px!important;letter-spacing:-.01em}.editor .er .edrag{width:22px;min-width:22px!important}.editor .er [data-ed="del"]{width:30px;min-width:30px!important}.editor .er .ekc{width:34px}</style>
 
 </body>
 </html>
