@@ -417,7 +417,7 @@ body,button,input,select,textarea,h1,h2,h3,h4,#map text{font-family:var(--sans)}
 .gt.flt td{min-width:9em}.gt.flt small{color:var(--muted)}
 
 /* desktop: map on the left (stays in view), itinerary on the right; phones unchanged */
-@media screen and (min-width:1000px){
+@media screen and (min-width:820px){
   .wrap{max-width:1440px}
   #view-trip{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:24px;align-items:start}
   #view-trip>.topbar,#view-trip>.chips,#view-trip>.fnav{grid-column:1/-1}
@@ -458,7 +458,7 @@ body,button,input,select,textarea,h1,h2,h3,h4,#map text{font-family:var(--sans)}
 .maptog{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
 .maptog svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 #view-trip.nomap .mapcol{display:none}
-@media screen and (min-width:1000px){#view-trip.nomap{grid-template-columns:minmax(0,1fr)}#view-trip.nomap #panel{grid-column:1;max-width:820px}}
+@media screen and (min-width:820px){#view-trip.nomap{grid-template-columns:minmax(0,1fr)}#view-trip.nomap #panel{grid-column:1;max-width:820px}}
 .prepnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;background:var(--bg);padding:8px 0;margin-bottom:6px}.prepnav a{flex:1;text-align:center;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;font-size:13.5px;color:var(--fg);text-decoration:none;font-weight:600}
 #prep #bookp,#prep #pack{scroll-margin-top:56px;margin-top:22px}#prep-fly{scroll-margin-top:56px}
 .pg{max-width:880px}.pg h2{margin-top:0}
@@ -1816,8 +1816,8 @@ function richRows(day){
     const full=[sp.intro,sp.more].filter(Boolean).join("；"),longI=sp.intro&&sp.intro.length>22;
     const det=`${(longI||sp.more)?`<p class="tl-more">${full}</p>`:""}${sp.html}${x.eat.length?eatList(x.eat):""}${x.sp.map(spDetail).join("")}`;
     const inner0=!pri?`${head}${sp.more&&!sp.html?`<div class="tl-d">${sp.more}</div>`:""}${(()=>{const ns=x.eat.map(e=>e[1]).filter(n=>!/^唔/.test(n)).filter(n=>{const b=String(n).split(/[（(]/)[0].trim(),w=b.split(/\s+/)[0];return !plain.includes(b)&&!(w.length>3&&plain.includes(w))});return ns.length?`<div class="tl-d eatl">推薦：${ns.map(eatA).join("／")}</div>`:""})()}${stayIn?stayDetH(day.d):""}${sp.html||stayIn?`<button type="button" class="stlink" data-gostay="1">住宿頁 ›</button>`:""}${named.length?`<details class="dsx"><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary><div class="spd">${named.map(([m,n,t])=>`<div class="spt">${n}</div><p>${t}${mustTxt(n)}</p>`).join("")}</div></details>`:""}`:det.replace(/\s+/g,"")?`${head}<details class="dsx"${x.sp[0]?` data-spot="${x.sp[0]}"`:""}><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary>${det}</details>`:head,inner=pri?`<div class="tl-card">${inner0}</div>`:inner0;
-    const ck=cfKey(day.d,t,a),fix=isConf(day.d,a,f),on=fix||!!CF[ck]||!!SHCF[ck],btn=fix?`<span class="cfb fix" role="button" aria-disabled="true" aria-pressed="true" aria-label="已確認（大家都見到）" title="已確認（大家都見到）"></span>`:DT?`<button type="button" class="cfb" data-cf="${ck}" data-txt="${escA(`D${day.d} ${t} ${plain.slice(0,40)}`)}" aria-pressed="${on}" aria-label="標記已確認"></button>`:"";
-    const est=!firm&&!on&&/\d{1,2}:\d{2}/.test(String(t))?`<small class="est">預計</small>`:"";
+    const ck=cfKey(day.d,t,a),fix=isConf(day.d,a,f),on=fix||!!CF[ck]||!!SHCF[ck],btn="";
+    const est=!firm&&/\d{1,2}:\d{2}/.test(String(t))?`<small class="est">預計</small>`:"";
     const m1=String(t).match(/(\d{1,2}):(\d{2})/),pd=m1?(+m1[1]<12?0:+m1[1]<18?1:2):null;let sep="";if(pd!=null&&pd!==PD.v){PD.v=pd;sep=`<div class="tod tod${pd}" aria-hidden="true">${["早上","下午","晚上"][pd]}</div>`}
     return `${sep}<span class="t${TAGS[f]?" y":""}${on?" cf":""}${key?" key":""}${pri?" pri":""}">${t}${est}</span><span class="a${f?" "+f:""}${meal?" meal":""}${svc?" svc":""}${pri?" pri":""}${longD?" longd":""}${f==="n"||f==="w"||f==="g"?" y":""}${on?" cf":""}${key?" key":""}">${btn}${inner}</span>`});
   {const CU=cuGet(day.d);if(CU.length&&bodyA.length){const sm=t=>{const m=String(t||"").match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null};
@@ -1827,7 +1827,7 @@ function richRows(day){
   if(DT){const sr=dtSunrise(day);if(sr){let at=bodyA.length;for(let q=0;q<plan.length;q++){const m0=startMin(plan[q][0]);if(m0!=null&&m0>=sr.m){at=q;break}}bodyA.splice(at,0,sr.h)}}
   const body=bodyA.join("");
   const isOn=(t,a,f)=>isConf(day.d,a,f)||!!CF[cfKey(day.d,t,a)]||!!SHCF[cfKey(day.d,t,a)];const PL=plan.filter((r,i)=>!isConn(i)&&!isDrv(r[1])),nFix=PL.filter(([t,a,f])=>isConf(day.d,a,f)||!!SHCF[cfKey(day.d,t,a)]).length,nOn=PL.filter(([t,a,f])=>isOn(t,a,f)).length,showCf=DT||nFix;
-  return `${KBLG}${showCf?`<div class="cfbar"><span class="cfc">已確認 <b>${nOn}</b> / ${PL.length}</span>${DT?`<span>撳圓圈確認（會同步畀大家）</span>`:`<span>綠色 ✓ = 已確認</span>`}</div>`:""}<div class="sched rich${DT?" cfon":""}">${body}</div>${left.length?eatList(left):""}`;
+  return `${KBLG}${false&&showCf?`<div class="cfbar"><span class="cfc">已確認 <b>${nOn}</b> / ${PL.length}</span>${DT?`<span>撳圓圈確認（會同步畀大家）</span>`:`<span>綠色 ✓ = 已確認</span>`}</div>`:""}<div class="sched rich">${body}</div>${left.length?eatList(left):""}`;
 }
 const rows=p=>`<div class="sched">${EP(p).map(([t,a,f])=>{const kd=kindOf(t,a,f),kb="";return `<span class="t${TAGS[f]?" y":""}">${t}</span><span class="a${f?" "+f:""}${f==="n"||f==="w"||f==="g"?" y":""}">${TAGS[f]?`<span class="ytag">${TAGS[f]}</span>`:""}${kb}${a}</span>`}).join("")}</div>`;
 /* D0 (Dorcas & Tebe): picked recommendations become the 10:00–18:00 timetable; picks saved on this device */
@@ -2911,7 +2911,7 @@ rmSync();
 function mvSet(m,keep){const vt=$("view-trip");vt.classList.toggle("mvmap",m==="map");$("mv-list").setAttribute("aria-pressed",String(m!=="map"));$("mv-map").setAttribute("aria-pressed",String(m==="map"));if(!keep)store.set("iceland-mview",m);
   const top=()=>{const r=$("view-trip").getBoundingClientRect();window.scrollTo(0,Math.max(0,r.top+window.scrollY-8))};if(m==="map")requestAnimationFrame(()=>{top();drawMap();zoomDay(sel);dim()});else top();if(typeof navSync==="function")navSync()}
 $("mv-list").addEventListener("click",()=>mvSet("list"));$("mv-map").addEventListener("click",()=>mvSet("map"));
-if(store.get("iceland-mview")==="map"&&!(window.matchMedia&&matchMedia("(min-width:1000px)").matches))mvSet("map",1);
+if(store.get("iceland-mview")==="map"&&!(window.matchMedia&&matchMedia("(min-width:820px)").matches))mvSet("map",1);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-showmap]");if(!b)return;mvSet("map")});
 
 function view(v){
@@ -2944,6 +2944,8 @@ $("tab-tips").addEventListener("click",()=>view("tips"));
   mb.addEventListener("click",e=>{e.stopPropagation();tog(pn.hidden)});
   document.addEventListener("click",e=>{if(!pn.hidden&&!pn.contains(e.target)&&e.target!==mb&&!mb.contains(e.target))tog(false)});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pn.hidden)tog(false)});
+  /* 手機地圖模式：返回行程 */
+  const bk=document.createElement("button");bk.type="button";bk.className="mback";bk.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>行程</span>';bk.setAttribute("aria-label","返回行程");bk.addEventListener("click",()=>{mvSet("list");try{navSync()}catch(e){}});box.appendChild(bk);
   /* 景點資訊卡：浮喺地圖底部 */
   const pop=$("pop");if(pop)box.appendChild(pop);
   /* 當日路線摘要 */
@@ -2953,7 +2955,7 @@ $("tab-tips").addEventListener("click",()=>view("tips"));
   window.__mrouteUpd()}catch(e){}})();
 
 /* ===== 手機底部 Tab Bar（行程・地圖・住宿・更多）＋ Spotlight 式搜尋 ===== */
-const isMob=()=>!(window.matchMedia&&matchMedia("(min-width:1000px)").matches);
+const isMob=()=>!(window.matchMedia&&matchMedia("(min-width:820px)").matches);
 function navSync(){try{const vt=$("view-trip"),trip=!vt.hidden,mapOn=trip&&vt.classList.contains("mvmap")&&isMob();
   $("tab-trip").classList.toggle("msel",trip&&!mapOn);$("tab-map").classList.toggle("msel",mapOn);$("tab-stay").classList.toggle("msel",!$("stays").hidden);
   $("tab-more").classList.toggle("msel",!$("prep").hidden||!$("tips").hidden);
@@ -3180,7 +3182,7 @@ privUnlock().then(()=>__load(__start),()=>__load(__start));
 }
 
 /* 11. 闊螢幕（電腦）：分頁列放喺標題下面 */
-@media screen and (min-width:1000px){
+@media screen and (min-width:820px){
   .wrap{margin-left:auto;margin-right:auto;max-width:1440px;padding-inline:28px;padding-block:20px 48px}
   .hero{max-width:1400px}
   .hero:not(.compact){min-height:300px;padding:32px 32px 24px}
@@ -3289,7 +3291,7 @@ dialog.logindlg::backdrop{background:rgba(0,0,0,.35)}
 .mvseg button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;min-height:38px}
 .mvseg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .mvseg button[aria-pressed="true"]{background:var(--route);color:var(--card)}
-@media screen and (max-width:999px){
+@media screen and (max-width:819px){
   .mvseg{display:inline-flex;flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
   .srow .maptog{display:none}
   #view-trip:not(.mvmap) .mapcol{display:none}
@@ -3306,7 +3308,7 @@ dialog.logindlg::backdrop{background:rgba(0,0,0,.35)}
 }
 
 /* 桌面：左邊每日行程，右邊地圖（地圖固定喺畫面） */
-@media screen and (min-width:1000px){
+@media screen and (min-width:820px){
   #view-trip{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-auto-flow:row dense}
   #panel{grid-column:1}
   .mapcol{grid-column:2;top:66px;max-height:calc(100vh - 78px);overflow:visible}
@@ -3512,8 +3514,8 @@ dialog.logindlg::backdrop{background:rgba(0,0,0,.35)}
 .dsum2 .dact{display:flex;gap:6px}
 .dsum2 .navbtn,.dsum2 .mapbtn{min-height:36px;padding:0 13px;font-size:13.5px;gap:5px}
 .dsum2 .navbtn svg{fill:currentColor;stroke:none}.dsum2 .mapbtn svg{stroke:currentColor}
-@media screen and (max-width:999px){.dsum2 .mapbtn{display:inline-flex}}
-@media screen and (min-width:1000px){.dsum2 .mapbtn{display:none}}
+@media screen and (max-width:819px){.dsum2 .mapbtn{display:inline-flex}}
+@media screen and (min-width:820px){.dsum2 .mapbtn{display:none}}
 
 .tcatnav{display:flex!important;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .tcatnav .tct{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13.5px;cursor:pointer}
@@ -3717,7 +3719,7 @@ body,button,input,select,textarea{font-family:var(--sans)}
 }
 </style>
 <style>@media (max-width:560px){.sunb[open]{flex-basis:100%}.sunpop{position:static!important;min-width:0!important;max-width:100%!important;margin-top:6px;box-shadow:none!important}}</style>
-<style>.srow{position:relative;z-index:30}@media screen and (max-width:999px){.srow{position:sticky}}</style>
+<style>.srow{position:relative;z-index:30}@media screen and (max-width:819px){.srow{position:sticky}}</style>
 <style>
 /* ===== 20. 地圖：現代地形風格 ===== */
 :root{--sea:#d5e5ea;--land:#f1ece0;--coast:#8fb0bb;--ice:#eef3f5}
@@ -3838,7 +3840,7 @@ body{background:var(--bg)!important;font-size:16px;-webkit-font-smoothing:antial
 .bnav button{background:none!important;color:var(--muted)!important}
 .bnav button[aria-selected="true"]{color:var(--route)!important;background:none!important}
 .bnav button[aria-selected="true"]::before{display:none!important}
-@media (min-width:1000px){.bnav{background:none!important;border:0!important;-webkit-backdrop-filter:none;backdrop-filter:none}.bnav button[aria-selected="true"]{background:var(--tint)!important;border-radius:10px!important}}
+@media (min-width:820px){.bnav{background:none!important;border:0!important;-webkit-backdrop-filter:none;backdrop-filter:none}.bnav button[aria-selected="true"]{background:var(--tint)!important;border-radius:10px!important}}
 /* 地圖控制：白色磨砂小方塊 */
 .mapctl button,.rmode{background:var(--nav)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:0!important;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;color:var(--route)!important}
 .mapbox{border-radius:var(--r-l)!important;overflow:hidden}
@@ -3949,9 +3951,9 @@ html.dt .hero h1{padding-right:52px}
 :root[data-theme="dark"]{--glass:rgba(30,30,32,.72);--glass-solid:#1c1c1e;--glass-edge:rgba(255,255,255,.10);--glass-hi:rgba(255,255,255,.06);--glass-sh:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.35)}
 /* 頂部浮動列（日子選擇；手機搜尋列）：捲動時黏頂 */
 .chips,#view-trip>.chips{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);box-shadow:0 .5px 0 var(--glass-edge)}
-@media screen and (max-width:999px){.srow{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}}
+@media screen and (max-width:819px){.srow{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px)}}
 /* 手機底部導航 */
-@media (max-width:999px){.bnav{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(16px)!important;backdrop-filter:saturate(180%) blur(16px)!important;border-top:.5px solid var(--glass-edge)!important;box-shadow:none!important}}
+@media (max-width:819px){.bnav{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(16px)!important;backdrop-filter:saturate(180%) blur(16px)!important;border-top:.5px solid var(--glass-edge)!important;box-shadow:none!important}}
 /* 地圖浮動控制 */
 .mapctl button,.rmode{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(12px)!important;backdrop-filter:saturate(180%) blur(12px)!important;border:.5px solid var(--glass-edge)!important;box-shadow:inset 0 .5px 0 var(--glass-hi),var(--glass-sh)!important}
 .rmode button[aria-pressed="true"]{background:var(--card)!important}
@@ -3977,7 +3979,7 @@ html:not(.dt) .hero h1{padding-right:52px}
 .srch{display:none!important}
 .mtab{display:none!important}
 .bnav .mlab{display:none;font-style:normal}
-@media (max-width:999px){
+@media (max-width:819px){
   .srow{display:none!important}
   .bnav{grid-auto-columns:1fr}
   .bnav .mtab:not([hidden]){display:grid!important}
@@ -4033,7 +4035,7 @@ html.spon{overflow:hidden}
 .spnone b{color:var(--fg);font-size:16px}
 .spsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .spsug button{border:0;background:var(--fill);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
-@media (max-width:999px){
+@media (max-width:819px){
   .spot{padding:0;background:var(--card);align-items:stretch}
   .spp{max-width:none;max-height:none;height:100%;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top,0px)}
   .spbar{border-bottom:0;padding:10px 12px}
@@ -4110,9 +4112,9 @@ table.btable,table.mtable,table.gt{border-collapse:separate!important;border-spa
 .mgrp,.mcancel{background:var(--thick)!important;-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px)}
 .msheet{background:rgba(0,0,0,.22)}
 /* 搜尋：桌面浮層＝厚玻璃；手機全屏＝實色（易讀） */
-@media (min-width:1000px){.spp{background:var(--thick)!important;-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);box-shadow:0 24px 70px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.06)}.spot{background:rgba(0,0,0,.18)}}
+@media (min-width:820px){.spp{background:var(--thick)!important;-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);box-shadow:0 24px 70px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.06)}.spot{background:rgba(0,0,0,.18)}}
 /* 頂部標題列：捲動後都喺度（手機） */
-@media (max-width:999px){.hero:not(.compact){position:relative}}
+@media (max-width:819px){.hero:not(.compact){position:relative}}
 /* 唔支援 backdrop-filter：實色 */
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){dialog,.mgrp,.mcancel,.spp{background:var(--card)!important}}
 @media (prefers-reduced-transparency:reduce){dialog,.mgrp,.mcancel,.spp{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
@@ -4144,7 +4146,7 @@ dialog.optdlg:not([open]){display:none}
 </style>
 <style id="navmap">
 /* ===== 26. 桌面頂部導航＋地圖控制分層 ===== */
-@media (min-width:1000px){
+@media (min-width:820px){
   .bnav{position:sticky!important;top:0;z-index:30;background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(16px)!important;backdrop-filter:saturate(180%) blur(16px)!important;border-bottom:.5px solid var(--glass-edge)!important;border-radius:0!important;margin:0 -20px 10px!important;padding:6px 20px!important;display:flex!important;gap:4px}
   .bnav #tab-trip span{display:none!important}
   .bnav button{border-radius:10px!important}
@@ -4154,7 +4156,7 @@ dialog.optdlg:not([open]){display:none}
   .mvseg{display:none!important}
   .srow{justify-content:flex-end}
 }
-@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){@media (min-width:1000px){.bnav{background:var(--glass-solid)!important}}}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){@media (min-width:820px){.bnav{background:var(--glass-solid)!important}}}
 /* 地圖：右上＝主要控制，⋯＝進階 */
 .mapctl #zmore svg{width:18px;height:18px;fill:currentColor}
 .mapctl button{display:grid;place-items:center}
@@ -4188,7 +4190,7 @@ dialog.optdlg:not([open]){display:none}
 .alrt.wdA{background:var(--al-drvbg)!important;color:var(--meal)!important}
 </style>
 <style>.mapctl #zmore svg{width:18px!important;height:18px!important;min-height:0!important;max-height:18px!important;position:static!important;fill:currentColor}</style>
-<style>@media (min-width:1000px){.bnav{top:0!important;bottom:auto!important}}.mpanel svg{width:14px!important;height:14px!important;max-height:14px!important}.mpanel .mleg span{display:inline-flex;align-items:center;gap:5px}</style>
+<style>@media (min-width:820px){.bnav{top:0!important;bottom:auto!important}}.mpanel svg{width:14px!important;height:14px!important;max-height:14px!important}.mpanel .mleg span{display:inline-flex;align-items:center;gap:5px}</style>
 <style>.mapbox svg:not(#map){min-height:0!important;min-width:0!important;aspect-ratio:auto!important;cursor:inherit;touch-action:auto}.mpanel svg{height:14px!important}</style>
 <style id="toolsfix">
 @media (max-width:640px){
@@ -4201,7 +4203,7 @@ dialog.optdlg:not([open]){display:none}
 <style>.editor .edtop{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:8;background:var(--thick);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-radius:14px;padding:8px 10px!important;margin:0 0 10px!important;display:flex;flex-wrap:wrap;gap:6px;align-items:center;box-shadow:0 0 0 .5px var(--glass-edge)}
 .editor .edtop .eauto{flex:1 1 100%;order:9;font-size:12.5px;color:var(--muted)}
 .editor .edtop .edone{margin-left:auto;background:var(--route)!important;color:#fff!important}
-@media (min-width:1000px){.editor .edtop{top:110px}}
+@media (min-width:820px){.editor .edtop{top:110px}}
 .optdlg .rhint:empty{display:none}</style>
 <style>@supports (overflow:clip){html,body{overflow-x:clip!important;overflow-y:visible!important}}</style>
 <style id="edsimple">
@@ -4234,6 +4236,26 @@ dialog.optdlg:not([open]){display:none}
 .optdlg .opick label{padding-left:12px}
 </style>
 <style>.editor .er{grid-template-columns:22px 104px minmax(0,1fr) 34px 30px!important;gap:5px!important}.editor .er .et{font-size:14px!important;padding:9px 6px!important;letter-spacing:-.01em}.editor .er .edrag{width:22px;min-width:22px!important}.editor .er [data-ed="del"]{width:30px;min-width:30px!important}.editor .er .ekc{width:34px}</style>
+<style id="pinalign">
+/* Google Maps 圖示：同 ⓘ 排喺右邊同一行、同一大細 */
+.sched.rich .a{position:relative}
+.sched.rich .gpin{position:absolute;top:5px;right:34px;width:28px!important;height:28px!important;margin:0!important;vertical-align:baseline!important;border-radius:50%;display:grid!important;place-items:center;background:var(--tint)!important;color:var(--route)}
+.sched.rich .gpin svg{width:15px!important;height:15px!important}
+.sched.rich .a:not(:has(> details.dsx)):not(:has(> .tl-card > details.dsx)) .gpin{right:0}
+.sched.rich .tl-card .gpin{top:7px;right:41px}
+.sched.rich .tl-card:not(:has(> details.dsx)) .gpin{right:7px}
+.sched.rich .a:has(.gpin) .tl-h{padding-right:66px}
+.sched.rich .a:has(.gpin):not(:has(details.dsx)) .tl-h{padding-right:34px}
+</style>
+<style>
+.mback{display:none}
+@media screen and (max-width:819px){
+  #view-trip.mvmap .mback{display:inline-flex;align-items:center;gap:2px;position:absolute;top:10px;left:10px;z-index:8;height:38px;padding:0 14px 0 8px;border-radius:12px;border:.5px solid var(--glass-edge);background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);box-shadow:var(--glass-sh);color:var(--route);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  #view-trip.mvmap .mback svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  #view-trip.mvmap .mroute{left:auto;right:58px;max-width:calc(100% - 170px)}
+}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.mback{background:var(--card)!important}}
+</style>
 
 </body>
 </html>
