@@ -606,9 +606,7 @@ html.pub details.more.mapmore,.simple details.more.mapmore{display:block!importa
         <div class="seg"><button type="button" id="dv-buf" aria-pressed="true">預留時間</button><button type="button" id="dv-raw" aria-pressed="false">實際車程</button></div>
       </div>
 
-      <p class="mtip">兩隻手指縮放、拖動移動；揀日子時地圖會自動放大到當日路線；撳景點會彈出簡介同 Google Maps 連結；每段車程都可以撳，用 Google Maps 開實際路線。</p>
-      <p><span class="rawonly" hidden>車程和時間表已按實際車程多預留約兩成（每段至少多 10 分鐘），地圖方框顯示的是預留時間。</span>車程為約數，不含停留時間。路線按真實道路畫（OpenStreetMap 資料，經 OSRM 計），第一次開要幾秒載入，之後會記住；載入唔到就暫時用直線。少於 30 分鐘的短程只列喺每日車程。</p>
-      <p class="kmlp" id="kmlp" hidden><button type="button" class="btn ghostb" id="kmlbtn">下載 Google Maps 地圖檔（KML）</button><button type="button" class="btn ghostb" id="csvbtn">下載 CSV（匯入 My Maps 較穩定）</button><span>匯入 Google My Maps 後，可以喺 Google Maps app 睇晒所有景點同導航</span></p>
+            <p class="kmlp" id="kmlp" hidden><button type="button" class="btn ghostb" id="kmlbtn">下載 Google Maps 地圖檔（KML）</button><button type="button" class="btn ghostb" id="csvbtn">下載 CSV（匯入 My Maps 較穩定）</button><span>匯入 Google My Maps 後，可以喺 Google Maps app 睇晒所有景點同導航</span></p>
     </details>
     </div>
 
@@ -1050,7 +1048,8 @@ async function visLoad(){const out=document.getElementById("vis-out");if(!out)re
     if(j.err){out.innerHTML=`<p class="rhint">${j.err==="pass"?"通關密碼唔啱":"讀取失敗："+escA(j.err)}</p>`;return}
     const V=j.visits||[];if(!V.length){out.innerHTML=`<p class="rhint">未有記錄（要部署新版 Apps Script 之後先開始記）。</p>`;return}
     const N=devNames(),me=localStorage.getItem("iceland-dev"),f=t=>new Date(t).toLocaleString("zh-HK",{hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
-    out.innerHTML=`<div class="gtw" tabindex="0" role="region" aria-label="開啟記錄（可左右捲動）"><table class="vistab"><thead><tr><th>裝置</th><th>最近打開</th><th>次數</th><th>第一次</th></tr></thead><tbody>${V.map(x=>`<tr><td><input type="text" class="visname" data-dev="${escA(x.id)}" value="${escA(N[x.id]||"")}" placeholder="${escA(x.type||"裝置")} ${escA(x.id.slice(0,4))}" aria-label="裝置名稱 ${escA(x.id)}"><small>${escA(x.type||"")}・${escA(x.ver||"")}${x.id===me?"・<b>呢部機</b>":""}</small></td><td>${f(x.last)}<details><summary>最近 ${x.recent.length} 次</summary><small>${x.recent.map(r=>f(r[0])+"（"+escA(r[1])+"）").join("<br>")}</small></details></td><td>${x.n}</td><td>${f(x.first)}</td></tr>`).join("")}</tbody></table></div>`}
+    const VG=[["終極管理者版",/終極/],["管理者版",/^管理者/],["真實版",/真實/],["大眾版",/公開|大眾/],["其他",/./]],used=new Set();
+    out.innerHTML=VG.map(([gn,re])=>{const L=V.filter(x=>!used.has(x)&&re.test(x.ver||"其他"));L.forEach(x=>used.add(x));if(!L.length)return "";return `<h4 class="visg">${gn}<small>${L.length} 部裝置・${L.reduce((a,x)=>a+x.n,0)} 次</small></h4><div class="gtw" tabindex="0" role="region" aria-label="${gn}開啟記錄（可左右捲動）"><table class="vistab"><thead><tr><th>裝置</th><th>最近打開</th><th>次數</th><th>第一次</th></tr></thead><tbody>${L.map(x=>`<tr><td><input type="text" class="visname" data-dev="${escA(x.id)}" value="${escA(N[x.id]||"")}" placeholder="${escA(x.type||"裝置")} ${escA(x.id.slice(0,4))}" aria-label="裝置名稱 ${escA(x.id)}"><small>${escA(x.type||"")}${x.id===me?"・<b>呢部機</b>":""}</small></td><td>${f(x.last)}<details><summary>最近 ${x.recent.length} 次</summary><small>${x.recent.map(r=>f(r[0])).join("<br>")}</small></details></td><td>${x.n}</td><td>${f(x.first)}</td></tr>`).join("")}</tbody></table></div>`}).join("")}
   catch(e){out.innerHTML=`<p class="rhint">讀取失敗（冇網絡？）</p>`}}
 document.addEventListener("click",e=>{if(!e.target.closest)return;if(e.target.closest("#vis-load"))visLoad();});
 document.addEventListener("change",e=>{const t=e.target;if(!t.classList||!t.classList.contains("visname"))return;const N=devNames(),v=t.value.trim().slice(0,30);if(v)N[t.dataset.dev]=v;else delete N[t.dataset.dev];store.set("iceland-devnames",JSON.stringify(N))});
@@ -1384,7 +1383,7 @@ function drawMap(){
     el("text",{class:"mln","text-anchor":"start",fill:"#a36d00","font-weight":600,"paint-order":"stroke",stroke:"var(--land)","stroke-linejoin":"round","font-family":"var(--sans)"},addEn(n),g);
     g.addEventListener("click",ev=>{ev.stopPropagation();window.open(mealUrl(q),"_blank","noopener")})});
   if(REAL)D.forEach(day=>{const lg=day.legs.filter(l=>!l.c2),l=lg[lg.length-1],k=sunKey[day.d];if(!l||!day.arrive||!k)return;
-    const ss=sunAt(254+day.d,pts[k][2],pts[k][1],0),[h1,m1]=ss.split(":").map(Number),[h2,m2]=day.arrive.split(":").map(Number),gap=h1*60+m1-(h2*60+m2);if(gap>=30)return;
+    const ss=sunAt(254+day.d,pts[k][2],pts[k][1],0),[h1,m1]=ss.split(":").map(Number),[h2,m2]=day.arrive.split(":").map(Number),gap=h1*60+m1-(h2*60+m2);if(gap>=30||true)return;
     const [x1,y1]=P(pts[l.a][1],pts[l.a][2]),[x2,y2]=P(pts[l.b][1],pts[l.b][2]);
     const w=el("line",{x1,y1,x2,y2,stroke:"#e07b2a","stroke-width":6,"stroke-linecap":"round",opacity:.55,"vector-effect":"non-scaling-stroke","data-day":day.d,class:"duskln"});el("title",{},`最後一段比日落早約 ${gap} 分鐘，要準時`,w)});
   [...CITY,...(DT?CITYDT:[])].forEach(([n,lon,lat])=>{const [x,y]=P(lon,lat);el("circle",{cx:x,cy:y,class:"pt city","data-r":3,fill:"var(--fg)",stroke:"var(--land)","stroke-width":1,"vector-effect":"non-scaling-stroke"});
@@ -2922,7 +2921,7 @@ function view(v){
   $("prep").classList.toggle("budonly",v==="budget");
   [["home","home"],["trip","trip"],["prep","prep"],["budget","budget"],["tips","links"]].forEach(([id,k])=>{const t=$("tab-"+id);if(t)t.setAttribute("aria-selected",String(v===k))});
   {const mc=$("mapcol");if(mc){if(v==="home"){const ht=$("homeMap");if(ht&&mc.parentElement!==ht){ht.appendChild(mc)}}else if(mc.parentElement!==$("view-trip"))$("view-trip").insertBefore(mc,$("panel"))}
-   requestAnimationFrame(()=>{try{drawMap();if(v==="home"){let hd=null;try{hd=todayDay()}catch(e){}hd=(hd||days.find(x=>x.d>=1)).d;zoomDay(hd);setTimeout(()=>{try{zoomDay(hd);applyVB()}catch(e){}},120);svg.querySelectorAll("[data-day]").forEach(e=>e.classList.toggle("dim",+e.dataset.day!==hd));svg.querySelectorAll("[data-days]").forEach(e=>e.classList.toggle("dim",!e.dataset.days.split(" ").includes(String(hd))));applyVB()}else{zoomDay(sel);dim();setTimeout(()=>{try{zoomDay(sel);applyVB()}catch(e){}},120)}}catch(e){}})}
+   requestAnimationFrame(()=>{try{drawMap();if(v==="home"){let hd=null;try{hd=todayDay()}catch(e){}if(!hd||hd.d<1){fit(FULL);setTimeout(()=>{try{fit(FULL);applyVB()}catch(e){}},120);svg.querySelectorAll(".dim").forEach(e=>e.classList.remove("dim"));applyVB();return}hd=hd.d;zoomDay(hd);setTimeout(()=>{try{zoomDay(hd);applyVB()}catch(e){}},120);svg.querySelectorAll("[data-day]").forEach(e=>e.classList.toggle("dim",+e.dataset.day!==hd));svg.querySelectorAll("[data-days]").forEach(e=>e.classList.toggle("dim",!e.dataset.days.split(" ").includes(String(hd))));applyVB()}else{zoomDay(sel);dim();setTimeout(()=>{try{zoomDay(sel);applyVB()}catch(e){}},120)}}catch(e){}})}
   if(v==="home"){try{renderHome()}catch(e){}}
   if(v==="prep"||v==="budget"){if(DT)renderPack();renderPrep()}
   if(v==="links")try{renderTips()}catch(e){}
@@ -4474,11 +4473,19 @@ dialog.optdlg:not([open]){display:none}
 </style>
 <style id="ctr6">
 /* 電腦版：內容置中 */
-@media (min-width:820px){#home,#prep,#tips,#stays{margin-inline:auto!important;width:100%;max-width:1200px}
+@media (min-width:820px){#home{margin-inline:auto!important;width:100%;max-width:none}
+ #prep,#tips,#stays{margin-inline:auto!important;width:100%;max-width:880px;box-sizing:border-box}
+ #prep *:not(svg):not(img):not(input),#tips *:not(svg):not(img):not(input),#stays *:not(svg):not(img):not(input){max-width:100%!important}
  #homeMap{position:sticky;top:12px}}
 /* 時間表：地圖站號放入圓點 */
 .sched.rich .tl-h .snum{display:none!important}
 .sched.rich .a[data-sn]::before{content:attr(data-sn)!important;display:block!important;box-sizing:border-box;width:20px!important;height:20px!important;left:-11px!important;margin-top:-4px;border:0!important;background:var(--dc,var(--route))!important;color:#fff;font:700 11px/20px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+</style>
+<style id="visg">.visg{display:flex;align-items:baseline;gap:8px;margin:18px 0 6px;font-size:15px}.visg:first-child{margin-top:4px}.visg small{font-weight:400;color:var(--muted);font-size:12px}</style>
+<style id="spsolid">
+@media (min-width:820px){.wrap{max-width:1260px!important}}
+#spot{background:rgba(20,22,26,.38)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#spot .spp{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 
 </body>
