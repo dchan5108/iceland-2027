@@ -4497,27 +4497,47 @@ dialog.optdlg:not([open]){display:none}
  #spot .spx{display:block;flex:0 0 auto;width:var(--spx-w,48px);text-align:right;padding:6px 0}
 }
 </style>
-<style id="dash">
-/* 電腦版 dashboard：主要分類放左邊側欄 */
+<style id="dashsb">
+/* 電腦版 dashboard：側欄（似 Claude），可以收起 */
 @media (min-width:1100px){
- .wrap{display:grid!important;grid-template-columns:208px minmax(0,1fr);column-gap:32px;max-width:1480px!important;align-items:start;padding-inline:28px!important}
- .wrap>*{grid-column:2;min-width:0}
- .wrap>.bnav{grid-column:1;grid-row:1/span 30;position:sticky!important;top:24px!important;align-self:start;display:flex!important;flex-direction:column!important;gap:2px;margin:20px 0 0!important;padding:10px!important;background:var(--card)!important;border:0!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 0 0 .5px var(--line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
- .wrap>.bnav button{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:12px;width:100%;padding:10px 12px!important;font-size:15px!important;text-align:left;border-radius:10px!important}
+ :root{--sbw:232px}
+ html.sbmin{--sbw:68px}
+ .wrap{display:grid!important;grid-template-columns:var(--sbw) minmax(0,1fr);column-gap:0;max-width:none!important;margin:0!important;padding:0!important;align-items:start}
+ .wrap>*{grid-column:2;min-width:0;width:auto;box-sizing:border-box;margin-left:32px!important;margin-right:32px!important}
+ .wrap>.hero{padding-top:24px}
+ .wrap>#home{margin-left:32px!important;margin-right:32px!important;max-width:none!important;width:auto!important}
+ .wrap>#prep,.wrap>#tips,.wrap>#stays{margin-left:32px!important;margin-right:32px!important;width:auto!important;max-width:none!important}
+ .wrap>.bnav{grid-column:1;grid-row:1/span 30;position:sticky!important;top:0!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:auto!important;align-self:start;height:100vh!important;max-height:none!important;min-height:100vh;box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px;margin:0!important;padding:12px!important;background:var(--side,#ececf0)!important;border:0!important;border-right:.5px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden}
+ .wrap>.bnav button{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:12px;align-self:stretch!important;width:100%;max-width:none!important;flex:0 0 auto!important;margin:0!important;padding:10px 12px!important;font-size:15px!important;text-align:left;border-radius:10px!important;white-space:nowrap;box-sizing:border-box}
+ .wrap>.bnav button>*{margin:0!important}
  .wrap>.bnav button span,.wrap>.bnav button .mlab{font-size:15px!important;display:inline!important}
  .wrap>.bnav button svg{width:20px;height:20px;flex:0 0 20px}
  .wrap>.bnav button:not([aria-selected="true"]):hover{background:var(--fill)!important}
- .wrap>.hero{padding-top:20px}
- #view-trip .mapcol{top:24px!important}
  .wrap>.bnav .mtab,.wrap>.bnav #tab-stay,.wrap>.bnav button[hidden]{display:none!important}
  .wrap>.bnav #tab-trip span,.wrap>.bnav #tab-trip .mlab{display:none!important}
  .wrap>.bnav #tab-trip em.full{display:inline!important;font-style:normal;font-size:15px}
- .wrap>.bnav{align-items:stretch!important}
+ .wrap>.bnav .sbtog{display:flex!important;color:var(--muted)!important;margin-bottom:8px!important;background:none!important}
+ .wrap>.bnav .sbtog:hover{background:var(--fill)!important}
+ html.sbmin .wrap>.bnav{padding:12px 10px!important}
+ html.sbmin .wrap>.bnav button{justify-content:center!important;padding:10px 0!important;gap:0}
+ html.sbmin .wrap>.bnav button span,html.sbmin .wrap>.bnav button em,html.sbmin .wrap>.bnav button .mlab{display:none!important}
+ html.sbmin .wrap>.bnav #tab-trip em.full{display:none!important}
+ #view-trip .mapcol{top:16px!important}
  #view-trip .mapcol .mapbox svg#map{height:max(420px,calc(100vh - 270px))!important;min-height:0!important}
- .wrap>.bnav button{align-self:stretch!important;max-width:none!important;flex:0 0 auto!important;margin:0!important}
- .wrap>.bnav button>*{margin:0!important}
 }
+.sbtog{display:none!important}
+@media (min-width:1100px){.wrap>.bnav .sbtog{display:flex!important}}
+:root{--side:#ececf0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--side:#1c1c1e}}
+:root[data-theme="dark"]{--side:#1c1c1e}
 </style>
 
+<script>
+(()=>{try{const n=document.querySelector(".bnav");if(!n||n.querySelector(".sbtog"))return;let m=false;try{m=localStorage.getItem("iceland-sbmin")==="1"}catch(e){}document.documentElement.classList.toggle("sbmin",m);
+ const b=document.createElement("button");b.type="button";b.className="sbtog";b.setAttribute("aria-label","收起側欄");b.title="收起／打開側欄";
+ b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg><span>收起</span>';
+ const set=v=>{document.documentElement.classList.toggle("sbmin",v);b.setAttribute("aria-label",v?"打開側欄":"收起側欄");b.querySelector("span").textContent=v?"打開":"收起";try{localStorage.setItem("iceland-sbmin",v?"1":"0")}catch(e){}setTimeout(()=>{try{window.dispatchEvent(new Event("resize"))}catch(e){}},50)};
+ b.addEventListener("click",()=>set(!document.documentElement.classList.contains("sbmin")));n.insertBefore(b,n.firstChild);set(m)}catch(e){}})();
+</script>
 </body>
 </html>
