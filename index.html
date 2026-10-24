@@ -667,7 +667,7 @@ let SHCF={};
 /* 開啟記錄：隨機裝置代號（只存喺呢部機）、版本、裝置類型；預覽模式同本機檔案唔記 */
 function visitQ(){try{if(location.protocol==="file:"&&!window.__VLOG)return "";const h=location.hash.replace("#",""),q=new URLSearchParams(location.search);if(/^dt5x-/.test(h))return "";
   try{const rl=+sessionStorage.getItem("iceland-sync-rl")||0;if(Date.now()-rl<20000)return ""}catch(e){}
-  const m=localStorage.getItem("iceland-mode"),r=localStorage.getItem("iceland-key")?localStorage.getItem("iceland-role"):"",v=r==="owner"?"own":r==="admin"?"dt":(h==="dt5x"||q.has("dt5x")||m==="d")?"dt":(h==="n8f3"||q.has("n8f3")||m==="r")?"real":"pub";
+  const m=localStorage.getItem("iceland-mode"),r=localStorage.getItem("iceland-key")?localStorage.getItem("iceland-role"):"",v=r==="owner"?"own":r==="admin"?"dt":(h==="dt5x"||q.has("dt5x")||m==="d")?"dt":(h==="n8f3"||q.has("n8f3")||m==="r")?"real":"pub";if(v==="own")return "";
   let id=localStorage.getItem("iceland-dev");if(!/^[a-z0-9]{4,12}$/.test(id||"")){id=Math.random().toString(36).slice(2,8).replace(/[^a-z0-9]/g,"x").padEnd(6,"x");localStorage.setItem("iceland-dev",id)}
   const u=navigator.userAgent||"",t=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?(/Mobile/.test(u)?"Android 手機":"Android 平板"):/Macintosh/.test(u)?(navigator.maxTouchPoints>1?"iPad":"Mac"):/Windows/.test(u)?"Windows":"其他";
   return "&lv="+v+"&ld="+id+"&lm="+encodeURIComponent(t)}catch(e){return ""}}
@@ -1048,8 +1048,8 @@ async function visLoad(){const out=document.getElementById("vis-out");if(!out)re
     if(j.err){out.innerHTML=`<p class="rhint">${j.err==="pass"?"通關密碼唔啱":"讀取失敗："+escA(j.err)}</p>`;return}
     const V=j.visits||[];if(!V.length){out.innerHTML=`<p class="rhint">未有記錄（要部署新版 Apps Script 之後先開始記）。</p>`;return}
     const N=devNames(),me=localStorage.getItem("iceland-dev"),f=t=>new Date(t).toLocaleString("zh-HK",{hour12:false,month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
-    const VG=[["終極管理者版",/終極/],["管理者版",/^管理者/],["真實版",/真實/],["大眾版",/公開|大眾/],["其他",/./]],used=new Set();
-    out.innerHTML=VG.map(([gn,re])=>{const L=V.filter(x=>!used.has(x)&&re.test(x.ver||"其他"));L.forEach(x=>used.add(x));if(!L.length)return "";return `<h4 class="visg">${gn}<small>${L.length} 部裝置・${L.reduce((a,x)=>a+x.n,0)} 次</small></h4><div class="gtw" tabindex="0" role="region" aria-label="${gn}開啟記錄（可左右捲動）"><table class="vistab"><thead><tr><th>裝置</th><th>最近打開</th><th>次數</th><th>第一次</th></tr></thead><tbody>${L.map(x=>`<tr><td><input type="text" class="visname" data-dev="${escA(x.id)}" value="${escA(N[x.id]||"")}" placeholder="${escA(x.type||"裝置")} ${escA(x.id.slice(0,4))}" aria-label="裝置名稱 ${escA(x.id)}"><small>${escA(x.type||"")}${x.id===me?"・<b>呢部機</b>":""}</small></td><td>${f(x.last)}<details><summary>最近 ${x.recent.length} 次</summary><small>${x.recent.map(r=>f(r[0])).join("<br>")}</small></details></td><td>${x.n}</td><td>${f(x.first)}</td></tr>`).join("")}</tbody></table></div>`}).join("")}
+    const VG=[["",/終極/],["管理者版",/^管理者/],["真實版",/真實/],["大眾版",/公開|大眾/],["其他",/./]],used=new Set();
+    out.innerHTML=VG.map(([gn,re])=>{const L=V.filter(x=>!used.has(x)&&re.test(x.ver||"其他"));L.forEach(x=>used.add(x));if(!L.length||!gn)return "";return `<h4 class="visg">${gn}<small>${L.length} 部裝置・${L.reduce((a,x)=>a+x.n,0)} 次</small></h4><div class="gtw" tabindex="0" role="region" aria-label="${gn}開啟記錄（可左右捲動）"><table class="vistab"><thead><tr><th>裝置</th><th>最近打開</th><th>次數</th><th>第一次</th></tr></thead><tbody>${L.map(x=>`<tr><td><input type="text" class="visname" data-dev="${escA(x.id)}" value="${escA(N[x.id]||"")}" placeholder="${escA(x.type||"裝置")} ${escA(x.id.slice(0,4))}" aria-label="裝置名稱 ${escA(x.id)}"><small>${escA(x.type||"")}${x.id===me?"・<b>呢部機</b>":""}</small></td><td>${f(x.last)}<details><summary>最近 ${x.recent.length} 次</summary><small>${x.recent.map(r=>f(r[0])).join("<br>")}</small></details></td><td>${x.n}</td><td>${f(x.first)}</td></tr>`).join("")}</tbody></table></div>`}).join("")}
   catch(e){out.innerHTML=`<p class="rhint">讀取失敗（冇網絡？）</p>`}}
 document.addEventListener("click",e=>{if(!e.target.closest)return;if(e.target.closest("#vis-load"))visLoad();});
 document.addEventListener("change",e=>{const t=e.target;if(!t.classList||!t.classList.contains("visname"))return;const N=devNames(),v=t.value.trim().slice(0,30);if(v)N[t.dataset.dev]=v;else delete N[t.dataset.dev];store.set("iceland-devnames",JSON.stringify(N))});
@@ -1062,7 +1062,7 @@ function grpHead(a,i){const f=x=>!!(x.food||x.lunch||x.meal);const o=a[i],mixed=
   return h}
 function privHTML(){return `<h4>私人資料（H0–H5、D0、機票等）</h4><p class="rhint">${HASPRIV?"已載入呢部機。":"未載入：撳標題下面嘅「登入」。"}私人資料唔會放喺公開網頁。</p><label class="mini privimp">（後備）匯入私人資料檔<input type="file" id="privfile" accept=".json,application/json" hidden></label> <span id="privmsg" class="rhint"></span>`}
 function visHTML(){
-  return `<h4>開啟記錄</h4><p class="rhint">每部機只記隨機代號、手機／電腦、版本同時間（冇 IP、冇名）。名可以自己改，例如「Tebe 手機」，會同步。</p><div class="row"><button type="button" class="mini" id="vis-load">睇開啟記錄</button></div><div id="vis-out"></div>`}
+  return `<h4>開啟記錄</h4><p class="rhint">每部機只記隨機代號、手機／電腦、版本同時間（冇 IP、冇名）；終極管理者版唔記。名可以自己改，例如「Tebe 手機」，會同步。</p><div class="row"><button type="button" class="mini" id="vis-load">睇開啟記錄</button></div><div id="vis-out"></div>`}
 
 /* 管理者工具：用 OpenStreetMap 實際道路（OSRM）重新計每段車程，結果可以複製畀 Claude 更新 */
 function rcLegs(){const out=new Map(),add=(a,b,m,via)=>{if(!pts[a]||!pts[b]||a===b)return;via=(via||[]).filter(v=>VIAC[v]);const k=a+">"+b+(via.length?"|"+via.join(","):"");if(!out.has(k))out.set(k,{k,a,b,m,via})};
@@ -4486,6 +4486,37 @@ dialog.optdlg:not([open]){display:none}
 @media (min-width:820px){.wrap{max-width:1260px!important}}
 #spot{background:rgba(20,22,26,.38)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #spot .spp{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+</style>
+<style id="spfield">
+@media (max-width:819px){
+ #spot .spbar{position:relative;display:flex;align-items:center;gap:10px;padding:10px 14px!important;border-bottom:.5px solid var(--line)}
+ #spot .spbar .spi{position:absolute!important;left:24px;top:50%;transform:translateY(-50%);margin:0!important;width:18px;height:18px;pointer-events:none;z-index:1}
+ #spot #spq{flex:1;min-width:0;height:38px;box-sizing:border-box;background:var(--fill,rgba(118,118,128,.12))!important;border-radius:10px;padding:0 36px 0 36px!important;font-size:17px}
+ #spot .spclr{position:absolute;right:calc(14px + var(--spx-w,48px) + 10px + 8px);top:50%;transform:translateY(-50%);margin:0!important;width:20px;height:20px;font-size:13px}
+ #spot .spk{display:none}
+ #spot .spx{display:block;flex:0 0 auto;width:var(--spx-w,48px);text-align:right;padding:6px 0}
+}
+</style>
+<style id="dash">
+/* 電腦版 dashboard：主要分類放左邊側欄 */
+@media (min-width:1100px){
+ .wrap{display:grid!important;grid-template-columns:208px minmax(0,1fr);column-gap:32px;max-width:1480px!important;align-items:start;padding-inline:28px!important}
+ .wrap>*{grid-column:2;min-width:0}
+ .wrap>.bnav{grid-column:1;grid-row:1/span 30;position:sticky!important;top:24px!important;align-self:start;display:flex!important;flex-direction:column!important;gap:2px;margin:20px 0 0!important;padding:10px!important;background:var(--card)!important;border:0!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 0 0 .5px var(--line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ .wrap>.bnav button{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:12px;width:100%;padding:10px 12px!important;font-size:15px!important;text-align:left;border-radius:10px!important}
+ .wrap>.bnav button span,.wrap>.bnav button .mlab{font-size:15px!important;display:inline!important}
+ .wrap>.bnav button svg{width:20px;height:20px;flex:0 0 20px}
+ .wrap>.bnav button:not([aria-selected="true"]):hover{background:var(--fill)!important}
+ .wrap>.hero{padding-top:20px}
+ #view-trip .mapcol{top:24px!important}
+ .wrap>.bnav .mtab,.wrap>.bnav #tab-stay,.wrap>.bnav button[hidden]{display:none!important}
+ .wrap>.bnav #tab-trip span,.wrap>.bnav #tab-trip .mlab{display:none!important}
+ .wrap>.bnav #tab-trip em.full{display:inline!important;font-style:normal;font-size:15px}
+ .wrap>.bnav{align-items:stretch!important}
+ #view-trip .mapcol .mapbox svg#map{height:max(420px,calc(100vh - 270px))!important;min-height:0!important}
+ .wrap>.bnav button{align-self:stretch!important;max-width:none!important;flex:0 0 auto!important;margin:0!important}
+ .wrap>.bnav button>*{margin:0!important}
+}
 </style>
 
 </body>
