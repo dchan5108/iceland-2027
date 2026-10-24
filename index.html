@@ -1654,9 +1654,6 @@ let TIPS=[
   ["查天氣","每日出發前看 vedur.is（天氣）和 safetravel.is（警告），天氣會變得好快。"]]],
  ["其他",[
   ["安全","緊急電話 112；出發前在 safetravel.is 登記行程。"],
-  ["瘋狗浪","雷尼斯黑沙灘 Reynisfjara 同鑽石沙灘 Diamond Beach 會突然有大浪湧上岸（sneaker waves），每年都有遊客被捲走：離水邊最少 30 米，永遠唔好背向海，唔好企上石頭。"],
-  ["地熱區","Hverir、間歇泉 Geysir 一定行指定路、留喺圍欄內；地面可能只係一層薄殼，下面泥漿同熱水過 100°C。"],
-  ["溫泉禮儀","入池前要赤身淋浴，再穿泳衣。"],
   ["付款","幾乎全部可以刷卡，刷卡時揀用 ISK 付款；小費不是必須。"],
   ["飲水","自來水可以直接喝，自備水壺。"]]]
 ];
@@ -2195,7 +2192,7 @@ function card(raw){
       return `<div class="sub2">可選行程</div><p class="rhint">${pk.length?` <button type="button" class="mini" data-recclear="${raw.d}">全部清除</button>`:""}</p><ul class="opick">${os.map(r=>`<li><label><input type="checkbox" data-recpick="${raw.d}|${oKey(r[1])}"${pk.includes(oKey(r[1]))?" checked":""}><span>${r[1]}</span><small>${r[0]}</small></label></li>`).join("")}</ul>`})()}
     ${(raw.rec||[]).length?`<div class="sub2">推薦行程（${raw.recT}，自己揀）</div>${raw.recHint?`<p class="rhint">${raw.recHint}${ieB("rec",raw.d,"hint",raw.recHint)}</p>`:""}${(DT||REAL)?`<p class="rhint">${recPicked(raw).length?` <button type="button" class="mini" data-recclear="${raw.d}">全部清除</button>`:""}</p>`:""}<div class="spots opts rec">${raw.rec.map((o,i,a)=>`${grpHead(a,i)}${(DT||REAL)&&o.id?`<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|${o.id}"${recPicked(raw).includes(o.id)?" checked":""}><span class="vh">揀</span></label>`:""}<details${o.k?` data-spot="${o.k}"`:""}><summary>${o.t}${ieB("opt",o.id,"t",o.t)}<span class="add">${o.add}</span>${ieB("opt",o.id,"add",o.add)}</summary>${o.meal?`<ul class="reat">${(EAT[raw.d]||[]).filter(e=>e[0]===o.meal).map(([m,n,t])=>`<li><b>${n}</b>：${t}${mustTxt(n)}</li>`).join("")}</ul>`:""}${o.k&&SP[o.k]?spDetail(o.k):o.d?`<p>${o.d}${ieB("opt",o.id,"d",o.d)}</p>`:""}</details>`).join("")}</div>`:""}
     ${(raw.opt||[]).some(o=>!o.sun&&(!o.dt||DT)&&(!o.vw||o.vw.includes(viewId(raw))))?`<div class="sub2">推薦可選（時間夠先去）</div>${(DT||REAL)?`<p class="rhint">${optPicked(raw).length?` <button type="button" class="mini" data-recclear="${raw.d}">全部清除</button>`:""}</p>`:""}<div class="spots opts">${raw.opt.filter(o=>!o.sun&&(!o.dt||DT)&&(!o.vw||o.vw.includes(viewId(raw)))).map((o,i,a)=>`${grpHead(a,i)}${(DT||REAL)&&o.id?`<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|${o.id}"${optPicked(raw).includes(o.id)?" checked":""}><span class="vh">揀</span></label>`:""}<details${o.k?` data-spot="${o.k}"`:""}><summary>${o.t}${ieB("opt",o.id,"t",o.t)}<span class="add">${o.add}</span>${ieB("opt",o.id,"add",o.add)}</summary><p>${o.d}</p>${o.k?`<a href="https://www.google.com/maps/search/?api=1&query=${enc(qn(o.k))}" target="_blank" rel="noopener">在 Google Maps 打開</a>`:""}</details>`).join("")}${wpickH(raw)}</div>`:""}`;
-  const infoH=`${nvBanner(raw)}${wxH}${(()=>{if(!REAL)return "";const all=[...new Set(day.legs.flatMap(l=>[l.a,l.b]))].filter(k=>WC[k]),ks=all.filter(k=>WC[k].startsWith("有"));return all.length?`<details class="wcd"><summary>廁所：${ks.length?`有廁所 ${ks.map(k=>nm(k)).join("、")}`:"景點冇廁所"}（${all.length} 個站）</summary><ul>${all.map(k=>`<li class="${WC[k].startsWith("有")?"ok":"no"}"><b>${nm(k)}</b>：${WC[k]}</li>`).join("")}</ul><p>其他：午餐地點、油站（N1、Olís）、住處出發前</p></details>`:""})()}${notes?`<div class="dnote"><div class="dnh">當日注意事項</div><ul>${notes}</ul></div>`:""}${auroraHTML(day)}`;
+  const infoH=`${nvBanner(raw)}${wxH}${(()=>{if(!REAL)return "";const all=[...new Set(day.legs.flatMap(l=>[l.a,l.b]))].filter(k=>WC[k]),ks=all.filter(k=>WC[k].startsWith("有"));return all.length?`<div class="dnote wc"><div class="dnh">廁所</div><p>${ks.length?ks.map(k=>nm(k)).join("、"):"景點冇廁所，用午餐地點或油站"}</p></div>`:""})()}${notes?`<div class="dnote"><div class="dnh">當日注意事項</div><ul>${notes}</ul></div>`:""}${auroraHTML(day)}`;
   const legsH=`<div class="links">${du?`<a href="${du}" target="_blank" rel="noopener">整日導航</a>`:""}<a href="https://en.vedur.is/weather/forecasts/areas/" target="_blank" rel="noopener">天氣</a><a href="https://umferdin.is/en" target="_blank" rel="noopener">路況</a><a href="https://safetravel.is/" target="_blank" rel="noopener">安全警告</a></div>${legs&&day.legs.every(l=>l.walk||l.ride)?`<div class="sub2">路段（徒步路線＋團體巴士，唔使自己開車）</div>${legs}`:legs&&day.bus?`<div class="sub2">巴士路線（約數）</div>${legs}`:legs?`<div class="sub2">${drv==="raw"?"車程（實際約數，未加預留；按一下開 Google Maps）":(REAL?"車程（已多預留約兩成，按一下開 Google Maps）":"車程（按一下開 Google Maps）")}</div>${legs}`:""}`;
   const dnav=cls=>{const i=days.findIndex(x=>x.d===day.d),pv=days[i-1],nx=days[i+1],gh=' class="ghost" tabindex="-1" aria-hidden="true"';return `<div class="daynav ${cls}"><button type="button"${pv?` data-go="${pv.d}"`:gh}>‹ ${pv?dLab(pv.d):""}</button><button type="button" data-go="${ALL}">全部日子</button><button type="button"${nx?` data-go="${nx.d}"`:gh}>${nx?dLab(nx.d):""} ›</button></div>`};
   const SI=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -2511,7 +2508,7 @@ calc();
 /* page tabs */
 /* 注意事項: tickable pre-departure checklist, day-of rules, emergency info (editable numbers saved on this device) */
 const PRECHK=[
- ["旅遊保險","包醫療、行程取消、租車自負額；保單號碼同援助電話填喺「注意事項 → 緊急資料」"],
+ ["旅遊保險","包醫療、行程取消、租車自負額；保單號碼同援助電話填喺「連結 → 官方・緊急」"],
  ["駕駛執照","揸車的人帶實體車牌；香港／澳洲車牌有英文就用得，租車公司要國際車牌（IDP）的話先申請"],
  ["信用卡","主司機名義的信用卡（租車押金預授權）；記得 4 位 PIN（無人油站要用）；用冇海外手續費的卡"],
  ["取車檢查","車身 360° 影片同相片；問清楚停車繳費系統、油站優惠鎖匙扣；確認保險包碎石同沙塵"],
@@ -2530,7 +2527,6 @@ const EMFIX=[
  ["雷克雅維克急症",`Landspítali 醫院 Fossvogur 急症室：${TEL("+354 543 2000")}`],
  ["阿克雷里急症",`Sjúkrahúsið á Akureyri（Eyrarlandsvegur，入口 C，24 小時）：${TEL("+354 463 0800")}`],
  ["塞爾福斯急症","HSU 醫院（Árvegur, Selfoss）：先打 112 或 1700"],
- ["路況",`${TEL("1777")} 或 umferdin.is；天氣 vedur.is；警告 safetravel.is`],
  ["中國大使館",`中國駐冰島大使館：Bríetartún 1, 105 Reykjavík（is.china-embassy.gov.cn）；外交部全球領事保護熱線 ${TEL("+86 10 12308")}`],
  ["香港入境處",`「協助在外香港居民」24 小時熱線：${TEL("+852 1868")}`],
  ["澳洲",`Smartraveller 24 小時領事緊急中心：${TEL("+61 2 6261 3305")}`]];
@@ -2569,7 +2565,7 @@ function renderTips(){
   const saveGroups=SAVE.map(([h,items])=>{const it=items.filter(([a])=>!SAVEDUP.test(a)&&!SAVELOW.test(a));return it.length?sec("s:"+h,h==="優惠券與折扣"?"其他優惠":"其他小技巧",dl(it)):""}).join("");
   const low=SAVE.flatMap(([,items])=>items).filter(([a])=>SAVELOW.test(a));
   const giftDl=`<dl class="tipsdl">${GIFT.map(([n,pr,cheap,note])=>`<dt>${n}</dt><dd>${pr!=="—"?`<b>價錢：</b>${pr}<br>`:""}<b>${cheap.startsWith("最平")?"":"提提你："}</b>${cheap}<br><small>${note}</small></dd>`).join("")}</dl>`;
-  const TIPX=/^(租車折扣|時間原則|兩部車|唔行碎石路|路況|雷克雅維克|Reykjavík.*|邊度有|唔好亂泊|登記車牌|長車程日子|安全|查天氣)$/,FEEK=/^(收費|繳費方法|罰款|測速相機|付款)$/;
+  const TIPX=/^(瘋狗浪|地熱區|溫泉禮儀|租車折扣|時間原則|兩部車|唔行碎石路|路況|雷克雅維克|Reykjavík.*|邊度有|唔好亂泊|登記車牌|長車程日子|安全|查天氣)$/,FEEK=/^(收費|繳費方法|罰款|測速相機|付款)$/;
   const grp=h=>(TIPS.find(([x])=>x===h)||[h,[]])[1];
   const TI=(h,fl)=>grp(h).filter(([a])=>!TIPX.test(a)&&(!fl||fl(a))).map(([a,b])=>[a,b,h,a]);
   const pick=(h,a,lab)=>{const it=grp(h).find(([x])=>x===a);return it?[[lab||a,it[1],h,a]]:[]};
@@ -2578,12 +2574,11 @@ function renderTips(){
     if(raw){const day=R(raw),k=sunKey[day.d],Nd=254+day.d,ns=(day.notes||[]).filter(n=>!/虛線框/.test(n[0])).map(n=>`<li>${hr(n[0])}</li>`).join(""),tot=day.legs.filter(l=>!l.c2&&!l.walk&&!l.ride).reduce((a,l)=>a+l.m,0);
       dh=`<div class="thd"><div class="thd-h"><b>${TD?"今日":"第一日"}・D${day.d} ${day.date}</b><button type="button" class="stlink" data-goday="${day.d}">睇行程 ›</button></div><ul class="thd-f">${DT&&k&&pts[k]?`<li>日出 ${sunAt(Nd,pts[k][2],pts[k][1],1)}・日落 ${sunAt(Nd,pts[k][2],pts[k][1],0)}</li>`:""}${tot?`<li>車程約 ${fmt(tot)}，日落前要開完</li>`:""}</ul>${ns?`<ul class="thd-n">${ns}</ul>`:""}</div>`}
     const OFF=[["天氣","vedur.is","https://en.vedur.is/"],["安全警告","safetravel.is","https://safetravel.is/"],["路況","umferdin.is・電話 1777","https://umferdin.is/en"],["極光預報","vedur.is","https://en.vedur.is/weather/forecasts/aurora/"]];
-    window.__homeDh=dh;return `<h3 class="tht">官方資訊</h3><div class="thoff">${OFF.map(([a,b,u])=>`<a href="${u}" target="_blank" rel="noopener"><b>${a}</b><small>${b} ↗</small></a>`).join("")}<div class="sos"><b>緊急 112</b><small>警察、救護、搜救</small></div></div>${(REAL||DT)?`<button type="button" class="prebtn" data-gopre="1">出發前要做 ›</button>`:""}`})();
+    window.__homeDh=dh;return `<h3 class="tht">官方資訊</h3><div class="thoff">${OFF.map(([a,b,u])=>`<a href="${u}" target="_blank" rel="noopener"><b>${a}</b><small>${b} ↗</small></a>`).join("")}</div>`})();
   const sosBody=`<dl class="tipsdl tgrid">${EMFIX.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>${sec("sos-own",`自己填（只儲存喺呢部裝置${SYNC.url?"，會同步":""}）`,`<div class="emin">${EMIN.map(([k,l])=>`<label>${l}<input type="text" data-em="${k}" value="${escA(EMV[k]||"")}" placeholder="未填" inputmode="${k==="pol"?"text":"tel"}">${EMV[k]&&k!=="pol"?`<a href="tel:${escA(String(EMV[k]).replace(/[^\d+]/g,""))}">撥打</a>`:""}</label>`).join("")}</div>`)}`;
   const saveH=`${sec("s:top","最慳錢的幾招",saveTop)}${SAVE.map(([h,items])=>{const it=items.filter(([a])=>!SAVEDUP.test(a)&&!SAVELOW.test(a)&&!/^7 人分工/.test(a));return it.length?sec("s:"+h,h==="優惠券與折扣"?"其他優惠":"其他小技巧",dl(it)):""}).join("")}${DT?sec("s:gift","特色手信",`<p class="bnote">價錢係參考，以店內為準。</p>${giftDl}`):""}`;
-  const CATS=[["home","官方資訊",TIC.home,homeH],
-   ["know","出發須知",TIC.car,`<h3 class="tht">自駕</h3>${tdl(TI("駕駛",a=>!FEEK.test(a)))}<h3 class="tht">收費</h3>${tdl([...pick("停車","收費","停車收費"),...pick("停車","繳費方法","停車點樣俾錢"),...pick("停車","罰款","停車罰款"),...pick("駕駛","測速相機","超速罰款"),...pick("廁所","收費","廁所收費"),...pick("其他","付款")])}<h3 class="tht">天氣</h3>${tdl(TI("天氣／溫度"))}<h3 class="tht">安全・其他</h3>${tdl([...TI("其他",a=>!FEEK.test(a)),...TI("廁所",a=>!FEEK.test(a))])}`],
-   ["sos","緊急",TIC.sos,sosBody],
+  const CATS=[["home","官方・緊急",TIC.home,`${homeH}<h3 class="tht">緊急</h3>${RO?`<dl class="tipsdl tgrid">${EMFIX.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`:sosBody}${(REAL||DT)?`<button type="button" class="prebtn" data-gopre="1">出發前要做 ›</button>`:""}`],
+   ["know","出發須知",TIC.car,`<h3 class="tht">自駕</h3>${tdl(TI("駕駛",a=>!FEEK.test(a)))}<h3 class="tht">收費</h3>${tdl([...pick("停車","收費","停車收費"),...pick("停車","繳費方法","停車點樣俾錢"),...pick("停車","罰款","停車罰款"),...pick("駕駛","測速相機","超速罰款"),...pick("廁所","收費","廁所收費"),...pick("其他","付款")])}<h3 class="tht">天氣</h3>${tdl(TI("天氣／溫度"))}<h3 class="tht">其他</h3>${tdl([...TI("其他",a=>!FEEK.test(a)),...TI("廁所",a=>!FEEK.test(a))])}`],
    ["save","省錢",TIC.save,saveH]];
   if(RO)CATS.splice(1);
   if(!CATS.some(c=>c[0]===TCAT))TCAT="home";
@@ -4465,6 +4460,18 @@ dialog.optdlg:not([open]){display:none}
 .dnote{padding:12px 14px!important}
 </style>
 <style>.hrem a,.rcat a{color:var(--route);text-decoration:none;font-weight:600}</style>
+<style id="pad5">
+/* 日程詳情：所有內容同標題一樣距離邊框 16px */
+#panel .secb{padding:0 16px 14px!important}
+#panel .secb>*{margin:0!important}#panel .secb>*+*{margin-top:12px!important}#panel .secb>.leg+.leg{margin-top:0!important}
+#panel .dnote{background:none!important;padding:0!important;border:0!important;border-radius:0!important}
+#panel .dnote .dnh{margin:0 0 4px}
+#panel .dnote ul{margin:0;padding-left:18px}#panel .dnote p{margin:0}
+#panel .secb .links{margin:0}
+#panel .sched{padding-left:16px!important;padding-right:16px!important}
+#panel .golin{padding-left:16px!important;padding-right:16px!important}
+.tc-home .tgrid dt a{font-size:15px;font-weight:800;color:var(--c-sos)}.tc-home h3.tht{margin-top:22px}.tc-home h3.tht:first-child{margin-top:0}.tc-home .prebtn{margin-top:16px}
+</style>
 
 </body>
 </html>
