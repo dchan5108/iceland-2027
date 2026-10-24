@@ -1478,7 +1478,7 @@ function zoomDay(d){
   if(!ks.size){fit(FULL);return}
   const xy=[...ks].map(k=>P(pts[k][1],pts[k][2])),xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=Math.min(60,Math.max(22,Math.max(x1-x0,y1-y0)*.5));
-  fit({x:x0-pad,y:y0-pad-45,w:x1-x0+pad*2,h:y1-y0+pad*2+45+110});
+  const px=pad+55;fit({x:x0-px,y:y0-pad-30,w:x1-x0+px*2,h:y1-y0+pad*2+30+20});
 }
 function zoomAt(f,cx,cy){const r=svg.getBoundingClientRect(),ux=VB.x+(cx-r.left)/r.width*VB.w,uy=VB.y+(cy-r.top)/r.height*VB.h;
   const w=Math.min(Math.max(VB.w*f,10),1600),h=w*VB.h/VB.w;VB={x:ux-(ux-VB.x)*w/VB.w,y:uy-(uy-VB.y)*h/VB.h,w,h};applyVB()}
@@ -1818,7 +1818,7 @@ function richRows(day){
     const ck=cfKey(day.d,t,a),fix=isConf(day.d,a,f),on=fix||!!CF[ck]||!!SHCF[ck],btn="";
     const est=!firm&&/\d{1,2}:\d{2}/.test(String(t))?`<small class="est">預計</small>`:"";
     const m1=String(t).match(/(\d{1,2}):(\d{2})/),pd=m1?(+m1[1]<12?0:+m1[1]<18?1:2):null;let sep="";if(pd!=null&&pd!==PD.v){PD.v=pd;sep=`<div class="tod tod${pd}" aria-hidden="true">${["早上","下午","晚上"][pd]}</div>`}
-    return `${sep}<span class="t${TAGS[f]?" y":""}${on?" cf":""}${key?" key":""}${pri?" pri":""}">${t}${est}</span><span class="a${f?" "+f:""}${meal?" meal":""}${svc?" svc":""}${pri?" pri":""}${longD?" longd":""}${f==="n"||f==="w"||f==="g"?" y":""}${on?" cf":""}${key?" key":""}">${btn}${inner}</span>`});
+    return `${sep}<span class="t${TAGS[f]?" y":""}${on?" cf":""}${key?" key":""}${pri?" pri":""}">${t}${est}</span><span class="a${f?" "+f:""}${meal?" meal":""}${svc?" svc":""}${pri?" pri":""}${longD?" longd":""}${f==="n"||f==="w"||f==="g"?" y":""}${on?" cf":""}${key?" key":""}"${SN[i]?` data-sn="${SN[i]}"`:""}>${btn}${inner}</span>`});
   {const CU=cuGet(day.d);if(CU.length&&bodyA.length){const sm=t=>{const m=String(t||"").match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null};
     CU.forEach(x=>{const m=sm(x.t);let at=bodyA.length-1;if(m!=null){at=-1;plan.forEach((r,i)=>{const s0=sm(r[0]);if(s0!=null&&s0<=m)at=i})}
       const h=`<span class="t cu">${escA(x.t||"")}</span><span class="a cu noen"><div class="tl-h"><span class="tl-n">${escA(x.a||"")}</span><span class="cutag">自訂</span></div>${x.n?`<div class="tl-d">${escA(x.n)}</div>`:""}</span>`;
@@ -2922,7 +2922,7 @@ function view(v){
   $("prep").classList.toggle("budonly",v==="budget");
   [["home","home"],["trip","trip"],["prep","prep"],["budget","budget"],["tips","links"]].forEach(([id,k])=>{const t=$("tab-"+id);if(t)t.setAttribute("aria-selected",String(v===k))});
   {const mc=$("mapcol");if(mc){if(v==="home"){const ht=$("homeMap");if(ht&&mc.parentElement!==ht){ht.appendChild(mc)}}else if(mc.parentElement!==$("view-trip"))$("view-trip").insertBefore(mc,$("panel"))}
-   requestAnimationFrame(()=>{try{drawMap();if(v==="home"){let hd=null;try{hd=todayDay()}catch(e){}hd=(hd||days.find(x=>x.d>=1)).d;zoomDay(hd);setTimeout(()=>{try{zoomDay(hd);applyVB()}catch(e){}},120);svg.querySelectorAll("[data-day]").forEach(e=>e.classList.toggle("dim",+e.dataset.day!==hd));svg.querySelectorAll("[data-days]").forEach(e=>e.classList.toggle("dim",!e.dataset.days.split(" ").includes(String(hd))));applyVB()}else{zoomDay(sel);dim()}}catch(e){}})}
+   requestAnimationFrame(()=>{try{drawMap();if(v==="home"){let hd=null;try{hd=todayDay()}catch(e){}hd=(hd||days.find(x=>x.d>=1)).d;zoomDay(hd);setTimeout(()=>{try{zoomDay(hd);applyVB()}catch(e){}},120);svg.querySelectorAll("[data-day]").forEach(e=>e.classList.toggle("dim",+e.dataset.day!==hd));svg.querySelectorAll("[data-days]").forEach(e=>e.classList.toggle("dim",!e.dataset.days.split(" ").includes(String(hd))));applyVB()}else{zoomDay(sel);dim();setTimeout(()=>{try{zoomDay(sel);applyVB()}catch(e){}},120)}}catch(e){}})}
   if(v==="home"){try{renderHome()}catch(e){}}
   if(v==="prep"||v==="budget"){if(DT)renderPack();renderPrep()}
   if(v==="links")try{renderTips()}catch(e){}
@@ -4471,6 +4471,14 @@ dialog.optdlg:not([open]){display:none}
 #panel .sched{padding-left:16px!important;padding-right:16px!important}
 #panel .golin{padding-left:16px!important;padding-right:16px!important}
 .tc-home .tgrid dt a{font-size:15px;font-weight:800;color:var(--c-sos)}.tc-home h3.tht{margin-top:22px}.tc-home h3.tht:first-child{margin-top:0}.tc-home .prebtn{margin-top:16px}
+</style>
+<style id="ctr6">
+/* 電腦版：內容置中 */
+@media (min-width:820px){#home,#prep,#tips,#stays{margin-inline:auto!important;width:100%;max-width:1200px}
+ #homeMap{position:sticky;top:12px}}
+/* 時間表：地圖站號放入圓點 */
+.sched.rich .tl-h .snum{display:none!important}
+.sched.rich .a[data-sn]::before{content:attr(data-sn)!important;display:block!important;box-sizing:border-box;width:20px!important;height:20px!important;left:-11px!important;margin-top:-4px;border:0!important;background:var(--dc,var(--route))!important;color:#fff;font:700 11px/20px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
 </style>
 
 </body>
