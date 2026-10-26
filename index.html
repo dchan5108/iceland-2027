@@ -4766,9 +4766,12 @@ try{if(sel!==ALL)renderPanel()}catch(e){}
 if(RO){$("tab-budget").hidden=true}
 if(DT||REAL)$("tab-budget").hidden=false;
 /* map can be collapsed; remembered on this device */
-function mapTog(open){$("view-trip").classList.toggle("nomap",!open);$("maptog").setAttribute("aria-expanded",String(open));$("maptog").querySelector("span").textContent=open?"收起地圖":"顯示地圖";store.set("iceland-mapc",open?"":"1")}
+function mapTog(open){$("view-trip").classList.toggle("nomap",!open);$("maptog").setAttribute("aria-expanded",String(open));$("maptog").querySelector("span").textContent=open?"收起地圖":"顯示地圖";store.set(MAPCK(),open?"":"1")}
+/* 收起地圖：手機同電腦分開記住（電腦預設並排顯示） */
+function MAPCK(){return window.matchMedia&&matchMedia("(min-width:820px)").matches?"iceland-mapc-d":"iceland-mapc"}
 $("maptog").addEventListener("click",()=>{const open=$("view-trip").classList.contains("nomap");mapTog(open);if(open){drawMap();dim()}});
-if(store.get("iceland-mapc")==="1")mapTog(false);
+if(store.get(MAPCK())==="1")mapTog(false);
+try{matchMedia("(min-width:820px)").addEventListener("change",()=>{const c=store.get(MAPCK())==="1";if(c!==$("view-trip").classList.contains("nomap")){mapTog(!c);if(!c){try{drawMap();dim()}catch(e){}}}})}catch(e){}
 /* 地圖：當日／全程路線（記住喺呢部機） */
 function rmSync(){const a=sel===ALL||RMODE==="all",d=$("rm-day"),g=$("rm-all");if(!d)return;d.setAttribute("aria-pressed",String(!a));g.setAttribute("aria-pressed",String(a))}
 function setRM(m){RMODE=m;store.set("iceland-rmode",m);if(m==="day"&&sel===ALL){const TD=todayDay(),last=+store.get("iceland-rmlast");select(TD?TD.d:days.some(x=>x.d===last)?last:(days.find(x=>x.d>0)||days[0]).d);return}zoomDay(sel);dim();rmSync()}
