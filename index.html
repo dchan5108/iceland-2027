@@ -2300,6 +2300,23 @@ dialog.optdlg:not([open]){display:none}
 }
 .sbtog{display:none!important}
 @media (min-width:1100px){.wrap>.bnav .sbtog{display:flex!important}}
+/* 機票表「已訂」標籤：同航班號同一行 */
+.flt .st{display:inline-block!important;width:auto!important;margin:0 0 4px!important}
+/* 預訂同準備（合併清單）：航班表、實際價錢／邊個俾 */
+.bkchk .flc{margin:8px 0 0 28px}
+.bkchk .flc>summary{cursor:pointer;font-size:13px!important;font-weight:600;color:var(--route)}
+.bkchk .flc .gtw{margin-top:6px}
+.bkchk .flc .gt,.bkchk .flc .gt td,.bkchk .flc .gt th,.bkchk .flc dl,.bkchk .flc dd,.bkchk .flc dt{font-size:13px!important}
+.bkchk li.done .flc b{color:inherit;text-decoration:none}
+.bkact{display:grid!important;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;align-items:center;margin:10px 0 2px 28px!important;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:13px!important;color:var(--muted)}
+.bkact label{display:contents}
+.bkact .bkin{display:flex;align-items:center;gap:6px;min-width:0}
+.bkact input,.bkact select{flex:1 1 auto!important;width:auto!important;min-width:0;max-width:220px!important;box-sizing:border-box;height:34px!important;font:inherit;font-size:14px!important;color:var(--fg)!important;padding:0 10px!important;border:.5px solid var(--line)!important;border-radius:8px!important;background:var(--card)!important}
+.bkact small{font-size:12px;color:var(--muted)}
+.bkact .tag{grid-column:1/-1;justify-self:start}
+@media (max-width:560px){.bkchk .flc,.bkact{margin-left:0!important}}
+#bookp .bkact{max-width:440px!important}
+#bookp .bkact input,#bookp .bkact select{max-width:220px!important;width:100%!important}
 </style>
 
 </head>
@@ -4316,7 +4333,7 @@ function renderTips(){
   $("tips").querySelectorAll("[data-tcat]").forEach(b=>b.addEventListener("click",()=>{TCAT=b.dataset.tcat;store.set("iceland-tcat",TCAT);$("tips").querySelectorAll("[data-tcat]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));$("tips").querySelectorAll(".tpanel").forEach(p=>p.hidden=p.id!=="tc-"+TCAT)}));
   $("tips").querySelectorAll("[data-goday]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.goday)});
   $("tips").querySelectorAll("[data-gopre]").forEach(b=>b.onclick=()=>{PSUB="pre";view("prep")});}
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.pre){if(t.checked)PREK[t.dataset.pre]=1;else delete PREK[t.dataset.pre];store.set("iceland-pre",JSON.stringify(PREK));const y=window.scrollY;if(typeof renderPack==="function")renderPack();if(typeof renderPre==="function")renderPre();try{window.scrollTo(0,y)}catch(err){}}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.pre){if(t.checked)PREK[t.dataset.pre]=1;else delete PREK[t.dataset.pre];store.set("iceland-pre",JSON.stringify(PREK));const li=t.closest("li");if(li)li.classList.toggle("done",t.checked);if(typeof bkProg==="function")bkProg();if(typeof prepDash==="function")try{prepDash()}catch(err){}}
   else if(t.dataset&&t.dataset.em){const v=t.value.trim();if(v)EMV[t.dataset.em]=v;else delete EMV[t.dataset.em];store.set("iceland-emer",JSON.stringify(EMV));renderTips()}});
 /* guide page: money-saving tips, in-depth food picks, booking checklist */
 const GIFT=[
@@ -4450,11 +4467,11 @@ if(OV.stays&&OV.stays.length){STAYS=OV.stays;
 const STAYBUD=["air1","midh","air3","air4","air5","air6","air7","air8","air9","air10","air11"];
 const bkBud=n=>{const m=BKBUD.find(([rx])=>rx.test(String(n).trim()));return m?m[1]:null};
 function actHTML(bid){const r=rowsAll.find(x=>x.id===bid);if(!r||RO)return "";const lab=r.scope==="c"?"每部車實際總價":r.scope==="g"?(r.qty>1?"每晚實際價錢":"實際總價"):"每人實際價錢";
-  return `<div class="bkx bkb"><label>${lab} <input type="number" min="0" step="100" data-act="${bid}" value="${ACT[bid]?r.price:""}" placeholder="估 ${fI(r.price)}" aria-label="${lab}"> ISK</label><label>邊個俾 <select data-actp="${bid}" aria-label="邊個俾咗"><option value="">未俾</option>${names.map((n,i)=>`<option value="${i}"${PAY[bid]!=null&&+PAY[bid]===i?" selected":""}>${esc(n)}</option>`).join("")}</select></label>${ACT[bid]?'<span class="tag tagok">已入預算</span>':''}</div>`}
+  return `<div class="bkx bkact"><label><span>${lab}</span><span class="bkin"><input type="number" min="0" step="100" data-act="${bid}" value="${ACT[bid]?r.price:""}" placeholder="估 ${fI(r.price)}" aria-label="${lab}"><small>ISK</small></span></label><label><span>邊個俾</span><span class="bkin"><select data-actp="${bid}" aria-label="邊個俾咗"><option value="">未俾</option>${names.map((n,i)=>`<option value="${i}"${PAY[bid]!=null&&+PAY[bid]===i?" selected":""}>${esc(n)}</option>`).join("")}</select></span></label>${ACT[bid]?'<span class="tag tagok">已入預算</span>':''}</div>`}
 document.addEventListener("change",e=>{const t=e.target,bid=t.dataset&&(t.dataset.act||t.dataset.actp);if(!bid)return;const r=rowsAll.find(x=>x.id===bid);if(!r)return;
   if(t.dataset.act){if(t.value===""){delete ACT[bid]}else{r.price=Math.max(0,+t.value||0);if(r.scope==="c")r.qty=1;ACT[bid]=1;r.on=true}}
   else{if(t.value==="")delete PAY[bid];else PAY[bid]=+t.value}
-  built=0;calc();const w=t.closest(".bkb");if(w&&w.isConnected&&w.parentNode)try{w.outerHTML=actHTML(bid)}catch(err){}});
+  built=0;calc();const w=t.closest(".bkact");if(w&&w.isConnected&&w.parentNode)try{w.outerHTML=actHTML(bid)}catch(err){}});
 /* free-cancellation date per booking (bk id → yyyy-mm-dd) and latest-booking-date view */
 let CANC={};try{CANC=JSON.parse(store.get("iceland-bcancel")||"{}")}catch(e){CANC={}}
 let BKV=store.get("iceland-bkv")==="dl"?"dl":"day";
@@ -4469,10 +4486,10 @@ const todayISO=()=>{const t=new Date();return new Date(Date.UTC(t.getFullYear(),
 function cxHTML(id){const v=CANC[id]||"";let w="";if(v){const left=Math.round((new Date(v+"T00:00:00Z")-todayISO())/864e5);w=left<0?`<span class="cp">已過免費取消期</span>`:left<=14?`<span class="cw">仲有 ${left} 日免費取消</span>`:""}
   return `<div class="bkx"><label>免費取消至 <input type="date" data-cx="${id}" value="${v}"></label>${w}</div>`}
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.cx;if(!id)return;if(e.target.value)CANC[id]=e.target.value;else delete CANC[id];store.set("iceland-bcancel",JSON.stringify(CANC));const w=e.target.closest(".bkx");if(w)w.outerHTML=cxHTML(id)});
-function bkProg(){const all=[...document.querySelectorAll("#bookp input[data-bk]")],done=all.filter(x=>x.checked).length;
-  document.querySelectorAll("#bookp .bkc").forEach(c=>{const xs=[...c.closest("h3").nextElementSibling.querySelectorAll("input")];c.textContent=`${xs.filter(x=>x.checked).length}/${xs.length}`});
+function bkProg(){const all=[...document.querySelectorAll("#bookp input[data-bk],#bookp input[data-pre]")],done=all.filter(x=>x.checked).length;
+  document.querySelectorAll("#bookp .bkc").forEach(c=>{const xs=[...c.closest("h3").nextElementSibling.querySelectorAll("input[type=checkbox]")];c.textContent=`${xs.filter(x=>x.checked).length}/${xs.length}`});
   const t=$("bkprog");if(t)t.innerHTML=`已完成 <b>${done}</b> / ${all.length}<div class="bkbar"><i style="width:${all.length?Math.round(done/all.length*100):0}%"></i></div>`;if(typeof prepDash==="function")try{prepDash()}catch(e){}}
-document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.bk;if(!id)return;if(e.target.checked)BKC[id]=1;else delete BKC[id];store.set("iceland-bkc",JSON.stringify(BKC));const li=e.target.closest("li");li.classList.toggle("done",e.target.checked);{const cx=li.querySelector(".bkx:not(.bkb)");if(e.target.checked&&!cx&&!/唔接受訂位/.test(li.textContent)){const m=li.querySelector(".bkmore")||li.querySelector(".bkm");m.insertAdjacentHTML("afterend",cxHTML(id))}else if(!e.target.checked&&cx)cx.remove()}const bid=bkBud((li.querySelector(".bkn")||{}).textContent||""),ex=li.querySelector(".bkb");if(bid){if(e.target.checked&&!ex)li.insertAdjacentHTML("beforeend",actHTML(bid));if(!e.target.checked&&ex)ex.remove()}bkProg()});
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.bk;if(!id)return;if(e.target.checked)BKC[id]=1;else delete BKC[id];store.set("iceland-bkc",JSON.stringify(BKC));const li=e.target.closest("li");li.classList.toggle("done",e.target.checked);{const cx=li.querySelector(".bkx:not(.bkact)");if(e.target.checked&&!cx&&!/唔接受訂位/.test(li.textContent)){const m=li.querySelector(".bkmore")||li.querySelector(".bkm");m.insertAdjacentHTML("afterend",cxHTML(id))}else if(!e.target.checked&&cx)cx.remove()}const bid=bkBud((li.querySelector(".bkn")||{}).textContent||""),ex=li.querySelector(".bkact");if(bid){if(e.target.checked&&!ex)li.insertAdjacentHTML("beforeend",actHTML(bid));if(!e.target.checked&&ex)ex.remove()}bkProg()});
 /* group booking items by the first day number in their date text; ids stay bk{category}_{row} so old ticks survive */
 const BOOKDT=(PRIV.BOOKDT||["",[]]);
 const BKHIDE=/^(唔接受訂位|Vök Baths|GeoSea|Messinn|Settlement Center|Strikið|Vogafjós|Hof 一帶晚餐|旅遊保險|safetravel|再確認|Parka|離線地圖|eSIM|Lava Show|Perlan)/;
@@ -4481,11 +4498,14 @@ function bkDays(){const cats=DT?[...BOOK,BOOKDT]:BOOK,g=new Map(),pre=[],walk=[]
     const m=String(r[1]).match(/D(\d+)/);if(!m){pre.push(it);return}const d=+m[1];if(!g.has(d))g.set(d,[]);g.get(d).push(it)}));
   const tag=h=>h.replace(/（.*）/,"");
   const li=({r,ci,ri,h})=>{const id=`bk${ci}_${ri}`,on=!!BKC[id],due=bkDue(r);return `<li class="${on?"done":""}"><label><input type="checkbox" data-bk="${id}"${on?" checked":""}><span class="bkn">${r[0]}</span><span class="bktag">${tag(h)}</span></label><div class="bkm">${[r[1]&&`${r[1]}`,due&&(due.asap?"<b>最遲：越早越好</b>":`<b>最遲：${due.d.getUTCFullYear()}/${mdD(due.d)}</b>`)].filter(Boolean).join(" · ")}</div>${(()=>{const mo=[r[2]&&r[2]!=="—"&&`<dt>點訂</dt><dd>${r[2]}</dd>`,r[3]&&r[3]!=="—"&&`<dt>提早</dt><dd>${r[3]}</dd>`,r[4]&&`<dt>備註</dt><dd>${r[4]}</dd>`].filter(Boolean).join("");return mo?`<details class="bkmore"><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary><dl>${mo}</dl></details>`:""})()}${r[0]==="唔接受訂位"||!on?"":cxHTML(id)}${on&&bkBud(r[0])?actHTML(bkBud(r[0])):""}</li>`};
-  const grp=(head,items,col)=>items.length?`<h3 class="tiph bkday"${col?` style="--dc:${col}"`:""}>${head}<span class="bkc"></span></h3><ul class="bkchk">${items.map(li).join("")}</ul>`:"";
+  /* 出發前要做（PRECHK、機票）：同預訂一齊顯示 */
+  const PREHIDE=/^(溫泉用品|轉插同充電)$/,preIt=[...(DT&&FLIGHTS?[[["機票","每人自己買；撳「航班」睇航段"],"fly"]]:[]),...PRECHK.map((x,i)=>[x,"p"+i]).filter(([x])=>!PREHIDE.test(x[0]))];
+  const liPre=([[a,b],i])=>`<li class="${PREK[i]?"done":""}"><label><input type="checkbox" data-pre="${i}"${PREK[i]?" checked":""}><span class="bkn">${a}</span><span class="bktag">出發前要做</span></label><div class="bkm">${b}</div>${i==="fly"?`<details class="flc"${FLYOPEN?" open":""}><summary>航班</summary>${FLIGHTS.replace(' id="g-fly"',"").replace('<h3 class="bkh">機票</h3>',"")}</details>`:""}</li>`;
+  const grp=(head,items,col,extra="")=>items.length||extra?`<h3 class="tiph bkday"${col?` style="--dc:${col}"`:""}>${head}<span class="bkc"></span></h3><ul class="bkchk">${items.map(li).join("")}${extra}</ul>`:"";
   if(BKV==="dl"){const asap=[],mon=new Map(),none=[];cats.forEach(([h,rows],ci)=>rows.forEach((r,ri)=>{if(r[0]==="唔接受訂位"||BKHIDE.test(r[0]))return;const it={r,ci,ri,h},due=bkDue(r);
       if(!due)none.push(it);else if(due.asap)asap.push(it);else{it.t=+due.d;const k=due.d.getUTCFullYear()*100+due.d.getUTCMonth()+1;if(!mon.has(k))mon.set(k,[]);mon.get(k).push(it)}}));
-    return grp("越早越好（而家就訂）",asap)+[...mon.keys()].sort((a,b)=>a-b).map(k=>grp(`${Math.floor(k/100)} 年 ${k%100} 月前要訂`,mon.get(k).sort((a,b)=>a.t-b.t))).join("")+grp("唔使預早訂",none)}
-  return grp("出發前",pre)+[...g.keys()].sort((a,b)=>a-b).map(d=>{const day=days.find(x=>x.d===d);return grp(`<span class="bkd">D${d}</span>${day?day.date:""}`,g.get(d),dayCol(d))}).join("")+grp("唔使訂（早啲去）",walk)}
+    return grp("出發前要做",[],null,preIt.map(liPre).join(""))+grp("越早越好（而家就訂）",asap)+[...mon.keys()].sort((a,b)=>a-b).map(k=>grp(`${Math.floor(k/100)} 年 ${k%100} 月前要訂`,mon.get(k).sort((a,b)=>a.t-b.t))).join("")+grp("唔使預早訂",none)}
+  return grp("出發前",pre,null,preIt.map(liPre).join(""))+[...g.keys()].sort((a,b)=>a-b).map(d=>{const day=days.find(x=>x.d===d);return grp(`<span class="bkd">D${d}</span>${day?day.date:""}`,g.get(d),dayCol(d))}).join("")+grp("唔使訂（早啲去）",walk)}
 let FLIGHTS="";
 let FOODH="";
 function renderGuide(){
@@ -4497,9 +4517,9 @@ function renderGuide(){
    <div class="gfalt"><b>替代方案（店休或客滿）</b><ul>${alts.map(([n,t])=>`<li><b>${n}</b>${t?"："+t:""}</li>`).join("")}</ul></div></article>`}).join("");
   const FL=(PRIV.FL||[]);
   const TB=(PRIV.TB||{});
-  const flights=DT?`<section id="g-fly"><h3 class="bkh">機票</h3><div class="gtw" tabindex="0" role="region" aria-label="表格（可左右捲動）"><table class="gt flt"><thead><tr><th>航段</th><th>Dorcas</th><th>Tebe</th></tr></thead><tbody>${FL.map(([seg,dt,no,tm,nt])=>`<tr><td class="gn">${seg}</td><td><b>${dt}・${no}</b><br>${tm}<br><small>${nt}</small></td><td>${TB[seg]||"—"}</td></tr>`).join("")}</tbody></table></div>
+  const flights=DT?`<section id="g-fly"><h3 class="bkh">機票</h3><div class="gtw" tabindex="0" role="region" aria-label="表格（可左右捲動）"><table class="gt flt"><thead><tr><th>航段</th><th>Dorcas</th><th>Tebe</th></tr></thead><tbody>${FL.map(([seg,dt,no,tm,nt,bk])=>`<tr><td class="gn">${seg}</td><td>${bk?`<span class="st ${bk==="已訂"?"ok":"todo"}">${bk}</span><br>`:""}<b>${dt}・${no}</b><br>${tm}<br><small>${nt}</small></td><td>${TB[seg]||"—"}</td></tr>`).join("")}</tbody></table></div>
    ${PRIV.FLNOTE||""}</section>`:"";
-  FLIGHTS=flights;$("bookp").innerHTML=`<section id="g-book"><h3 class="bkh">訂位與預約</h3><div class="bkprog" id="bkprog"></div><div class="seg bkvt" role="group" aria-label="排列方式"><button type="button" data-bkv="day" aria-pressed="${BKV==="day"}">按行程日子</button><button type="button" data-bkv="dl" aria-pressed="${BKV==="dl"}">按最遲幾時要訂</button></div>${SYNC.url?"":`<p class="bnote">只存喺呢部裝置。</p>`}${bkDays()}</section>`;bkProg();
+  FLIGHTS=flights;$("bookp").innerHTML=`<section id="g-book"><h3 class="bkh">預訂同準備</h3><div class="bkprog" id="bkprog"></div><div class="seg bkvt" role="group" aria-label="排列方式"><button type="button" data-bkv="day" aria-pressed="${BKV==="day"}">按行程日子</button><button type="button" data-bkv="dl" aria-pressed="${BKV==="dl"}">按最遲幾時要訂</button></div>${SYNC.url?"":`<p class="bnote">只存喺呢部裝置。</p>`}${bkDays()}</section>`;bkProg();
   $("bookp").querySelectorAll("[data-bkv]").forEach(b=>b.addEventListener("click",()=>{BKV=b.dataset.bkv;store.set("iceland-bkv",BKV);const y=window.scrollY;renderGuide();try{window.scrollTo(0,y)}catch(e){}}));
   $("bookp").querySelectorAll(".gnav a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=document.querySelector(a.getAttribute("href"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}));
 }
@@ -4608,14 +4628,14 @@ function prepDash(){const box=$("prep-dash");if(!box||!DT)return;
    <div class="ptiles">${C.map(([k,h,xs,go])=>{const d=xs.filter(Boolean).length,q=xs.length?Math.round(d/xs.length*100):0;return `<a class="ptile pt-${k}${d===xs.length&&xs.length?" full":""}" href="#${go}">${PIC[k]}<span><b>${h}</b><small>${d} / ${xs.length}</small></span><i class="pbar"><i style="width:${q}%"></i></i></a>`}).join("")}</div></div>`;
   box.querySelectorAll("a.ptile").forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.querySelector(a.getAttribute("href"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})})}
 let PSUB=(()=>{try{const v=store.get("iceland-psub");return /^(book|pre|budget)$/.test(v||"")?v:"book"}catch(e){return "book"}})();
-function prepSub(m){PSUB=m;store.set("iceland-psub",m);if(m==="stay")m="book";const P={book:"pp-book",pre:"pp-pre",budget:"budget"};if(m==="book")try{renderStays()}catch(e){}
+function prepSub(m){if(m==="pre")m="book";PSUB=m;store.set("iceland-psub",m);if(m==="stay")m="book";const P={book:"pp-book",pre:"pp-pre",budget:"budget"};if(m==="book")try{renderStays()}catch(e){}
   for(const k in P){const el=$(P[k]);if(el)el.hidden=k!==m;const b=$("ps-"+k);if(b)b.setAttribute("aria-selected",String(k===m))}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-psub]");if(b)prepSub(b.dataset.psub)});
 /* 出發前要做：只係出發前要處理嘅事（唔包行李） */
-var FLYOPEN=false;document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("flc")&&e.target.closest(".prelist"))FLYOPEN=e.target.open},true);
+var FLYOPEN=false;document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("flc")&&(e.target.closest(".prelist")||e.target.closest(".bkchk")))FLYOPEN=e.target.open},true);
 function renderPre(){const box=$("prep-pre");if(!box)return;const HIDE=/^(溫泉用品|轉插同充電)$/,it=[...(DT&&FLIGHTS?[[["機票","每人自己買；撳「航班」睇航段"],"fly"]]:[]),...PRECHK.map((x,i)=>[x,"p"+i]).filter(([x])=>!HIDE.test(x[0]))],n=it.filter(([,i])=>PREK[i]).length;
   box.innerHTML=`<div class="pdash2"><div class="pd-h"><b>已完成 ${n} / ${it.length}</b><small>${Math.round(n/it.length*100)}%</small></div><div class="pd-bar"><i style="width:${Math.round(n/it.length*100)}%"></i></div></div><ul class="prelist">${it.map(([[a,b],i])=>`<li class="${PREK[i]?"done":""}"><label><input type="checkbox" data-pre="${i}"${PREK[i]?" checked":""}><span><b>${a}</b><small>${b}</small></span></label>${i==="fly"?`<details class="flc"${FLYOPEN?" open":""}><summary>航班</summary>${FLIGHTS.replace(' id="g-fly"',"").replace('<h3 class="bkh">機票</h3>',"")}</details>`:""}</li>`).join("")}</ul>${SYNC.url?"":`<p class="bnote">剔咗嘅只會記喺呢部裝置。</p>`}`}
-function renderPrep(){if(!DT&&!REAL)return;if(DT){$("pre-fly").innerHTML="";$("prep-fly").innerHTML=""}renderPre();const bt=$("ps-book");if(bt)bt.hidden=!(DT||REAL);prepSub(PSUB)}
+function renderPrep(){if(!DT&&!REAL)return;if(DT){$("pre-fly").innerHTML="";$("prep-fly").innerHTML=""}renderPre();const nav=document.querySelector("#prep .psub");if(nav){nav.hidden=true;nav.style.setProperty("display","none","important")}prepSub(PSUB)}
 renderStays();if(DT)renderPack();if(DT||REAL){renderPrep();$("tab-prep").hidden=false}
 try{if(sel!==ALL)renderPanel()}catch(e){}
 /* 公開版：只顯示行程同住宿 */
