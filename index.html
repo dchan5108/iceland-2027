@@ -2385,6 +2385,7 @@ select.tst.na{background-color:var(--fill);color:var(--muted)}
 .tkst .stinfo{background:var(--fill);border-radius:10px;padding:10px 12px}
 .tkf .tkf-stay{margin-left:auto}
 .htodo .hbig{margin-top:2px}.htodo .hmeta{margin-bottom:6px}
+.tkl .bkx input[type=date]{min-width:150px!important;width:auto!important;height:32px;padding:0 8px!important}
 </style>
 
 </head>
@@ -4603,14 +4604,16 @@ const tDue=(t,s)=>{if(s!=="todo"||!t.due)return "";if(t.due.asap)return `<b clas
 function tLi(t){const {s,auto}=tStat(t),lab=t.kind==="pre"?TSTP:Object.fromEntries(Object.entries(TST).map(([k,v])=>[k,v[0]])),imp=TIMP.test(t.name),r=t.r;
   const more=r?[r[2]&&r[2]!=="—"&&`<dt>點訂</dt><dd>${r[2]}</dd>`,r[3]&&r[3]!=="—"&&`<dt>提早</dt><dd>${r[3]}</dd>`,r[4]&&`<dt>備註</dt><dd>${r[4]}</dd>`].filter(Boolean).join(""):"";
   const meta=[t.kind==="bk"&&t.when,t.note,tDue(t,s),auto&&`<b class="tkr">${auto}</b>`].filter(Boolean).join(" · ");
+  /* 已訂：免費取消日期、實際價錢／邊個俾（收埋喺 ⓘ） */
+  const bkd=s==="done"||s==="recheck",payH=bkd?((t.kind==="bk"?cxHTML(t.id)+(bkBud(t.name)?actHTML(bkBud(t.name)):""):"")+(t.kind==="stay"&&STAYBUD[t.si]?actHTML(STAYBUD[t.si]):"")):"";
   /* 住宿：原本「每日住宿」嘅資料放入 ⓘ（點解揀、選擇、訂好嘅詳情、地圖） */
   let sx="";if(t.kind==="stay")try{const i=t.si,[night,area,status,why,cheap,conv,murl]=STAYS[i],b=s==="done"||s==="recheck",o=stayInfo(i,night);
     const map=murl||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(String(o&&o.addr&&!/待|未列/.test(o.addr)?o.addr:area).replace(/：.*/,"").split("／")[0]+" Iceland"));
     sx=`<div class="tkst"><p>${why}</p>${stayInfoHTML(i,night,b)}${!b&&status!=="已揀"&&(cheap.length||conv.length)?`<div class="opts">${cheap.length?`<div><b>最平</b><ul>${cheap.map(([n,x])=>`<li>${n}<small>${x}</small></li>`).join("")}</ul></div>`:""}${conv.length?`<div><b>最方便</b><ul>${conv.map(([n,x])=>`<li>${n}<small>${x}</small></li>`).join("")}</ul></div>`:""}</div>`:""}<a class="plink" href="${escA(map)}" target="_blank" rel="noopener">Google Maps ↗</a></div>`}catch(e){/* 開頁時住宿資料未準備好 */}
   return `<li class="tk tk-${s}" data-ts="${s}" data-tid="${t.id}"><div class="tk-h"><select class="tst st ${TST[s][1]}" data-task="${t.id}" aria-label="狀態：${String(t.name).replace(/<[^>]*>/g,"")}">${Object.keys(TST).map(k=>`<option value="${k}"${k===s?" selected":""}>${lab[k]}</option>`).join("")}</select><span class="bkn">${t.name}</span>${imp?`<span class="tkimp">重要</span>`:""}</div>
-   ${meta?`<div class="bkm">${meta}</div>`:""}${t.link||more||sx?`<div class="tk-a">${t.link?`<a class="tkln" href="${t.link}" target="_blank" rel="noopener">${t.link.startsWith("tel:")?"打電話":/airbnb/.test(t.link)?"Airbnb":"去訂"} ↗</a>`:""}${more||sx?`<details class="bkmore"><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary>${more?`<dl>${more}</dl>`:""}${sx}</details>`:""}</div>`:""}
+   ${meta?`<div class="bkm">${meta}</div>`:""}${t.link||more||sx||payH?`<div class="tk-a">${t.link?`<a class="tkln" href="${t.link}" target="_blank" rel="noopener">${t.link.startsWith("tel:")?"打電話":/airbnb/.test(t.link)?"Airbnb":"去訂"} ↗</a>`:""}${more||sx||payH?`<details class="bkmore"><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary>${payH}${more?`<dl>${more}</dl>`:""}${sx}</details>`:""}</div>`:""}
    ${t.id==="fly"?`<details class="flc"${FLYOPEN?" open":""}><summary>航班</summary>${FLIGHTS.replace(' id="g-fly"',"").replace('<h3 class="bkh">機票</h3>',"")}</details>`:""}
-   ${t.kind==="bk"&&(s==="done"||s==="recheck")?cxHTML(t.id)+(bkBud(t.name)?actHTML(bkBud(t.name)):""):""}${t.kind==="stay"&&(s==="done"||s==="recheck")&&STAYBUD[t.si]?actHTML(STAYBUD[t.si]):""}</li>`}
+</li>`}
 let TKF="all";
 function bkDays(){const all=taskAll().map(t=>({t,st:tStat(t).s})),imp=x=>TIMP.test(x.t.name)?0:1;
   const L=TKF==="all"?all:TKF==="stay"?all.filter(x=>/^(stay|dtn)$/.test(x.t.kind)):all.filter(x=>x.st===TKF);
@@ -4821,7 +4824,7 @@ function renderHome(){const box=$("homeTop");if(!box)return;
   const chain=[];days.filter(x=>x.d>=1).forEach(r=>{let day;try{day=R(r)}catch(e){day=r}const lg=(day.legs||[]).filter(l=>!l.c2);const k=lg.length?lg[lg.length-1].b:null;if(!k||!pts[k])return;const n=String(pts[k][0]).replace(/（.*?）/g,"").replace(/・.*$/,"").trim();
     if(chain.length&&chain[chain.length-1].n===n){chain[chain.length-1].d2=r.d;return}chain.push({n,d:r.d,d2:r.d})});
   const PH=`${prog}<p class="hmeta">9 月 12–23 日 · ${N} 日 · 7 人 · 順時針環島</p>`;box.innerHTML=`${homeTodo(TD,PH)||`<section class="hcard"><div class="hk">旅程進度</div>${PH}</section>`}
-   <section class="hcard"><div class="hk">重要提醒</div>${rem||`<p class="rhint">暫時冇特別提醒。</p>`}</section>
+   ${TD||nowIS()>=Date.UTC(2027,8,5)?`<section class="hcard"><div class="hk">重要提醒</div>${rem||`<p class="rhint">暫時冇特別提醒。</p>`}</section>`:""}
    <section class="hcard"><div class="hk">環島路線</div><ol class="hroute">${chain.map(c=>`<li><button type="button" data-hgo="${c.d}"><span class="hd">${c.d===c.d2?dLab(c.d):dLab(c.d)+"–"+c.d2}</span><span class="hn">${withEn(c.n)}</span></button></li>`).join("")}</ol></section>`;
   box.querySelectorAll("[data-goday]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.goday)});box.querySelectorAll("[data-gotask]").forEach(b=>b.onclick=()=>{TKF=b.dataset.gotask||"all";view("prep");try{renderGuide()}catch(e){}})}
 /* 首頁「今日要做」：出發前＝最急嘅 3 件任務＋下一個重要日子；旅程期間＝今日有預約嘅活動 */
