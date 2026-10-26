@@ -2317,6 +2317,64 @@ dialog.optdlg:not([open]){display:none}
 @media (max-width:560px){.bkchk .flc,.bkact{margin-left:0!important}}
 #bookp .bkact{max-width:440px!important}
 #bookp .bkact input,#bookp .bkact select{max-width:220px!important;width:100%!important}
+/* ===== 任務清單 ===== */
+.tkf{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.tkf button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;background:var(--fill);color:var(--fg);cursor:pointer}
+.tkf button b{font-size:12px;min-width:18px;padding:0 6px;border-radius:999px;background:var(--card);text-align:center}
+.tkf button[aria-pressed="true"]{background:var(--route);color:var(--card)}
+.tkf button[aria-pressed="true"] b{background:rgba(255,255,255,.25);color:inherit}
+.tkf .tkf-recheck b{color:#b3601a}
+.tkl li{display:grid;gap:6px}
+.tk-h{display:flex;align-items:flex-start;gap:10px;padding-right:2px}
+.tk-h .bkn{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.35}
+.tkimp{flex:0 0 auto;font-size:11px;font-weight:700;color:#b3601a;background:rgba(224,123,42,.12);border-radius:6px;padding:1px 6px;margin-top:3px}
+select.tst{order:3;flex:0 0 auto;-webkit-appearance:none;appearance:none;border:0;border-radius:999px;padding:4px 22px 4px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background-repeat:no-repeat;background-position:right 8px center;background-size:8px 5px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23888'/%3E%3C/svg%3E")}
+select.tst.todo{background-color:rgba(224,123,42,.14);color:#a3520f}
+select.tst.ok{background-color:rgba(47,138,87,.14);color:#23744a}
+select.tst.chg{background-color:rgba(214,61,46,.13);color:#b3261e}
+select.tst.na{background-color:var(--fill);color:var(--muted)}
+.tkl .bkm{margin:0!important;line-height:1.5}
+.tkd{font-weight:600;color:var(--muted)}.tkd.soon{color:#a3520f}.tkd.late{color:#b3261e}
+.tkr{font-weight:600;color:#b3261e}
+.tk-a{display:flex;align-items:center;gap:10px}
+.tk-a details.bkmore{position:static!important}
+.tkln{font-size:13px;font-weight:600;color:var(--route);text-decoration:none;padding:4px 10px;border-radius:999px;background:var(--fill)}
+.tkl li.tk-done .bkn,.tkl li.tk-na .bkn{color:var(--muted)}
+.tkl li.tk-na{opacity:.7}
+.tkl .flc,.tkl .bkact,.tkl .bkx{margin-left:0!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) select.tst.todo{color:#f0a868}:root:not([data-theme="light"]) select.tst.ok{color:#6fd39a}:root:not([data-theme="light"]) select.tst.chg{color:#ff8a80}}
+:root[data-theme="dark"] select.tst.todo{color:#f0a868}:root[data-theme="dark"] select.tst.ok{color:#6fd39a}:root[data-theme="dark"] select.tst.chg{color:#ff8a80}
+/* 首頁「今日要做」 */
+.htl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0}
+.htl li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:.5px solid var(--line)}
+.htl li:last-child{border-bottom:0}
+.htl li .st{flex:0 0 auto;margin-top:1px}
+.htl li span:last-child{display:grid;gap:2px;min-width:0}
+.htl b{font-size:15px;font-weight:600}
+.htl small{font-size:13px;color:var(--muted)}
+.hnext{margin:8px 0 6px;font-size:13.5px;color:var(--fg)}
+.htodo .stlink{margin-top:4px}
+.tkl details.bkmore>summary.dsm{position:static!important}
+.tk-a{flex-wrap:wrap}.tk-a details.bkmore[open]{flex-basis:100%}
+/* 首頁「今日要做」 */
+.htl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0}
+.htl li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:.5px solid var(--line)}
+.htl li:last-child{border-bottom:0}
+.htl li .st{flex:0 0 auto;margin-top:1px}
+.htl li span:last-child{display:grid;gap:2px;min-width:0}
+.htl b{font-size:15px;font-weight:600}
+.htl small{font-size:13px;color:var(--muted)}
+.hnext{margin:8px 0 6px;font-size:13.5px;color:var(--fg)}
+.htodo .stlink{margin-top:4px}
+.tkl details.bkmore>summary.dsm{position:static!important}
+.tk-a{flex-wrap:wrap}.tk-a details.bkmore[open]{flex-basis:100%}
+#bookp select.tst{width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;border:0!important;border-radius:999px!important;padding:4px 24px 4px 11px!important;font-size:12.5px!important;font-weight:700!important;line-height:1.4!important;box-shadow:none!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:8px 5px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23888'/%3E%3C/svg%3E")!important}
+#bookp select.tst.todo{background-color:rgba(224,123,42,.14)!important;color:#a3520f!important}
+#bookp select.tst.ok{background-color:rgba(47,138,87,.14)!important;color:#23744a!important}
+#bookp select.tst.chg{background-color:rgba(214,61,46,.13)!important;color:#b3261e!important}
+#bookp select.tst.na{background-color:var(--fill)!important;color:var(--muted)!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #bookp select.tst.todo{color:#f0a868!important}:root:not([data-theme="light"]) #bookp select.tst.ok{color:#6fd39a!important}:root:not([data-theme="light"]) #bookp select.tst.chg{color:#ff8a80!important}}
+:root[data-theme="dark"] #bookp select.tst.todo{color:#f0a868!important}:root[data-theme="dark"] #bookp select.tst.ok{color:#6fd39a!important}:root[data-theme="dark"] #bookp select.tst.chg{color:#ff8a80!important}
 </style>
 
 </head>
@@ -2704,7 +2762,7 @@ const DTO="只限 Dorcas & Tebe";
 /* ---- optional shared sync through a Google Sheet + Apps Script web app (set up under ⋯ 工具) ----
    synced: booking ticks, free-cancel dates, pre-departure checklist, emergency numbers, budget (incl. who paid) */
 const SYNC={user:store.get("iceland-sync-user")||"",pass:store.get("iceland-sync-pass")||"",url:"",ready:0,boot:1};SYNC.url=(!PV&&SYNC.user&&SYNC.pass)?CONTENT_URL:"";setTimeout(()=>{SYNC.boot=0},0);
-const SYNCRX=/^iceland-(custom-d-?\d+|bkc|bcancel|pre|emer|pack|edit|budget-v\d+|edit-d\d+|edit-base-d\d+|shift-d-?\d+|edit-log-[\w-]+|stayinfo-\d+|cf|recp|upts|devnames|tide-\d+|txt-(notes-d\d+|tip-[\w%.-]+|sp-\w+|opt-[\w-]+|rec-d\d+))$/;
+const SYNCRX=/^iceland-(custom-d-?\d+|bkc|task|bcancel|pre|emer|pack|edit|budget-v\d+|edit-d\d+|edit-base-d\d+|shift-d-?\d+|edit-log-[\w-]+|stayinfo-\d+|cf|recp|upts|devnames|tide-\d+|txt-(notes-d\d+|tip-[\w%.-]+|sp-\w+|opt-[\w-]+|rec-d\d+))$/;
 let SYNCT={};try{SYNCT=JSON.parse(localStorage.getItem("iceland-sync-t")||"{}")}catch(e){}
 const syncQ=new Set();let syncTm=null,SYNCST={s:"",m:""};
 const hhmm=()=>new Date().toLocaleTimeString("zh-HK",{hour:"2-digit",minute:"2-digit",hour12:false});
@@ -4150,6 +4208,8 @@ const indRows=rowsAll.filter(r=>r.scope==="i"),IND={};indRows.forEach(r=>{IND[r.
 let ME=(()=>{const v=parseInt(store.get("iceland-me"),10);return Number.isInteger(v)?v:Number.isInteger(st.me)?st.me:0})();
 let CUR=store.get("iceland-cur")==="AUD"?"AUD":"HKD",BMODE=store.get("iceland-bmode")==="full"?"full":"simple";
 let ACT=st.act&&typeof st.act==="object"?{...st.act}:{};
+/* 已知付款預設（只套用一次；之後喺「邊個俾」改都得） */
+if(!PAY._def1){PAY._def1=1;if(PAY.dthike==null)PAY.dthike=1;ACT.dthike=1}
 const RO=!REAL&&!DT;
 /* 公開版：只顯示每日行程同住宿（注意事項、預算隱藏） */
 if(RO)document.documentElement.classList.add("pub");if(DT)document.documentElement.classList.add("dt");
@@ -4474,6 +4534,7 @@ document.addEventListener("change",e=>{const t=e.target,bid=t.dataset&&(t.datase
   built=0;calc();const w=t.closest(".bkact");if(w&&w.isConnected&&w.parentNode)try{w.outerHTML=actHTML(bid)}catch(err){}});
 /* free-cancellation date per booking (bk id → yyyy-mm-dd) and latest-booking-date view */
 let CANC={};try{CANC=JSON.parse(store.get("iceland-bcancel")||"{}")}catch(e){CANC={}}
+let TASK={};try{TASK=JSON.parse(store.get("iceland-task")||"{}")||{}}catch(e){TASK={}}
 let BKV=store.get("iceland-bkv")==="dl"?"dl":"day";
 const T0=new Date(Date.UTC(2027,8,12));
 const isoD=d=>d.toISOString().slice(0,10),mdD=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()}`;
@@ -4483,29 +4544,68 @@ function bkDue(r){if(r[5])return {d:new Date(r[5]+"T00:00:00Z")};const lt=String
   else if((x=lt.match(/(\d+)\s*[–-]\s*(\d+)\s*星期/)))n=+x[2]*7;else if((x=lt.match(/(\d+)\s*星期/)))n=+x[1]*7;
   else if(/一兩日/.test(lt))n=2;else if(/幾日/.test(lt))n=4;else if(/一星期/.test(lt))n=7;if(n==null)return null;return {d:new Date(at-n*864e5)}}
 const todayISO=()=>{const t=new Date();return new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))};
-function cxHTML(id){const v=CANC[id]||"";let w="";if(v){const left=Math.round((new Date(v+"T00:00:00Z")-todayISO())/864e5);w=left<0?`<span class="cp">已過免費取消期</span>`:left<=14?`<span class="cw">仲有 ${left} 日免費取消</span>`:""}
+function cxHTML(id){let v=CANC[id]||"";if(!v)try{v=CANCDEF()[id]||""}catch(e){}let w="";if(v){const left=Math.round((new Date(v+"T00:00:00Z")-todayISO())/864e5);w=left<0?`<span class="cp">已過免費取消期</span>`:left<=14?`<span class="cw">仲有 ${left} 日免費取消</span>`:""}
   return `<div class="bkx"><label>免費取消至 <input type="date" data-cx="${id}" value="${v}"></label>${w}</div>`}
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.cx;if(!id)return;if(e.target.value)CANC[id]=e.target.value;else delete CANC[id];store.set("iceland-bcancel",JSON.stringify(CANC));const w=e.target.closest(".bkx");if(w)w.outerHTML=cxHTML(id)});
-function bkProg(){const all=[...document.querySelectorAll("#bookp input[data-bk],#bookp input[data-pre]")],done=all.filter(x=>x.checked).length;
-  document.querySelectorAll("#bookp .bkc").forEach(c=>{const xs=[...c.closest("h3").nextElementSibling.querySelectorAll("input[type=checkbox]")];c.textContent=`${xs.filter(x=>x.checked).length}/${xs.length}`});
-  const t=$("bkprog");if(t)t.innerHTML=`已完成 <b>${done}</b> / ${all.length}<div class="bkbar"><i style="width:${all.length?Math.round(done/all.length*100):0}%"></i></div>`;if(typeof prepDash==="function")try{prepDash()}catch(e){}}
+function bkProg(){const all=taskAll().map(t=>tStat(t).s),c=k=>all.filter(x=>x===k).length,ok=c("done")+c("na");
+  document.querySelectorAll("#bookp .bkc").forEach(e=>{const xs=[...e.closest("h3").nextElementSibling.querySelectorAll("li[data-ts]")];e.textContent=`${xs.filter(x=>/done|na/.test(x.dataset.ts)).length}/${xs.length}`});
+  const t=$("bkprog");if(t)t.innerHTML=`已完成 <b>${ok}</b> / ${all.length}<div class="bkbar"><i style="width:${all.length?Math.round(ok/all.length*100):0}%"></i></div>`;
+  const f=$("tkf");if(f)f.innerHTML=[["all","全部",all.length],["todo","未訂／未做",c("todo")],["recheck","要再確認",c("recheck")],["done","已訂／已做",c("done")]].map(([k,l,n])=>`<button type="button" data-tkf="${k}" aria-pressed="${TKF===k}" class="tkf-${k}">${l}<b>${n}</b></button>`).join("");
+  if(typeof prepDash==="function")try{prepDash()}catch(e){}}
+/* 改狀態：同時更新舊剔格（BKC／PREK），等其他功能照用 */
+document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.task;if(!id)return;const v=e.target.value,on=v==="done"||v==="recheck";
+  TASK[id]={s:v,t:Date.now()};store.set("iceland-task",JSON.stringify(TASK));
+  if(/^(p\d+|fly)$/.test(id)){if(on)PREK[id]=1;else delete PREK[id];store.set("iceland-pre",JSON.stringify(PREK))}else if(!/^dtn/.test(id)){if(on)BKC[id]=1;else delete BKC[id];store.set("iceland-bkc",JSON.stringify(BKC))}
+  const y=window.scrollY;try{renderGuide()}catch(err){}try{window.scrollTo(0,y)}catch(err){}try{if(typeof renderHome==="function"&&!$("home").hidden)renderHome()}catch(err){}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tkf]");if(!b)return;TKF=b.dataset.tkf;const y=window.scrollY;renderGuide();try{window.scrollTo(0,y)}catch(err){}});
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.bk;if(!id)return;if(e.target.checked)BKC[id]=1;else delete BKC[id];store.set("iceland-bkc",JSON.stringify(BKC));const li=e.target.closest("li");li.classList.toggle("done",e.target.checked);{const cx=li.querySelector(".bkx:not(.bkact)");if(e.target.checked&&!cx&&!/唔接受訂位/.test(li.textContent)){const m=li.querySelector(".bkmore")||li.querySelector(".bkm");m.insertAdjacentHTML("afterend",cxHTML(id))}else if(!e.target.checked&&cx)cx.remove()}const bid=bkBud((li.querySelector(".bkn")||{}).textContent||""),ex=li.querySelector(".bkact");if(bid){if(e.target.checked&&!ex)li.insertAdjacentHTML("beforeend",actHTML(bid));if(!e.target.checked&&ex)ex.remove()}bkProg()});
 /* group booking items by the first day number in their date text; ids stay bk{category}_{row} so old ticks survive */
 const BOOKDT=(PRIV.BOOKDT||["",[]]);
 const BKHIDE=/^(唔接受訂位|Vök Baths|GeoSea|Messinn|Settlement Center|Strikið|Vogafjós|Hof 一帶晚餐|旅遊保險|safetravel|再確認|Parka|離線地圖|eSIM|Lava Show|Perlan)/;
-function bkDays(){const cats=DT?[...BOOK,BOOKDT]:BOOK,g=new Map(),pre=[],walk=[];
-  cats.forEach(([h,rows],ci)=>rows.forEach((r,ri)=>{const it={r,ci,ri,h};if(BKHIDE.test(r[0]))return;if(r[0]==="唔接受訂位"){walk.push(it);return}
-    const m=String(r[1]).match(/D(\d+)/);if(!m){pre.push(it);return}const d=+m[1];if(!g.has(d))g.set(d,[]);g.get(d).push(it)}));
-  const tag=h=>h.replace(/（.*）/,"");
-  const li=({r,ci,ri,h})=>{const id=`bk${ci}_${ri}`,on=!!BKC[id],due=bkDue(r);return `<li class="${on?"done":""}"><label><input type="checkbox" data-bk="${id}"${on?" checked":""}><span class="bkn">${r[0]}</span><span class="bktag">${tag(h)}</span></label><div class="bkm">${[r[1]&&`${r[1]}`,due&&(due.asap?"<b>最遲：越早越好</b>":`<b>最遲：${due.d.getUTCFullYear()}/${mdD(due.d)}</b>`)].filter(Boolean).join(" · ")}</div>${(()=>{const mo=[r[2]&&r[2]!=="—"&&`<dt>點訂</dt><dd>${r[2]}</dd>`,r[3]&&r[3]!=="—"&&`<dt>提早</dt><dd>${r[3]}</dd>`,r[4]&&`<dt>備註</dt><dd>${r[4]}</dd>`].filter(Boolean).join("");return mo?`<details class="bkmore"><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary><dl>${mo}</dl></details>`:""})()}${r[0]==="唔接受訂位"||!on?"":cxHTML(id)}${on&&bkBud(r[0])?actHTML(bkBud(r[0])):""}</li>`};
-  /* 出發前要做（PRECHK、機票）：同預訂一齊顯示 */
-  const PREHIDE=/^(溫泉用品|轉插同充電)$/,preIt=[...(DT&&FLIGHTS?[[["機票","每人自己買；撳「航班」睇航段"],"fly"]]:[]),...PRECHK.map((x,i)=>[x,"p"+i]).filter(([x])=>!PREHIDE.test(x[0]))];
-  const liPre=([[a,b],i])=>`<li class="${PREK[i]?"done":""}"><label><input type="checkbox" data-pre="${i}"${PREK[i]?" checked":""}><span class="bkn">${a}</span><span class="bktag">出發前要做</span></label><div class="bkm">${b}</div>${i==="fly"?`<details class="flc"${FLYOPEN?" open":""}><summary>航班</summary>${FLIGHTS.replace(' id="g-fly"',"").replace('<h3 class="bkh">機票</h3>',"")}</details>`:""}</li>`;
-  const grp=(head,items,col,extra="")=>items.length||extra?`<h3 class="tiph bkday"${col?` style="--dc:${col}"`:""}>${head}<span class="bkc"></span></h3><ul class="bkchk">${items.map(li).join("")}${extra}</ul>`:"";
-  if(BKV==="dl"){const asap=[],mon=new Map(),none=[];cats.forEach(([h,rows],ci)=>rows.forEach((r,ri)=>{if(r[0]==="唔接受訂位"||BKHIDE.test(r[0]))return;const it={r,ci,ri,h},due=bkDue(r);
-      if(!due)none.push(it);else if(due.asap)asap.push(it);else{it.t=+due.d;const k=due.d.getUTCFullYear()*100+due.d.getUTCMonth()+1;if(!mon.has(k))mon.set(k,[]);mon.get(k).push(it)}}));
-    return grp("出發前要做",[],null,preIt.map(liPre).join(""))+grp("越早越好（而家就訂）",asap)+[...mon.keys()].sort((a,b)=>a-b).map(k=>grp(`${Math.floor(k/100)} 年 ${k%100} 月前要訂`,mon.get(k).sort((a,b)=>a.t-b.t))).join("")+grp("唔使預早訂",none)}
-  return grp("出發前",pre,null,preIt.map(liPre).join(""))+[...g.keys()].sort((a,b)=>a-b).map(d=>{const day=days.find(x=>x.d===d);return grp(`<span class="bkd">D${d}</span>${day?day.date:""}`,g.get(d),dayCol(d))}).join("")+grp("唔使訂（早啲去）",walk)}
+/* ===== 任務：事項、期限、狀態、連結 =====
+   狀態：todo 未訂／未做、done 已訂／已做、recheck 要再確認、na 唔使訂。存喺 TASK（會同步）；舊嘅剔格（BKC／PREK）當做「已訂」。
+   自動「要再確認」：免費取消期限前 14 日；受天氣影響嘅活動出發前 7 日（喺嗰段時間再揀「已訂」就當確認咗）。 */
+const TIMP=/^(租車|9\/\d+ 住宿|.*冰川健行|旅遊保險|駕駛執照|離線地圖)/,TWX=/獨木舟|冰川健行|賞鯨|冰浮|騎馬|浮潛/;
+const PREDUE={"旅遊保險":"asap","駕駛執照":"2027-07-31","8 月尾再確認":"2027-08-31"},PREDEF="2027-08-29";
+const CANCDEF=()=>DT?{bk4_2:"2027-08-23"}:{};
+function taskAll(){const L=[],dn=n=>{const m=String(n).match(/D(-?\d+)/);return m?+m[1]:null};
+  const link=t=>{t=String(t||"");const u=t.match(/\b([a-z0-9-]+\.(?:is|com|net|org|co\.uk))\b/i);if(u)return "https://"+u[1];const ph=t.match(/\+\d[\d ]{6,}/);return ph?"tel:"+ph[0].replace(/ /g,""):""};
+  const cats=DT?[...BOOK,BOOKDT]:BOOK;
+  cats.forEach(([h,rows],ci)=>rows.forEach((r,ri)=>{if(BKHIDE.test(r[0])||r[0]==="唔接受訂位"||r[0]==="住宿")return;const id=`bk${ci}_${ri}`,d=dn(r[1]);
+    L.push({id,kind:"bk",name:r[0],cat:h.replace(/（.*）/,""),day:d!=null&&d>=1?d:null,when:r[1],due:bkDue(r),link:link(r[2]),r,legacy:!!BKC[id]||/^已訂/.test(String(r[4]||""))})}));
+  const PREHIDE=/^(溫泉用品|轉插同充電)$/;
+  [...(DT&&FLIGHTS?[[["機票","每人自己買；撳「航班」睇航段"],"fly"]]:[]),...PRECHK.map((x,i)=>[x,"p"+i]).filter(([x])=>!PREHIDE.test(x[0]))].forEach(([[a,b],id])=>{
+    const dd=PREDUE[a]||PREDEF;L.push({id,kind:"pre",name:a,note:b,day:null,due:dd==="asap"?{asap:1}:{d:new Date(dd+"T00:00:00Z"),sug:1},legacy:!!PREK[id]})});
+  STAYS.forEach((x,i)=>{const id="stay"+i;L.push({id,kind:"stay",name:`${x[0].replace(/（.*）/,"")} 住宿：${x[1].replace(/（.*?）/g,"")}`,note:x[2]==="已揀"?"已揀，未訂":"",day:dn(x[0]),due:{asap:1},legacy:!!BKC[id]})});
+  if(DT)try{DTNIGHTS.forEach((x,i)=>L.push({id:"dtn"+i,kind:"dtn",name:`${x[0]} 住宿（D&T）：${x[1]}`,note:x[3],day:null,due:null,legacy:x[2]==="已訂",na0:x[2]==="已包"}))}catch(e){/* 開頁時 DTNIGHTS 可能未準備好 */}
+  return L}
+function tStat(t){const x=TASK[t.id],now=+todayISO();let s=x&&x.s?x.s:t.na0?"na":t.legacy?"done":"todo",auto="";
+  if(s==="done"){const cx=CANC[t.id]||CANCDEF()[t.id];let from=null;
+    if(cx){const c=new Date(cx+"T00:00:00Z"),left=Math.round((c-now)/864e5);if(left>=0&&left<=14){auto=`${mdD(c)} 前可以免費取消，確認要唔要保留`;from=+c-14*864e5}}
+    if(!auto&&t.day!=null&&TWX.test(t.name)){const dd=new Date(Date.UTC(2027,8,11+t.day)),left=Math.round((dd-now)/864e5);if(left>=0&&left<=7){auto="出發前 7 日：睇天氣，確認有團同集合時間";from=+dd-7*864e5}}
+    if(auto&&x&&x.t&&x.t>=from)auto="";if(auto)s="recheck"}
+  return {s,auto}}
+const TST={todo:["未訂","todo"],done:["已訂","ok"],recheck:["要再確認","chg"],na:["唔使訂","na"]},TSTP={todo:"未做",done:"已做",recheck:"要再確認",na:"唔使做"};
+const tDue=(t,s)=>{if(s!=="todo"||!t.due)return "";if(t.due.asap)return `<b class="tkd">越早越好</b>`;const left=Math.round((t.due.d-todayISO())/864e5);
+  return `<b class="tkd${left<0?" late":left<=30?" soon":""}">${left<0?"已過期限・":""}${t.due.sug?"建議 ":""}${t.due.d.getUTCFullYear()}/${mdD(t.due.d)} 前</b>`};
+function tLi(t){const {s,auto}=tStat(t),lab=t.kind==="pre"?TSTP:Object.fromEntries(Object.entries(TST).map(([k,v])=>[k,v[0]])),imp=TIMP.test(t.name),r=t.r;
+  const more=r?[r[2]&&r[2]!=="—"&&`<dt>點訂</dt><dd>${r[2]}</dd>`,r[3]&&r[3]!=="—"&&`<dt>提早</dt><dd>${r[3]}</dd>`,r[4]&&`<dt>備註</dt><dd>${r[4]}</dd>`].filter(Boolean).join(""):"";
+  const meta=[t.kind==="bk"&&t.when,t.note,tDue(t,s),auto&&`<b class="tkr">${auto}</b>`].filter(Boolean).join(" · ");
+  return `<li class="tk tk-${s}" data-ts="${s}"><div class="tk-h"><select class="tst st ${TST[s][1]}" data-task="${t.id}" aria-label="狀態：${String(t.name).replace(/<[^>]*>/g,"")}">${Object.keys(TST).map(k=>`<option value="${k}"${k===s?" selected":""}>${lab[k]}</option>`).join("")}</select><span class="bkn">${t.name}</span>${imp?`<span class="tkimp">重要</span>`:""}</div>
+   ${meta?`<div class="bkm">${meta}</div>`:""}${t.link||more?`<div class="tk-a">${t.link?`<a class="tkln" href="${t.link}" target="_blank" rel="noopener">${t.link.startsWith("tel:")?"打電話":"去訂"} ↗</a>`:""}${more?`<details class="bkmore"><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary><dl>${more}</dl></details>`:""}</div>`:""}
+   ${t.id==="fly"?`<details class="flc"${FLYOPEN?" open":""}><summary>航班</summary>${FLIGHTS.replace(' id="g-fly"',"").replace('<h3 class="bkh">機票</h3>',"")}</details>`:""}
+   ${t.kind==="bk"&&(s==="done"||s==="recheck")?cxHTML(t.id)+(bkBud(t.name)?actHTML(bkBud(t.name)):""):""}</li>`}
+let TKF="all";
+function bkDays(){const all=taskAll().map(t=>({t,st:tStat(t).s})),imp=x=>TIMP.test(x.t.name)?0:1;
+  const L=TKF==="all"?all:all.filter(x=>x.st===TKF);
+  const grp=(head,xs,col)=>xs.length?`<h3 class="tiph bkday"${col?` style="--dc:${col}"`:""}>${head}<span class="bkc"></span></h3><ul class="bkchk tkl">${xs.sort((a,b)=>imp(a)-imp(b)).map(x=>tLi(x.t)).join("")}</ul>`:"";
+  if(!L.length)return `<p class="rhint">冇呢類項目。</p>`;
+  if(BKV==="dl"){const late=[],asap=[],mon=new Map(),none=[],now=+todayISO();
+    L.forEach(x=>{const d=x.t.due;if(x.st!=="todo"||!d)none.push(x);else if(d.asap)asap.push(x);else if(+d.d<now)late.push(x);else{const k=d.d.getUTCFullYear()*100+d.d.getUTCMonth()+1;if(!mon.has(k))mon.set(k,[]);mon.get(k).push(x)}});
+    const byD=xs=>xs.sort((a,b)=>+a.t.due.d-+b.t.due.d);
+    return grp("已過期限",byD(late))+grp("越早越好（而家就做）",asap)+[...mon.keys()].sort((a,b)=>a-b).map(k=>grp(`${Math.floor(k/100)} 年 ${k%100} 月前`,byD(mon.get(k)))).join("")+grp("已處理／冇期限",none)}
+  const g=new Map(),pre=[];L.forEach(x=>{const d=x.t.day;if(d==null)pre.push(x);else{if(!g.has(d))g.set(d,[]);g.get(d).push(x)}});
+  return grp("出發前",pre)+[...g.keys()].sort((a,b)=>a-b).map(d=>{const day=days.find(x=>x.d===d);return grp(`<span class="bkd">D${d}</span>${day?day.date:""}`,g.get(d),dayCol(d))}).join("")}
 let FLIGHTS="";
 let FOODH="";
 function renderGuide(){
@@ -4519,7 +4619,7 @@ function renderGuide(){
   const TB=(PRIV.TB||{});
   const flights=DT?`<section id="g-fly"><h3 class="bkh">機票</h3><div class="gtw" tabindex="0" role="region" aria-label="表格（可左右捲動）"><table class="gt flt"><thead><tr><th>航段</th><th>Dorcas</th><th>Tebe</th></tr></thead><tbody>${FL.map(([seg,dt,no,tm,nt,bk])=>`<tr><td class="gn">${seg}</td><td>${bk?`<span class="st ${bk==="已訂"?"ok":"todo"}">${bk}</span><br>`:""}<b>${dt}・${no}</b><br>${tm}<br><small>${nt}</small></td><td>${TB[seg]||"—"}</td></tr>`).join("")}</tbody></table></div>
    ${PRIV.FLNOTE||""}</section>`:"";
-  FLIGHTS=flights;$("bookp").innerHTML=`<section id="g-book"><h3 class="bkh">預訂同準備</h3><div class="bkprog" id="bkprog"></div><div class="seg bkvt" role="group" aria-label="排列方式"><button type="button" data-bkv="day" aria-pressed="${BKV==="day"}">按行程日子</button><button type="button" data-bkv="dl" aria-pressed="${BKV==="dl"}">按最遲幾時要訂</button></div>${SYNC.url?"":`<p class="bnote">只存喺呢部裝置。</p>`}${bkDays()}</section>`;bkProg();
+  FLIGHTS=flights;$("bookp").innerHTML=`<section id="g-book"><h3 class="bkh">任務</h3><div class="bkprog" id="bkprog"></div><div class="tkf" id="tkf" role="group" aria-label="篩選狀態"></div><div class="seg bkvt" role="group" aria-label="排列方式"><button type="button" data-bkv="day" aria-pressed="${BKV==="day"}">按行程日子</button><button type="button" data-bkv="dl" aria-pressed="${BKV==="dl"}">按期限</button></div>${SYNC.url?"":`<p class="bnote">只存喺呢部裝置。</p>`}${bkDays()}</section>`;bkProg();
   $("bookp").querySelectorAll("[data-bkv]").forEach(b=>b.addEventListener("click",()=>{BKV=b.dataset.bkv;store.set("iceland-bkv",BKV);const y=window.scrollY;renderGuide();try{window.scrollTo(0,y)}catch(e){}}));
   $("bookp").querySelectorAll(".gnav a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=document.querySelector(a.getAttribute("href"));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}));
 }
@@ -4635,7 +4735,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 var FLYOPEN=false;document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("flc")&&(e.target.closest(".prelist")||e.target.closest(".bkchk")))FLYOPEN=e.target.open},true);
 function renderPre(){const box=$("prep-pre");if(!box)return;const HIDE=/^(溫泉用品|轉插同充電)$/,it=[...(DT&&FLIGHTS?[[["機票","每人自己買；撳「航班」睇航段"],"fly"]]:[]),...PRECHK.map((x,i)=>[x,"p"+i]).filter(([x])=>!HIDE.test(x[0]))],n=it.filter(([,i])=>PREK[i]).length;
   box.innerHTML=`<div class="pdash2"><div class="pd-h"><b>已完成 ${n} / ${it.length}</b><small>${Math.round(n/it.length*100)}%</small></div><div class="pd-bar"><i style="width:${Math.round(n/it.length*100)}%"></i></div></div><ul class="prelist">${it.map(([[a,b],i])=>`<li class="${PREK[i]?"done":""}"><label><input type="checkbox" data-pre="${i}"${PREK[i]?" checked":""}><span><b>${a}</b><small>${b}</small></span></label>${i==="fly"?`<details class="flc"${FLYOPEN?" open":""}><summary>航班</summary>${FLIGHTS.replace(' id="g-fly"',"").replace('<h3 class="bkh">機票</h3>',"")}</details>`:""}</li>`).join("")}</ul>${SYNC.url?"":`<p class="bnote">剔咗嘅只會記喺呢部裝置。</p>`}`}
-function renderPrep(){if(!DT&&!REAL)return;if(DT){$("pre-fly").innerHTML="";$("prep-fly").innerHTML=""}renderPre();const nav=document.querySelector("#prep .psub");if(nav){nav.hidden=true;nav.style.setProperty("display","none","important")}prepSub(PSUB)}
+function renderPrep(){if(!DT&&!REAL)return;try{renderGuide()}catch(e){}if(DT){$("pre-fly").innerHTML="";$("prep-fly").innerHTML=""}renderPre();const nav=document.querySelector("#prep .psub");if(nav){nav.hidden=true;nav.style.setProperty("display","none","important")}prepSub(PSUB)}
 renderStays();if(DT)renderPack();if(DT||REAL){renderPrep();$("tab-prep").hidden=false}
 try{if(sel!==ALL)renderPanel()}catch(e){}
 /* 公開版：只顯示行程同住宿 */
@@ -4703,10 +4803,24 @@ function renderHome(){const box=$("homeTop");if(!box)return;
     const sk=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null);setTimeout(()=>homeWx(raw.d,sk),0)}
   const chain=[];days.filter(x=>x.d>=1).forEach(r=>{let day;try{day=R(r)}catch(e){day=r}const lg=(day.legs||[]).filter(l=>!l.c2);const k=lg.length?lg[lg.length-1].b:null;if(!k||!pts[k])return;const n=String(pts[k][0]).replace(/（.*?）/g,"").replace(/・.*$/,"").trim();
     if(chain.length&&chain[chain.length-1].n===n){chain[chain.length-1].d2=r.d;return}chain.push({n,d:r.d,d2:r.d})});
-  box.innerHTML=`<section class="hcard"><div class="hk">旅程進度</div>${prog}<p class="hmeta">9 月 12–23 日 · ${N} 日 · 7 人 · 順時針環島</p></section>
+  box.innerHTML=`${homeTodo(TD)}<section class="hcard"><div class="hk">旅程進度</div>${prog}<p class="hmeta">9 月 12–23 日 · ${N} 日 · 7 人 · 順時針環島</p></section>
    <section class="hcard"><div class="hk">重要提醒</div>${rem||`<p class="rhint">暫時冇特別提醒。</p>`}</section>
    <section class="hcard"><div class="hk">環島路線</div><ol class="hroute">${chain.map(c=>`<li><button type="button" data-hgo="${c.d}"><span class="hd">${c.d===c.d2?dLab(c.d):dLab(c.d)+"–"+c.d2}</span><span class="hn">${withEn(c.n)}</span></button></li>`).join("")}</ol></section>`;
-  box.querySelectorAll("[data-goday]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.goday)})}
+  box.querySelectorAll("[data-goday]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.goday)});box.querySelectorAll("[data-gotask]").forEach(b=>b.onclick=()=>{TKF=b.dataset.gotask||"all";view("prep");try{renderGuide()}catch(e){}})}
+/* 首頁「今日要做」：出發前＝最急嘅 3 件任務＋下一個重要日子；旅程期間＝今日有預約嘅活動 */
+function homeTodo(TD){if(!(DT||REAL)||typeof taskAll!=="function")return "";let T;try{T=taskAll().map(t=>({t,...tStat(t)}))}catch(e){/* 開頁時資料未準備好：稍後再畫 */if(!homeTodo.r){homeTodo.r=1;setTimeout(()=>{try{if(!$("home").hidden)renderHome()}catch(x){}},0)}return ""}
+  const lab=x=>x.t.kind==="pre"?TSTP[x.s]:TST[x.s][0],chip=x=>`<span class="st ${TST[x.s][1]}">${lab(x)}</span>`,nm=x=>String(x.t.name).replace(/<[^>]*>/g,"");
+  if(TD&&TD.d>=1){const xs=T.filter(x=>x.t.day===TD.d&&x.t.kind!=="pre");if(!xs.length)return "";
+    return `<section class="hcard htodo"><div class="hk">今日預約</div><ul class="htl">${xs.map(x=>`<li>${chip(x)}<span><b>${nm(x)}</b>${x.t.when?`<small>${x.t.when}</small>`:""}</span></li>`).join("")}</ul></section>`}
+  const now=+todayISO(),dd=x=>x.t.due&&x.t.due.d?+x.t.due.d:Infinity;
+  const score=x=>x.s==="recheck"?0:x.s!=="todo"||!x.t.due?9:!x.t.due.asap&&dd(x)<now?1:x.t.due.asap?(TIMP.test(x.t.name)?2:3):4;
+  const top=T.filter(x=>score(x)<9).sort((a,b)=>score(a)-score(b)||dd(a)-dd(b)).slice(0,3);
+  const why=x=>x.s==="recheck"?x.auto||"要再確認":x.t.due.asap?"越早越好":`${dd(x)<now?"已過期限・":""}${x.t.due.sug?"建議 ":""}${mdD(x.t.due.d)} 前`;
+  const ev=[];T.forEach(x=>{const c=(x.s==="done"||x.s==="recheck")&&(CANC[x.t.id]||CANCDEF()[x.t.id]);if(c){const d=new Date(c+"T00:00:00Z");if(+d>=now)ev.push([+d,`${mdD(d)}：${nm(x)} 免費取消截止`])}
+    if(x.s==="todo"&&x.t.due&&x.t.due.d&&!x.t.due.sug&&dd(x)>=now)ev.push([dd(x),`${mdD(x.t.due.d)}：${nm(x)} 最遲要訂`])});
+  ev.sort((a,b)=>a[0]-b[0]);const nTodo=T.filter(x=>x.s==="todo").length,nRe=T.filter(x=>x.s==="recheck").length;
+  return `<section class="hcard htodo"><div class="hk">今日要做</div>${top.length?`<ul class="htl">${top.map(x=>`<li>${chip(x)}<span><b>${nm(x)}</b><small>${why(x)}</small></span></li>`).join("")}</ul>`:`<p class="rhint">暫時冇急要做嘅事。</p>`}
+   ${ev.length?`<p class="hnext">下一個日子：${ev[0][1]}</p>`:""}<button type="button" class="stlink" data-gotask="all">全部任務（未訂 ${nTodo}${nRe?`・要再確認 ${nRe}`:""}） ›</button></section>`}
 /* 今日天氣：Open-Meteo（免費、免 API key）；只有 16 日內先有預報 */
 const WXC={0:"晴",1:"大致晴",2:"部分有雲",3:"陰",45:"有霧",48:"有霧",51:"毛毛雨",53:"毛毛雨",55:"毛毛雨",61:"小雨",63:"雨",65:"大雨",66:"凍雨",67:"凍雨",71:"小雪",73:"雪",75:"大雪",77:"雪粒",80:"驟雨",81:"驟雨",82:"大驟雨",85:"陣雪",86:"大陣雪",95:"雷暴",96:"雷暴",99:"雷暴"};
 function homeWx(d,k){const el=$("hwx");if(!el)return;const link=`<a href="https://en.vedur.is/weather/forecasts/areas/" target="_blank" rel="noopener">vedur.is ↗</a>`;
@@ -4863,7 +4977,7 @@ let STALE=false;try{STALE=localStorage.getItem("iceland-build")!==BUILD}catch(e)
 if(STALE){(async()=>{let ok=false;try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(self.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}localStorage.removeItem("iceland-content-cache");localStorage.setItem("iceland-build",BUILD);ok=true}catch(e){}if(ok)location.reload()})()}
 try{if(!STALE&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 try{if(/github\.io$/.test(location.hostname))$("kmlp").hidden=false}catch(e){}
-try{$("upd").hidden=!DT;mapHint()}catch(e){}
+try{$("upd").hidden=!OWNER;mapHint()}catch(e){}
 try{if(DT&&!HASPRIV){const p=document.createElement("p");p.className="privwarn";p.textContent="撳標題下面嘅「登入」先會顯示 H0–H5、D0、機票等私人資料。";const sub=document.querySelector(".hero .sub");if(sub)sub.insertAdjacentElement("afterend",p)}}catch(e){}
 document.addEventListener("change",e=>{const f=e.target;if(!f||f.id!=="privfile"||!f.files||!f.files[0])return;const msg=$("privmsg");const rd=new FileReader();
   rd.onload=()=>{try{const t=String(rd.result);const o=JSON.parse(t);if(!o||!o.PRE)throw new Error("format");const N=40000;let i=0;for(;i*N<t.length;i++)store.set("iceland-priv-"+i,t.slice(i*N,(i+1)*N));for(let j=i;j<i+10;j++){if(store.get("iceland-priv-"+j)!=null)store.set("iceland-priv-"+j,"")}
