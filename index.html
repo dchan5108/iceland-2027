@@ -2383,7 +2383,7 @@ select.tst.na{background-color:var(--fill);color:var(--muted)}
 .tkst .opts ul{margin:4px 0 0;padding-left:16px}
 .tkst .opts small{display:block;color:var(--muted)}
 .tkst .stinfo{background:var(--fill);border-radius:10px;padding:10px 12px}
-.tkf .tkf-stay{margin-left:auto}
+
 .htodo .hbig{margin-top:2px}.htodo .hmeta{margin-bottom:6px}
 .tkl .bkx input[type=date]{min-width:150px!important;width:auto!important;height:32px;padding:0 8px!important}
 /* 電腦版行程頁：行程闊啲、地圖窄啲（地圖照樣黏住頂） */
@@ -2399,6 +2399,45 @@ select.tst.na{background-color:var(--fill);color:var(--muted)}
 }
 /* 總覽同行程頁地圖用同一個高度 */
 :root{--mapH:clamp(380px,calc(100vh - 140px),760px)}
+/* 時間表字體統一：標題 15px（重點 600、其他 500）、細字 12.5px、時間 13px */
+.sched.rich .a:not(.drv) .tl-n,.sched.rich .a:not(.drv):not(:has(.tl-n)) > .tl-h,.sched.rich .a.m .tl-h,.sched.rich .a.meal .tl-h{font-size:15px!important;line-height:1.4!important}
+.sched.rich .a .tl-n,.sched.rich .a .tl-h{font-weight:500!important}
+.sched.rich .a.pri .tl-n,.sched.rich .a.key .tl-n,.sched.rich .a.pri .tl-h,.sched.rich .a.key .tl-h{font-weight:600!important}
+.sched.rich .a .tl-m,.sched.rich .a .tl-d{font-size:12.5px!important}
+.sched.rich .t{font-size:13px!important;font-weight:400!important}
+.sched.rich .t.key,.sched.rich .t.pri{font-weight:600!important}
+/* ===== 字體同對齊統一（所有頁）=====
+   頁標題 24／區標題 16／項目標題 15／內文 13／細字 12.5（最細 12）；所有頁內容左邊對齊同一條線 */
+:root{--fs-page:24px;--fs-sec:16px;--fs-item:15px;--fs-body:13px;--fs-meta:12.5px}
+/* 標題列：每頁一樣大 */
+.hero h1,.hero.compact h1{font-size:24px!important}
+@media (min-width:820px){.hero h1,.hero.compact h1{font-size:26px!important}}
+.hero h1 .logo,.hero.compact h1 .logo{width:30px!important;height:30px!important}
+/* 頁標題 */
+.pghead h2{font-size:var(--fs-page)!important;font-weight:700!important}
+/* 連結頁：唔再包成一張大卡，同其他頁一樣由同一條線開始 */
+#tips{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+/* 區標題 */
+#bookp h3.bkh,#bookp h3.bkday,.bsh h3,details.bsec>summary,.bsettle h3.tiph,#tips h3.tht{font-size:var(--fs-sec)!important;font-weight:700!important;color:var(--fg)!important}
+#tips h3.tht{margin:20px 0 8px!important}#tips .tpanel>h3.tht:first-child{margin-top:4px!important}
+/* 項目標題 */
+.tkl .bkn,.tk-h .bkn,.htl b,.thoff a b,#tips .tgrid dt,#tips details.tsec>summary.tiph,details.mecat>summary,.hroute .hn{font-size:var(--fs-item)!important}
+.tkl .bkn,.tk-h .bkn,.htl b,.thoff a b,#tips .tgrid dt,#tips details.tsec>summary.tiph,details.mecat>summary{font-weight:600!important}
+.hroute .hd{font-size:var(--fs-item)!important;font-weight:700!important}
+.hroute .hn{font-weight:500!important}
+/* 內文同細字 */
+#tips .tgrid dd,#tips .tipsdl dd,.htl small,.hnext{font-size:var(--fs-body)!important}
+.tkl .bkm,.thoff a small,.tkst,.tkst .opts small,.flt small,.flc .gt td,.flc .gt th{font-size:var(--fs-meta)!important}
+.plg small,.pa small,.bme small,.budget small{font-size:12px!important}
+.sched.rich .t small.est{font-size:11.5px!important}
+a.leg .was{font-size:12px!important}
+article.day>h3{font-size:22px!important}
+.hero h1,.hero.compact h1{font-size:21px!important}
+@media (min-width:820px){.hero h1,.hero.compact h1{font-size:26px!important}}
+@media (max-width:819px){header.hero h1,header.hero:not(.compact)>h1:not(.pvbar):not(.heroart){max-width:calc(100% - 100px)!important;flex-wrap:wrap!important;row-gap:4px}}
+#tips .tgrid>div{background:var(--card)!important;border-radius:14px!important;padding:14px 16px!important}
+#tips .tgrid{gap:10px!important}
+article.day>h3,.daynav{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
 </style>
 
 </head>
