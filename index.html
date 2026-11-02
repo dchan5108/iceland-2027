@@ -2580,7 +2580,7 @@ async function privUnlock(){try{
   localStorage.setItem("iceland-key","1");localStorage.setItem("iceland-role",r.role==="owner"?"owner":"admin");
 }catch(e){}}
 /* 試算表「每日行程」「住宿」係按行號對應：Apps Script 嘅版本（sver）同呢個網頁唔同，就先用網頁自己嘅行程同住宿 */
-const PLAN_SEED="32884b19a6";
+const PLAN_SEED="14977daf99";
 function __load(cb){
   const KEY="iceland-content-cache",fin={v:false};
   const done=c=>{try{SHCF=(c&&c.cf&&typeof c.cf==="object")?c.cf:{}}catch(e){SHCF={}};let o={};const same=!!(c&&PLAN_SEED&&c.sver===PLAN_SEED);try{o={stays:same&&c.stays?OVR_STAY(c.stays):null,tips:c&&c.tips?OVR_TIPS(c.tips):null,plan:same&&c.plan?c.plan:null}}catch(e){o={}}try{cb(o)}catch(e){try{window.__showErr&&window.__showErr(e,"啟動")}catch(_){}throw e}};
@@ -2686,7 +2686,7 @@ const pts={lmlg:["Landmannalaugar（H1 起點，海拔約 600 米）",-19.0600,6
  hver:["Hverir 地熱區",-16.80,65.63,"spot","r"],
  myv:["米湖（D4）",-16.92,65.645,"stay","b"], dett:["黛提瀑布",-16.38,65.81,"spot","r"], myvb:["米湖溫泉 Earth Lagoon",-16.8478,65.6307,"spot","l"], hallg:["哈爾格林姆大教堂",-21.9266,64.1417,"spot","r"], tjor:["Tjörnin 池塘",-21.9335,64.1464,"spot","r"],
  walter:["《白日夢冒險王》滑板公路",-13.99,65.265,"spot","b"],
- egil:["埃伊爾斯塔濟",-14.4,65.27,"spot","b"], fjad:["羽毛峽谷",-18.17,63.77,"opt"], viti:["Víti 火山口湖（Krafla）",-16.755,65.717,"spot","t"], rjuk:["Rjúkandi 瀑布",-15.0811,65.3344,"spot","t"], djst:["Djúpivogur",-14.2917,64.6567252,"spot","l"], seyd:["藍色教堂",-14.01,65.26,"spot","t",1],
+ egil:["埃伊爾斯塔濟",-14.4,65.27,"spot","b"], fjad:["羽毛峽谷",-18.17,63.77,"spot","t"], viti:["Víti 火山口湖（Krafla）",-16.755,65.717,"spot","t"], rjuk:["Rjúkandi 瀑布",-15.0811,65.3344,"spot","t"], djst:["Djúpivogur",-14.2917,64.6567252,"spot","l"], seyd:["藍色教堂",-14.01,65.26,"spot","t",1],
  gufu:["Gufufoss 瀑布",-14.08,65.245,"spot",null,1], fask:["Fáskrúðsfjörður",-14.0,64.93,"spot","l"],
  egg:["Djúpivogur 蛋雕塑",-14.28,64.66,"spot","r"], hvaln:["Hvalnes 燈塔・Eystrahorn",-14.54,64.40,"spot","r"], petra:["Petra 石頭博物館",-13.88,64.84,"opt"], perlan:["Perlan 博物館",-21.919,64.129,"opt"], lavash:["Lava Show 熔岩秀",-21.951,64.157,"opt"], laugd:["Laugardalslaug 地熱泳池",-21.878,64.146,"opt"], nakano:["Nakano 文具店",-21.877,64.130,"opt"], nauth:["Nauthólsvík 地熱海灘",-21.931,64.122,"opt"], geosea:["GeoSea 海水溫泉",-17.330,66.054,"opt"], leir:["Leirhnjúkur 熔岩原",-16.793,65.715,"opt"], dimmu:["Dimmuborgir 熔岩迷宮",-16.913,65.591,"opt"], skutu:["Skútustaðagígar 假火山口",-17.036,65.571,"opt"],
  akur:["阿克雷里 Akureyri（D3）",-18.09,65.68,"stay","l"],
@@ -2719,7 +2719,7 @@ const ROUTES={
   "d2":[L("rvk","ytri",150,{c:1,via:["Hvalfjörður 隧道","博爾加內斯"]}),L("ytri","budir",60,{c:1,via:["Hjá Góðu Fólki（午餐）"]}),L("budir","ingj",50,{c:1,via:["Djúpalónssandur"]}),L("ingj","kirk",35,{dy:-16}),L("kirk","midh",45,{c:1,via:["54、56 號公路"]})],
   "d3":[L("midh","borg",60,{c:1,via:["54 號公路"]}),L("borg","kolu",115,{c:1}),L("kolu","akur",160,{c:1})],
   "d4.view.opts.nowhale":[L("akur","goda",35,{c:1}),L("goda","geosea",45,{c:1}),L("geosea","husa",5,{c:1}),L("husa","dett",80,{dx:-30,c:1}),L("dett","egil",140,{c:1})],
-  "d4":[L("akur","husa",70,{dx:-14,dy:-6,c:1}),L("husa","grjo",45,{c:1}),L("grjo","hver",10,{c:1}),L("hver","rjuk",90,{c:1}),L("rjuk","egil",45,{c:1})],
+  "d4":[L("akur","husa",70,{dx:-14,dy:-6,c:1}),L("husa","grjo",45,{c:1}),L("grjo","hver",10,{c:1}),L("hver","egil",135,{c:1})],
   "d5.view.opts.nob":[L("egil","fask",45,{c:1}),L("fask","djst",90,{c:1}),L("djst","hofn",90,{c:1})],
   "d5":[L("egil","seyd",30,{c:1}),L("seyd","egil",30,{c:1}),L("egil","djst",135,{c:1,via:["Fáskrúðsfjörður"]}),L("djst","hofn",90,{c:1})],
   "d6.view.opts.sunrise":[L("hofn","vest",25,{c:1}),L("vest","jok",70,{c:1}),L("jok","jks",5,{c:1})],
@@ -2727,8 +2727,9 @@ const ROUTES={
   "d7":[L("jks","skaf",45,{c:1}),L("skaf","hjok",60,{c:1})],
   "d7.v.ok":[L("jks","skaf",45,{c:1}),L("skaf","hjok",60,{c:1})],
   "d7.v.redo":[L("jks","hjok",15,{c:1})],
-  "d8":[L("hjok","fjall",20,{c:1}),L("fjall","hofsk",25,{c:1}),L("hofsk","skaf",20,{c:1}),L("skaf","vik",120,{c:1})],
-  "d8.v.ok":[L("hjok","fjall",20,{c:1}),L("fjall","hofsk",25,{c:1}),L("hofsk","skaf",20,{c:1}),L("skaf","vik",120,{c:1})],
+  "d8":[L("hjok","fjall",20,{c:1}),L("fjall","skaf",40,{c:1}),L("skaf","fjad",70,{c:1}),L("fjad","vik",60,{c:1})],
+  "d8.view.opts.nofloat":[L("hjok","fjall",20,{c:1}),L("fjall","skaf",40,{c:1}),L("skaf","fjad",70,{c:1}),L("fjad","vik",60,{c:1})],
+  "d8.v.ok":[L("hjok","fjall",20,{c:1}),L("fjall","skaf",40,{c:1}),L("skaf","fjad",70,{c:1}),L("fjad","vik",60,{c:1})],
   "d8.v.redo":[L("hjok","skaf",60,{c:1}),L("skaf","vik",120,{c:1})],
   "d9":[L("vik","reyn",15,{c:1}),L("reyn","skog",35,{c:1}),L("skog","skal",20,{c:1}),L("skal","selj",15,{c:1}),L("selj","self",25,{c:1})],
   "d10":[L("self","gull",110,{c:1,via:["Flúðir"]}),L("gull","geys",10),L("geys","fridh",20,{c:1}),L("fridh","silf",55,{dx:8,dy:8,c:1}),L("silf","rvk",50,{dx:-4,dy:-8,c:1})],
@@ -2745,10 +2746,10 @@ const days=[
   plan:[["07:30–08:10","早餐：酒店自己解決（早啲食）","m"],["","","y"],["","","y"],["","","y"],["","","y"],
    ["11:00","退房出發⟦#0⟧","c"],["12:00–12:45","Bónus 補給物資（Borgarnes 博爾加內斯）：買兩日食材同零食",""],["13:00–14:00","午餐：Dirty Burger and Ribs／Settlement Center","m"],["15:55–16:40","巨人峽谷 Kolugljúfur"],["19:25","入住 K16 Apartments（阿克雷里 Akureyri）","c"],["晚上","晚餐：市區食或者自己煮","m"]]},
  {d:4,wx:"風浪大賞鯨會取消，問船公司改下晝班或改去 GeoSea；Möðrudalsöræfi 高原可能大風雪，出發前睇 umferdin.is。",view:{label:"觀鯨",opts:[{id:"whale",t:"去"},{id:"nowhale",t:"唔去",plan:[["07:30–08:15","早餐：K16 住處自己煮","m"],["09:00","出發，經 Vaðlaheiðargöng 隧道","c"],["09:00","第二部車由 Akureyri 阿克雷里出發",""],["09:45–10:15","Goðafoss 眾神瀑布",""],["11:00–12:15","GeoSea 海水溫泉",""],["13:15–14:05","午餐：Húsavík 胡薩維克港口","m"],["15:25–16:10","Dettifoss 黛提瀑布",""],["16:10","開去 Egilsstaðir 埃伊爾斯塔濟（約 2 小時 20 分鐘）","c"],["18:30","到 Egilsstaðir 埃伊爾斯塔濟住處、入住","c"],["19:30","晚餐：Egilsstaðir 市區食或者住處自己煮（Bónus／Nettó 買材料）","m"]],legs:ROUTES["d4.view.opts.nowhale"],arrive:"18:30",notes:[["唔觀鯨：去眾神瀑布同 GeoSea；觀鯨班 14:00 先返港",1]]}]},
-    date:"9/15（三）",stay:"埃伊爾斯塔濟 Egilsstaðir",arrive:"19:20",legs:ROUTES["d4"],
-  plan:[["08:45–09:45","早餐：K16 住處自己煮（10:00 前出發）","m"],["10:00","出發，經 Vaðlaheiðargöng 隧道⟦#1⟧","c"],["11:40","胡薩維克碼頭報到（實際車程約 1 小時 10 分鐘，通常 11:15 前已到）","c"],["12:00–14:00","賞鯨：快艇 RIB（約 2 小時，要提早換保暖衣）",""],["14:15–15:00","午餐：胡薩維克港口（港口走走即可）","m"],["15:00","開去米湖 Mývatn（約 45 分鐘）","c"],["15:45–16:10","Grjótagjá 洞穴溫泉（只可以睇，唔可以浸）",""],["16:20–16:50","Hverir 地熱區（冒煙泥漿池同硫磺氣孔，1 號公路旁）",""],["16:50","沿 1 號公路東行，穿越 Möðrudalsöræfi 高原（約 1 小時 30 分鐘）","c"],["18:20–18:35","Rjúkandi 瀑布短停（1 號公路旁，停車場行幾分鐘）",""],["19:20","到 Egilsstaðir 埃伊爾斯塔濟住處、入住（日落約 19:30）","c"],["19:45","晚餐：Egilsstaðir 市區食或者住處自己煮（Bónus／Nettó 買材料）","m"]],
+    date:"9/15（三）",stay:"埃伊爾斯塔濟 Egilsstaðir",arrive:"19:05",legs:ROUTES["d4"],
+  plan:[["08:45–09:45","早餐：K16 住處自己煮（10:00 前出發）","m"],["10:00","出發，經 Vaðlaheiðargöng 隧道⟦#1⟧","c"],["11:40","胡薩維克碼頭報到（實際車程約 1 小時 10 分鐘，通常 11:15 前已到）","c"],["12:00–14:00","賞鯨：快艇 RIB（約 2 小時，要提早換保暖衣）",""],["14:15–15:00","午餐：胡薩維克港口（港口走走即可）","m"],["15:00","開去米湖 Mývatn（約 45 分鐘）","c"],["15:45–16:10","Grjótagjá 洞穴溫泉（只可以睇，唔可以浸）",""],["16:20–16:50","Hverir 地熱區（冒煙泥漿池同硫磺氣孔，1 號公路旁）",""],["16:50","沿 1 號公路東行，穿越 Möðrudalsöræfi 高原，直去 Egilsstaðir 埃伊爾斯塔濟（約 2 小時 15 分鐘）","c"],["19:05","到 Egilsstaðir 埃伊爾斯塔濟住處、入住（日落約 19:30）","c"],["19:45","晚餐：Egilsstaðir 市區食或者住處自己煮（Bónus／Nettó 買材料）","m"]],
   notes:[["隧道費要在 24 小時內上網繳"]],
-  opt:[{id:"goda",vw:["whale"],k:"goda",t:"眾神瀑布 Goðafoss（報到前順路）",add:"+約 5 分鐘車程",d:"1 號公路旁嘅大瀑布，10:00 出發可以 10:35–11:00 停一停，11:40 前趕到胡薩維克報到。",leg:{a:"akur",b:"husa",to:"goda",m1:35,m2:40},ins:{anchor:/^出發，經 Vaðlaheiðargöng/,at:"10:35–11:00",row:"眾神瀑布 Goðafoss（可選，報到前順路）"}}]},
+  },
  {d:5,noEat:["午餐","晚餐"],view:{label:"藍色教堂",opts:[{id:"blue",t:"去"},{id:"nob",t:"唔去",plan:[["08:00–09:00","早餐：Egilsstaðir 住處自理","m"],["09:30","退房出發，經 Fáskrúðsfjörður 沿 1 號公路南下（唔好行 939 號 Öxi 碎石路）","c"],["10:15–10:45","Fáskrúðsfjörður 法國小漁村（港口散步）",""],["10:45","開去 Djúpivogur 都皮沃古爾（約 1 小時 30 分鐘）","c"],["12:15–13:15","午餐：Djúpivogur 都皮沃古爾","m"],["13:15","南下赫本 Höfn（約 1 小時 30 分鐘）","c"],["14:45","到赫本 Höfn、入住","c"],["19:30","小龍蝦晚餐：Pakkhús（每日 12:00–22:00；不接受訂位；如住在鎮上可步行前往）","m"]],legs:ROUTES["d5.view.opts.nob"],arrive:"14:45",notes:[["唔去藍色教堂：直接沿海南下，約 14:45 到赫本",1]]}]},wx:"天氣差就唔好翻 Fjarðarheiði 山口入 Seyðisfjörður；大風開車門要揸實。",date:"9/16（四）",stay:"赫本 Höfn",arrive:"18:15",legs:ROUTES["d5"],
   plan:[["08:00–09:00","早餐：Egilsstaðir 住處自理","m"],["09:30","退房出發，前往 Seyðisfjörður 塞濟斯菲厄澤（93 號公路翻越 Fjarðarheiði 山口，約 30 分鐘；出發前確認天氣及路況）","c"],["10:00–12:00","Seyðisfjörður 塞濟斯菲厄澤：Rainbow Street 彩虹街、港口散步",""],["12:00–12:50","午餐：Seyðisfjörður 鎮上餐廳或咖啡店","m"],["13:00–13:30","Blue Church 藍色教堂 Seyðisfjarðarkirkja（內部星期一至五 13:00–16:00 開放）",""],["13:30–18:00","經 Egilsstaðir 埃伊爾斯塔濟南下赫本 Höfn（93 號公路轉 1 號公路，經 Fáskrúðsfjörður 沿海）：沿途可以停 30 分鐘休息","c"],["18:15","到赫本 Höfn、入住（日落約 19:25）","c"],["19:30","小龍蝦晚餐：Pakkhús（每日 12:00–22:00；不接受訂位；如住在鎮上可步行前往）","m"]],
   notes:[["藍色教堂 13:00 先開門",1],["去赫本行 1 號公路沿海，唔好跟導航行 939 號 Öxi 碎石路"]],
@@ -2762,13 +2763,13 @@ const days=[
   redo:{tag:"健行取消版",arrive:"18:00",legs:ROUTES["d7.v.redo"],plan:[["08:00–09:00","早餐：住處自理","m"],["09:30","退房出發，去 Hótel Jökulsárlón（約 30 分鐘；先問可唔可以早入住或者寄存行李）","c"],["10:00–12:00","酒店休息：戶外熱水池、桑拿同冷水池，或者喺壁爐酒吧坐吓",""],["12:00–13:00","午餐：酒店餐廳 Gunna á Leiti（有窗望冰川）","m"],["13:30–17:30","天氣好轉就去斯卡夫塔山 Svartifoss 黑瀑布步道（開車約 1 小時）；唔好轉就留喺酒店休息",""],["18:00","返酒店休息","c"],["19:00","晚餐：酒店餐廳","m"]],
    notes:[["冰川健行因天氣取消就 D8 補做（上面切換）",1],["酒店有餐廳、酒吧、戶外熱水池同桑拿",1]]}},
   plan:[["08:00–08:45","早餐：住處自理","m"],["09:00","退房出發，前往斯卡夫塔山 Skaftafell（約 45 分鐘；冰川健行 09:50 報到）","c"],["09:50","斯卡夫塔山報到","c"],["10:15–16:15","6 小時冰川健行（約 10:00 開團）；帶午餐和小食，在冰川上吃","c"],["17:20","到 Hótel Jökulsárlón 入住、休息（斯卡夫塔山開過去約 1 小時）","c"],["19:00","晚餐：住處","m"]]},
- {d:8,wx:"Svartifoss 步道濕滑，著防滑鞋；Mýrdalssandur 沙原小心側風。",date:"9/19（日）",stay:"Vík（Vík Apartments／Hotel Vík í Mýrdal）",arrive:"17:15",legs:ROUTES["d8"],v:{
-  ok:{tag:"健行順利版",arrive:"17:15",legs:ROUTES["d8.v.ok"],plan:[["07:45–08:30","早餐：Hótel Jökulsárlón 住處自理","m"],["08:45","退房出發，前往 Fjallsárlón 小冰河湖（約 20 分鐘）","c"],["09:15–10:45","Fjallsárlón 小冰河湖 Ice Floating 冰浮（著浮力衣喺浮冰之間浮約 20–30 分鐘；連換裝及講解約 1.5 小時）","c"],["10:45","開去 Hofskirkja 草皮教堂（約 25 分鐘）","c"],["11:15–11:45","Hofskirkja 草皮教堂",""],["12:05–12:50","午餐：斯卡夫塔山遊客中心或 Freysnes 油站餐廳","m"],["13:00–15:00","Skaftafell 斯卡夫塔山：Svartifoss 黑瀑布步道，加行到 Sjónarnípa 觀景點望冰川",""],["15:15","出發去 Vík 維克（約 2 小時）","c"],["17:15","到 Vík、入住（Vík Apartments／Hotel Vík í Mýrdal）","c"],["19:00","晚餐：Vík 鎮上餐廳或住處","m"]],
-   notes:[["唔玩冰浮：湖邊散步或者喺 Frost 餐廳等",1],["Hofskirkja、Svartifoss、斯卡夫塔山都順路，攰就揀一兩個",1],["其他冰川活動可以喺斯卡夫塔山遊客中心問位；9 月冰洞未必開"]]},
+ {d:8,wx:"Svartifoss 步道濕滑，著防滑鞋；Mýrdalssandur 沙原小心側風。",view:{label:"冰浮",opts:[{id:"float",t:"去"},{id:"nofloat",t:"唔去",plan:[["08:00–08:45","早餐：Hótel Jökulsárlón 住處自理","m"],["09:00","退房出發，前往 Fjallsárlón 小冰河湖（約 20 分鐘）","c"],["09:20–09:50","Fjallsárlón 小冰河湖：湖邊散步睇浮冰（免費泊車）",""],["09:50","開去斯卡夫塔山 Skaftafell（約 40 分鐘）","c"],["10:30–12:30","Skaftafell 斯卡夫塔山：Svartifoss 黑瀑布步道，加行到 Sjónarnípa 觀景點望冰川",""],["12:30–13:15","午餐：斯卡夫塔山遊客中心或 Freysnes 油站餐廳","m"],["13:15","開去 Fjaðrárgljúfur 羽毛峽谷（約 1 小時 10 分鐘）","c"],["14:25–15:15","Fjaðrárgljúfur 羽毛峽谷（行峽谷上方步道到觀景台）",""],["15:15","出發去 Vík 維克（約 1 小時）","c"],["16:15","到 Vík、入住（Vík Apartments／Hotel Vík í Mýrdal）","c"],["17:00–17:45","Víkurfjara（Vík 鎮海邊）散步，望海蝕柱（行過去）",""],["19:00","晚餐：Vík 鎮上餐廳或住處","m"]],legs:ROUTES["d8.view.opts.nofloat"],arrive:"16:15",notes:[["唔冰浮：Fjallsárlón 湖邊散步，16:15 前後到 Vík",1]]}]},date:"9/19（日）",stay:"Vík（Vík Apartments／Hotel Vík í Mýrdal）",arrive:"17:10",legs:ROUTES["d8"],v:{
+  ok:{tag:"健行順利版",arrive:"17:10",legs:ROUTES["d8.v.ok"],plan:[["07:45–08:30","早餐：Hótel Jökulsárlón 住處自理","m"],["08:45","退房出發，前往 Fjallsárlón 小冰河湖（約 20 分鐘）","c"],["09:15–10:45","Fjallsárlón 小冰河湖 Ice Floating 冰浮（著浮力衣喺浮冰之間浮約 20–30 分鐘；連換裝及講解約 1.5 小時）","c"],["10:45","開去斯卡夫塔山 Skaftafell（約 40 分鐘）","c"],["11:25–12:10","午餐：斯卡夫塔山遊客中心或 Freysnes 油站餐廳","m"],["12:10–14:10","Skaftafell 斯卡夫塔山：Svartifoss 黑瀑布步道，加行到 Sjónarnípa 觀景點望冰川",""],["14:10","開去 Fjaðrárgljúfur 羽毛峽谷（約 1 小時 10 分鐘）","c"],["15:20–16:10","Fjaðrárgljúfur 羽毛峽谷（行峽谷上方步道到觀景台）",""],["16:10","出發去 Vík 維克（約 1 小時）","c"],["17:10","到 Vík、入住（Vík Apartments／Hotel Vík í Mýrdal）","c"],["19:00","晚餐：Vík 鎮上餐廳或住處","m"]],
+   notes:[["唔玩冰浮：湖邊散步或者喺 Frost 餐廳等",1],["Hofskirkja 草皮教堂喺下面可選加入",1],["其他冰川活動可以喺斯卡夫塔山遊客中心問位；9 月冰洞未必開"]]},
   redo:{tag:"補做健行版",arrive:"18:25",legs:ROUTES["d8.v.redo"],plan:[["07:45–08:30","早餐：Hótel Jökulsárlón 住處自理","m"],["08:45","退房出發（斯卡夫塔山約 1 小時）","c"],["09:50","斯卡夫塔山報到","c"],["10:15–16:15","補做 6 小時冰川健行（自備午餐）","c"],["16:30","出發去 Vík 維克（約 1 小時 55 分鐘）","c"],["18:25","到 Vík、入住（Vík Apartments／Hotel Vík í Mýrdal；日落約 19:20）","c"],["19:15","晚餐：Vík 鎮上餐廳或住處","m"]],
    notes:[["今日補做冰川健行，之後直接開去 Vík",1]]}},
-  plan:[["07:45–08:30","早餐：Hótel Jökulsárlón 住處自理","m"],["08:45","退房出發，前往 Fjallsárlón 小冰河湖（約 20 分鐘）","c"],["09:15–10:45","Fjallsárlón 小冰河湖 Ice Floating 冰浮（著浮力衣喺浮冰之間浮約 20–30 分鐘；連換裝及講解約 1.5 小時）","c"],["10:45","開去 Hofskirkja 草皮教堂（約 25 分鐘）","c"],["11:15–11:45","Hofskirkja 草皮教堂",""],["12:05–12:50","午餐：斯卡夫塔山遊客中心或 Freysnes 油站餐廳","m"],["13:00–15:00","Skaftafell 斯卡夫塔山：Svartifoss 黑瀑布步道，加行到 Sjónarnípa 觀景點望冰川",""],["15:15","出發去 Vík 維克（約 2 小時）","c"],["17:15","到 Vík、入住（Vík Apartments／Hotel Vík í Mýrdal）","c"],["19:00","晚餐：Vík 鎮上餐廳或住處","m"]],
-  opt:[{id:"fjad8",k:"fjad",t:"Fjaðrárgljúfur 羽毛峽谷",add:"+約 1 小時 5 分鐘",d:"去 Vík 途中，喺 Kirkjubæjarklaustur 附近轉入 206 號公路約 3 公里。沿峽谷上方步道行到盡頭觀景台。植被受損時會臨時封閉，出發前睇有冇封、同 206 號公路路況。",leg:{a:"skaf",b:"vik",to:"fjad",m1:70,m2:60},ins:{anchor:/^出發去 Vík/,gap:60,dur:50,row:"Fjaðrárgljúfur 羽毛峽谷（行峽谷上方步道到觀景台）",shift:65}}]},
+  plan:[["07:45–08:30","早餐：Hótel Jökulsárlón 住處自理","m"],["08:45","退房出發，前往 Fjallsárlón 小冰河湖（約 20 分鐘）","c"],["09:15–10:45","Fjallsárlón 小冰河湖 Ice Floating 冰浮（著浮力衣喺浮冰之間浮約 20–30 分鐘；連換裝及講解約 1.5 小時）","c"],["10:45","開去斯卡夫塔山 Skaftafell（約 40 分鐘）","c"],["11:25–12:10","午餐：斯卡夫塔山遊客中心或 Freysnes 油站餐廳","m"],["12:10–14:10","Skaftafell 斯卡夫塔山：Svartifoss 黑瀑布步道，加行到 Sjónarnípa 觀景點望冰川",""],["14:10","開去 Fjaðrárgljúfur 羽毛峽谷（約 1 小時 10 分鐘）","c"],["15:20–16:10","Fjaðrárgljúfur 羽毛峽谷（行峽谷上方步道到觀景台）",""],["16:10","出發去 Vík 維克（約 1 小時）","c"],["17:10","到 Vík、入住（Vík Apartments／Hotel Vík í Mýrdal）","c"],["19:00","晚餐：Vík 鎮上餐廳或住處","m"]],
+  opt:[{id:"hof8",k:"hofsk",t:"Hofskirkja 草皮教堂",add:"+約 35 分鐘",d:"去斯卡夫塔山途中嘅草皮屋頂小教堂，停車場免費，睇約 30 分鐘。",leg:{a:"fjall",b:"skaf",to:"hofsk",m1:25,m2:20},ins:{anchor:/^開去斯卡夫塔山/,gap:25,dur:30,shift:35,row:"Hofskirkja 草皮教堂（可選，順路）"}}]},
  {d:9,wx:"黑沙灘有黃色或紅色警告就唔好落沙灘；騎馬取消改去 Lava Centre。",date:"9/20（一）",stay:"Mr Iceland 農場（Efri-Úlfsstaðir）",arrive:"16:05",legs:ROUTES["d9"],
   plan:[["07:15–07:50","早餐：Vík 住處自理","m"],["08:00","退房出發，前往 Reynisfjara 雷尼斯黑沙灘（約 15 分鐘）","c"],["08:15–09:00","Reynisfjara 雷尼斯黑沙灘（先看 safetravel.is）","c"],["09:35–11:30","Skógafoss 斯科加爾瀑布＋瀑布頂步道（行 500 幾級樓梯上頂，再沿 Skógá 河步道行 1 個多鐘，睇多幾條瀑布；隨時可以折返，免費自由行）",""],["11:30–12:10","午餐：Skógar","m"],["12:30–14:30","Skálakot 騎馬（約 2 小時；預約 12:30 左右）","c"],["14:55–15:40","Seljalandsfoss 水簾洞瀑布＋Gljúfrabúi 隱藏瀑布（可以行到瀑布後面，著防水衫褲）",""],["16:05","到 Mr Iceland 農場（Efri-Úlfsstaðir）、入住<details class='stinfo'><summary>Mr Iceland 農場入住詳情</summary><dl><dt>名稱</dt><dd>Mr Iceland 農場（Efri-Úlfsstaðir）</dd><dt>地址</dt><dd>Landeyjavegur, 861 Hvolsvöllur, Iceland</dd><dt>房間</dt><dd>待確認：Sleeping with the Horses 小屋或 Jakob's House</dd><dt>入住</dt><dd>網站未列明，待確認</dd><dt>聯絡</dt><dd>電話 +354 844 7220｜info@mriceland.is</dd><dt>地圖</dt><dd><a href='https://www.google.com/maps/search/?api=1&query=Mr+Iceland+Efri-Ulfsstadir+Iceland' target='_blank' rel='noopener'>Google Map ↗</a></dd></dl></details>","c"],["19:00","晚餐：住處自己煮","m"]],
   notes:[],
@@ -2799,7 +2800,7 @@ function viewId(raw){if(!raw||!raw.view)return "";const ids=raw.view.opts.map(o=
 function viewOpt(raw){try{if(!raw||!raw.view)return null;const o=raw.view.opts.find(x=>x.id===viewId(raw));if(!o)return null;let plan=o.plan,arrive=o.arrive;
   if(o.fn&&CHOICE_FN[o.fn]){const x=CHOICE_FN[o.fn](raw,{...raw,plan:o.base||raw.plan});plan=x.plan;arrive=x.arrive||raw.arrive}
   if(!plan&&!o.legs&&!arrive&&!o.notes)return null;const r={};if(plan)r.plan=plan;if(o.legs)r.legs=o.legs;if(arrive)r.arrive=arrive;if(o.notes)r.notes=o.notes;return r}catch(e){return null}}
-function viewBar(raw){if(!raw.view)return "";const cur=viewId(raw);
+function viewBar(raw){if(!raw.view||(raw.v&&scen!=="ok"))return "";const cur=viewId(raw);
   return `<div class="viewseg noen" role="group" aria-label="${escA(raw.view.label)}"><span class="vl">${raw.view.label}</span>${raw.view.opts.map(o=>`<button type="button" data-view="${raw.d}|${o.id}" aria-pressed="${o.id===cur}">${o.t}</button>`).join("")}</div>${raw.d===6&&cur==="tide"?tideH(raw):""}`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-view]");if(!b)return;const k=b.dataset.view,q=k.indexOf("|");VIEW[k.slice(0,q)]=k.slice(q+1);store.set("iceland-view",JSON.stringify(VIEW));const y=window.scrollY;drawMap();renderPanel();dim();try{window.scrollTo(0,y)}catch(err){}});
 const ALL=99;
@@ -3063,7 +3064,7 @@ const DSH=d=>{if(!DT)return 0;const n=parseInt(store.get("iceland-shift-d"+d)||"
 const EP=(plan,n=0)=>plan.filter(r=>DT||r[2]!=="y").map(([t,a,f])=>[shl(shiftClock(t),n),hr(shiftBook(UR(DT?a:a.replace(/：Dorcas & Tebe[^；]*；/,"：").replace(/；Dorcas & Tebe[^；]*/,"")))),f]);
 const depI=pl=>{const f=rx=>(pl||[]).findIndex(r=>/^\d{1,2}:\d{2}$/.test(r[0])&&rx.test(r[1]));const i=f(/出發|取車/);return i>=0?i:f(/退房/)};
 const toM=t=>{const [h,m]=t.split(":").map(Number);return h*60+m},toT=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
-const R0=day0=>{const day=REAL&&day0.real?{...day0,...day0.real}:day0;const x=day.v?day.v[scen]:viewOpt(day0);if(!x)return day;return {...day,...x,notes:[...(x.notes||[]),...(day.notes||[])]}};
+const R0=day0=>{const day=REAL&&day0.real?{...day0,...day0.real}:day0;const x=day.v?((scen==="ok"&&viewOpt(day0))||day.v[scen]):viewOpt(day0);if(!x)return day;return {...day,...x,notes:[...(x.notes||[]),...(day.notes||[])]}};
 /* departure: firm = when the cars really leave; told = what everyone is told, always at least 30 minutes earlier */
 /* Dorcas & Tebe version: picked extras change the route (via stops, D0 bus hops, D4 second car) */
 const kmB=(a,b)=>{const [,x1,y1]=pts[a],[,x2,y2]=pts[b],r=Math.PI/180,dl=(y2-y1)*r,dn=(x2-x1)*r,h=Math.sin(dl/2)**2+Math.cos(y1*r)*Math.cos(y2*r)*Math.sin(dn/2)**2;return 6371*2*Math.asin(Math.sqrt(h))};
@@ -3107,7 +3108,7 @@ const OLEG={5:[],
   6:[],
   12:[{rx:/^推薦：哈爾格林姆/,a:"rvk",b:"costco",to:"hallg",m1:10,m2:10},{rx:/^二揀一（推薦）：Perlan/,a:"rvk",b:"costco",to:"perlan",m1:10,m2:10},{rx:/^二揀一（推薦）：Tjörnin/,a:"rvk",b:"costco",to:"tjor",m1:10,m2:10}]};
 const R=day0=>legAdj(day0,R1(day0));
-const R1=day0=>{const d=R0(day0),x=day0.v?day0.v[scen]:viewOpt(day0),firmPl=x&&x.plan?x.plan:(day0.real?day0.real.plan:day0.plan),toldPl=x&&x.plan?x.plan:day0.plan;
+const R1=day0=>{const d=R0(day0),x=day0.v?((scen==="ok"&&viewOpt(day0))||day0.v[scen]):viewOpt(day0),firmPl=x&&x.plan?x.plan:(day0.real?day0.real.plan:day0.plan),toldPl=x&&x.plan?x.plan:day0.plan;
   const fi=depI(firmPl),ti=depI(toldPl);if(fi<0||ti<0)return d;const firm=firmPl[fi][0],told=toT(Math.min(toM(toldPl[ti][0]),toM(firm)-30));
   if(REAL)return {...d,firmT:firm,toldT:told};const di=depI(d.plan);if(di<0)return d;const t2=day0.told&&!x?day0.told:told;const plan=d.plan.map((r,i)=>i===di?[t2,...r.slice(1)]:r);return {...d,plan}};
 
