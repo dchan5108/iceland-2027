@@ -107,7 +107,7 @@
 :root,:root[data-theme="light"]{--thick:rgba(250,250,252,.86);--thin:rgba(255,255,255,.66)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--thick:rgba(36,36,38,.86);--thin:rgba(40,40,42,.62)}}
 :root[data-theme="dark"]{--thick:rgba(36,36,38,.86);--thin:rgba(40,40,42,.62)}
-@media (min-width:1100px){
+@media (min-width:820px){
  :root{--sbw:232px}
 }
 :root{--side:#ececf0}
@@ -2229,77 +2229,86 @@ dialog.optdlg:not([open]){display:none}
 }
 /* ==== dashsb ==== */
 /* 電腦版 dashboard：側欄（似 Claude），可以收起 */
-@media (min-width:1100px){
+@media (min-width:820px){
  html.sbmin{--sbw:68px}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap{display:grid!important;grid-template-columns:var(--sbw) minmax(0,1fr);column-gap:0;max-width:none!important;margin:0!important;padding:0!important;align-items:start}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>*{grid-column:2;min-width:0;width:auto;box-sizing:border-box;margin-left:32px!important;margin-right:32px!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.hero{padding-top:24px}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>#home{margin-left:32px!important;margin-right:32px!important;max-width:none!important;width:auto!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>#prep,.wrap>#tips,.wrap>#stays{margin-left:32px!important;margin-right:32px!important;width:auto!important;max-width:none!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.bnav{grid-column:1;grid-row:1/span 30;position:sticky!important;top:0!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:auto!important;align-self:start;height:100vh!important;max-height:none!important;min-height:100vh;box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px;margin:0!important;padding:12px!important;background:var(--side,#ececf0)!important;border:0!important;border-right:.5px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.bnav button{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:12px;align-self:stretch!important;width:100%;max-width:none!important;flex:0 0 auto!important;margin:0!important;padding:10px 12px!important;font-size:15px!important;text-align:left;border-radius:10px!important;white-space:nowrap;box-sizing:border-box}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.bnav button>*{margin:0!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.bnav button span,.wrap>.bnav button .mlab{font-size:15px!important;display:inline!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.bnav button svg{width:20px;height:20px;flex:0 0 20px}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.bnav button:not([aria-selected="true"]):hover{background:var(--fill)!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.bnav .mtab,.wrap>.bnav #tab-stay,.wrap>.bnav button[hidden]{display:none!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.bnav #tab-trip span,.wrap>.bnav #tab-trip .mlab{display:none!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.bnav #tab-trip em.full{display:inline!important;font-style:normal;font-size:15px}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.bnav .sbtog{color:var(--muted)!important;margin-bottom:8px!important;background:none!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  .wrap>.bnav .sbtog:hover{background:var(--fill)!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  html.sbmin .wrap>.bnav{padding:12px 10px!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  html.sbmin .wrap>.bnav button{justify-content:center!important;padding:10px 0!important;gap:0}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  html.sbmin .wrap>.bnav button span,html.sbmin .wrap>.bnav button em,html.sbmin .wrap>.bnav button .mlab{display:none!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  html.sbmin .wrap>.bnav #tab-trip em.full{display:none!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  #view-trip .mapcol{top:16px!important}
 }
-@media (min-width:1100px){
+@media (min-width:820px){
  #view-trip .mapcol .mapbox svg#map{height:max(420px,calc(100vh - 270px))!important;min-height:0!important}
 }
 .sbtog{display:none!important}
-@media (min-width:1100px){.wrap>.bnav .sbtog{display:flex!important}}
+@media (min-width:820px){.wrap>.bnav .sbtog{display:flex!important}}
+/* 820–1099px：側欄自動收窄（淨係 icon） */
+@media (min-width:820px) and (max-width:1099px){
+ :root{--sbw:68px}
+ html .wrap>.bnav{padding:12px 10px!important}
+ html .wrap>.bnav button{justify-content:center!important;padding:10px 0!important;gap:0}
+ html .wrap>.bnav button span,html .wrap>.bnav button em,html .wrap>.bnav button .mlab{display:none!important}
+ html .wrap>.bnav #tab-trip em.full{display:none!important}
+ .wrap>.bnav .sbtog{display:none!important}
+}
 /* 機票表「已訂」標籤：同航班號同一行 */
 .flt .st{display:inline-block!important;width:auto!important;margin:0 0 4px!important}
 /* 預訂同準備（合併清單）：航班表、實際價錢／邊個俾 */
@@ -2442,6 +2451,12 @@ details.cmpx{background:var(--card);border-radius:14px;padding:12px 16px;margin:
 details.cmpx>summary{font-size:var(--fs-sec);font-weight:700;cursor:pointer}details.cmpx>summary small{font-size:12px;font-weight:500;color:var(--muted);margin-left:6px}
 details.cmpx .gtw{margin-top:10px}.gt.cmpt td small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.gt.cmpt tr.diff td:last-child{color:var(--warn,#b45309)}
 .gt.cmpt td:first-child{white-space:nowrap}
+/* 每日卡：導航掣放右上 */
+@media (min-width:820px){
+.dsum2{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+.dsum2>*{grid-column:1;min-width:0}
+.dsum2>.dact{grid-column:2;grid-row:1/span 2;align-self:start;justify-content:flex-end;width:auto!important;margin-top:0!important}
+}
 </style>
 
 </head>
