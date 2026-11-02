@@ -2438,6 +2438,10 @@ article.day>h3{font-size:22px!important}
 #tips .tgrid>div{background:var(--card)!important;border-radius:14px!important;padding:14px 16px!important}
 #tips .tgrid{gap:10px!important}
 article.day>h3,.daynav{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+details.cmpx{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 12px}
+details.cmpx>summary{font-size:var(--fs-sec);font-weight:700;cursor:pointer}details.cmpx>summary small{font-size:12px;font-weight:500;color:var(--muted);margin-left:6px}
+details.cmpx .gtw{margin-top:10px}.gt.cmpt td small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.gt.cmpt tr.diff td:last-child{color:var(--warn,#b45309)}
+.gt.cmpt td:first-child{white-space:nowrap}
 </style>
 
 </head>
@@ -2636,6 +2640,8 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
    亦可以喺「⋯ 工具」匯入 private-data.json。正規表示式用 {"__re":…} 儲存，讀入時還原。 */
 let PRIV={};try{let t="",i=0;for(;;){const c=store.get("iceland-priv-"+i);if(c==null||c==="")break;t+=c;i++}if(t)PRIV=JSON.parse(t,(k,v)=>v&&typeof v==="object"&&typeof v.__re==="string"?new RegExp(v.__re,v.__f||""):v)||{}}catch(e){PRIV={}}
 const HASPRIV=!!(PRIV&&PRIV.PRE);
+/* 朋友原定行程（2026-10-20 群組）同網站版本對比；只限管理者（split_private 會抽走） */
+const CMPX=(PRIV.CMPX||null);
 let RECP={};try{RECP=JSON.parse(store.get("iceland-recp")||"{}")}catch(e){RECP={}}
 /* Dorcas & Tebe: hand-edited timetables per day, rows [time, text, flag, stopKey] */
 /* 改動按日儲存（iceland-edit-d5 等），各日獨立同步；舊版 iceland-edit 整份資料只作讀取（之後清空） */
@@ -4121,8 +4127,11 @@ function card(raw){
 
 /* 冰川健行情境：只喺 D7–D8 同總覽顯示，唔同地圖控制擺埋一齊 */
 const scenH=()=>`<div class="scenbox"><span class="sl">冰川健行（D7）</span><div class="seg"><button type="button" id="sc-ok" data-scen="ok" aria-pressed="${scen==="ok"}">順利</button><button type="button" id="sc-redo" data-scen="redo" aria-pressed="${scen==="redo"}">取消，D8 補做</button></div></div>`;
+function cmpxH(){let CX;try{CX=CMPX}catch(e){return ""}if(!DT||!Array.isArray(CX)||!CX.length)return "";
+  const cur=dt=>{const raw=days.find(x=>String(x.date).startsWith(dt+"（"));if(!raw)return "—";const day=R(raw);const r=day.summary||stopsOf(day).map(k=>k.startsWith("via:")?vq(k.slice(4)):nm(k)).filter(Boolean).filter((v,i,a)=>v!==a[i-1]).join(" → ");return `<b>${dLab(raw.d)}</b> ${r}${day.stay?`<small>住：${day.stay}</small>`:""}`};
+  return `<details class="cmpx"><summary>原定行程 vs 網站版本 <small>只限管理者</small></summary><div class="gtw"><table class="gt cmpt"><thead><tr><th>日期</th><th>原定（10/20）</th><th>網站而家</th><th>分別</th></tr></thead><tbody>${CX.map(([dt,o,df,f])=>`<tr class="${f?"diff":""}"><td class="gn">${dt}</td><td>${o}</td><td>${cur(dt)}</td><td>${f?"⚠ ":""}${df}</td></tr>`).join("")}</tbody></table></div></details>`}
 function overview(){
-  return `${scenH()}<div class="ov">${days.map(raw=>{const day=R(raw),tot=day.legs.filter(l=>!l.c2&&!l.walk&&!l.ride).reduce((s,l)=>s+l.m,0),wkm=day.legs.reduce((s,l)=>s+(l.walk||0),0);
+  return `${scenH()}${cmpxH()}<div class="ov">${days.map(raw=>{const day=R(raw),tot=day.legs.filter(l=>!l.c2&&!l.walk&&!l.ride).reduce((s,l)=>s+l.m,0),wkm=day.legs.reduce((s,l)=>s+(l.walk||0),0);
     const route=day.summary||stopsOf(day).map(k=>k.startsWith("via:")?vq(k.slice(4)):nm(k)).filter(Boolean).filter((v,i,a)=>v!==a[i-1]).join(" → ");
     return `<button type="button" class="ovrow" data-go="${day.d}"><span class="d">${dLab(day.d)}</span><span class="dt">${day.date}</span><span class="r">${route}${day.stay?`<small>住：${day.stay}</small>`:""}</span><span class="tm">${wkm?`徒步 ${wkm} km`:day.bus?"巴士":tot?fmt(tot):"無車"}</span><i class="chev" aria-hidden="true"></i></button>`}).join("")}</div>`;
 }
