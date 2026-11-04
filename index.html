@@ -4288,6 +4288,8 @@ const BUD=[
  ["出發前（每人）",[B_("tins","旅遊保險",8000,1,"p",{est:1,src:"",note:"包醫療、行程取消、租車自負額（CDW excess）；約 HKD 500，按自己保單改"}),B_("sim","eSIM／漫遊數據",3000,1,"p",{est:1,src:"",note:"12 日約 5–10 GB；Síminn、Nova 當地卡或 eSIM"})]],
  ["個人開支（每人自己填）",[B_("flight","機票",0,1,"i",{src:"",note:"每人航線唔同，喺自己嗰格填（ISK）；用積分就填稅項"}),B_("pocket","個人零用（購物、手信、零食、咖啡）",15000,1,"i",{est:1,src:"",note:"每人自己估，喺自己嗰格改"}),B_("own","其他自己的開支",0,1,"i",{src:"",note:"例如自己加的活動、行李超重"})]]
 ];
+/* 機票預填（每人一格，ISK）：Dorcas HK↔KEF 已訂，積分另計，只計稅項 HKD 953 ÷ 0.0643；只限管理者 */
+const FLIND=(PRIV.FLIND||null);
 const FOOD={out:{lunch:11,cookL:0,dinner:10,cookD:0},cook:{lunch:9,cookL:2,dinner:2,cookD:8}};
 const fI=n=>Math.round(n).toLocaleString("en-US");
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -4300,7 +4302,7 @@ let names=Array.isArray(st.names)?st.names.slice():[];
 let PAY=st.pay&&typeof st.pay==="object"?{...st.pay}:{};
 const join={};actRows.forEach(r=>{join[r.id]=Array.isArray((st.join||{})[r.id])?st.join[r.id].slice():[]});
 const scopeTxt={p:"每人 × 人數",c:"每車 × 車數",g:"全組平均分攤",i:"各自填"};
-const indRows=rowsAll.filter(r=>r.scope==="i"),IND={};indRows.forEach(r=>{IND[r.id]=Array.isArray((st.ind||{})[r.id])?st.ind[r.id].slice():[]});
+const indRows=rowsAll.filter(r=>r.scope==="i"),IND={};indRows.forEach(r=>{IND[r.id]=Array.isArray((st.ind||{})[r.id])?st.ind[r.id].slice():[]});try{if(Array.isArray(FLIND)&&IND.flight&&!IND.flight.some(v=>+v))FLIND.forEach((v,i)=>{IND.flight[i]=v})}catch(e){}
 let ME=(()=>{const v=parseInt(store.get("iceland-me"),10);return Number.isInteger(v)?v:Number.isInteger(st.me)?st.me:0})();
 let CUR=store.get("iceland-cur")==="AUD"?"AUD":"HKD",BMODE=store.get("iceland-bmode")==="full"?"full":"simple";
 let ACT=st.act&&typeof st.act==="object"?{...st.act}:{};
