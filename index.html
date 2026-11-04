@@ -2700,7 +2700,7 @@ async function privUnlock(){try{
   localStorage.setItem("iceland-key","1");localStorage.setItem("iceland-role",r.role==="owner"?"owner":"admin");
 }catch(e){}}
 /* 試算表「每日行程」「住宿」係按行號對應：Apps Script 嘅版本（sver）同呢個網頁唔同，就先用網頁自己嘅行程同住宿 */
-const PLAN_SEED="e6fcb11985";
+const PLAN_SEED="76cc9ec34c";
 function __load(cb){
   const KEY="iceland-content-cache",fin={v:false};
   const done=c=>{try{SHCF=(c&&c.cf&&typeof c.cf==="object")?c.cf:{}}catch(e){SHCF={}};let o={};const same=!!(c&&PLAN_SEED&&c.sver===PLAN_SEED);try{o={stays:same&&c.stays?OVR_STAY(c.stays):null,tips:c&&c.tips?OVR_TIPS(c.tips):null,plan:same&&c.plan?c.plan:null}}catch(e){o={}}try{cb(o)}catch(e){try{window.__showErr&&window.__showErr(e,"啟動")}catch(_){}throw e}};
@@ -2883,10 +2883,10 @@ const days=[
   notes:[],
   opt:[{id:"sun6",vw:["sunrise"],t:"日落：Diamond Beach 鑽石沙灘",add:"約 45 分鐘",d:"由住處開車約 15 分鐘。日落約 19:25，太陽喺西面落，冰塊會被照成金色。影完返住處食晚餐（約 20:00）；返程天黑慢慢開。",ins:{anchor:/^入住冰河湖附近住處/,at:"18:55–19:45",row:"日落：Diamond Beach 鑽石沙灘；之後返住處食晚餐（約 20:00）",remove:/^晚餐：住處或附近餐廳/}}]},
  {d:7,wx:"冰川健行取消就喺上面切換「取消，D8 補做」，今日休息。",date:"9/18（六）",stay:"Hótel Jökulsárlón",arrive:"17:20",legs:ROUTES["d7"],v:{
-  ok:{tag:"健行順利版",arrive:"17:20",legs:ROUTES["d7.v.ok"],plan:[["08:00–08:45","早餐：住處自理","m"],["09:00","退房出發，前往斯卡夫塔山 Skaftafell（約 45 分鐘；冰川健行 09:50 報到）","c"],["09:50","斯卡夫塔山報到","c"],["10:15–16:15","6 小時冰川健行（約 10:00 開團）；帶午餐和小食，在冰川上吃","c"],["17:20","到 Hótel Jökulsárlón 入住、休息（斯卡夫塔山開過去約 1 小時）","c"],["19:00","晚餐：住處","m"]]},
+  ok:{tag:"健行順利版",arrive:"17:20",legs:ROUTES["d7.v.ok"],plan:[["08:00–08:45","早餐：住處自理","m"],["09:00","退房出發，前往斯卡夫塔山 Skaftafell（約 45 分鐘；冰川健行 09:50 報到）","c"],["09:50","斯卡夫塔山報到","c"],["10:15–16:15","6 小時冰川健行（約 10:00 開團）；帶午餐和小食，在冰川上吃","c"],["17:20","到 Hótel Jökulsárlón 入住、休息","c"],["19:00","晚餐：住處","m"]]},
   redo:{tag:"健行取消版",arrive:"18:00",legs:ROUTES["d7.v.redo"],plan:[["08:00–09:00","早餐：住處自理","m"],["09:30","退房出發，去 Hótel Jökulsárlón（約 30 分鐘；先問可唔可以早入住或者寄存行李）","c"],["10:00–12:00","酒店休息：戶外熱水池、桑拿同冷水池，或者喺壁爐酒吧坐吓",""],["12:00–13:00","午餐：酒店餐廳 Gunna á Leiti（有窗望冰川）","m"],["13:30–17:30","天氣好轉就去斯卡夫塔山 Svartifoss 黑瀑布步道（開車約 1 小時）；唔好轉就留喺酒店休息",""],["18:00","返酒店休息","c"],["19:00","晚餐：酒店餐廳","m"]],
    notes:[["冰川健行因天氣取消就 D8 補做（上面切換）",1],["酒店有餐廳、酒吧、戶外熱水池同桑拿",1]]}},
-  plan:[["08:00–08:45","早餐：住處自理","m"],["09:00","退房出發，前往斯卡夫塔山 Skaftafell（約 45 分鐘；冰川健行 09:50 報到）","c"],["09:50","斯卡夫塔山報到","c"],["10:15–16:15","6 小時冰川健行（約 10:00 開團）；帶午餐和小食，在冰川上吃","c"],["17:20","到 Hótel Jökulsárlón 入住、休息（斯卡夫塔山開過去約 1 小時）","c"],["19:00","晚餐：住處","m"]]},
+  plan:[["08:00–08:45","早餐：住處自理","m"],["09:00","退房出發，前往斯卡夫塔山 Skaftafell（約 45 分鐘；冰川健行 09:50 報到）","c"],["09:50","斯卡夫塔山報到","c"],["10:15–16:15","6 小時冰川健行（約 10:00 開團）；帶午餐和小食，在冰川上吃","c"],["17:20","到 Hótel Jökulsárlón 入住、休息","c"],["19:00","晚餐：住處","m"]]},
  {d:8,wx:"Svartifoss 步道濕滑，著防滑鞋；Mýrdalssandur 沙原小心側風。",view:{label:"冰浮",opts:[{id:"float",t:"去"},{id:"nofloat",t:"唔去",plan:[["10:00–11:00","自訂行程：瞓晚啲、收拾行李",""],["11:00","退房出發，前往 Fjallsárlón 小冰河湖（約 20 分鐘）","c"],["11:20–11:50","Fjallsárlón 小冰河湖：湖邊散步睇浮冰（免費泊車）",""],["11:50","開去斯卡夫塔山遊客中心（約 40 分鐘）","c"],["12:30–13:15","午餐：斯卡夫塔山遊客中心或 Freysnes 油站餐廳","m"],["13:15","開去 Fjaðrárgljúfur 羽毛峽谷（約 1 小時 10 分鐘）","c"],["14:25–15:15","Fjaðrárgljúfur 羽毛峽谷（行峽谷上方步道到觀景台）",""],["15:15","出發去 Vík 維克（約 1 小時）","c"],["16:15","到 Vík、入住（Vík Apartments／Hotel Vík í Mýrdal）","c"],["17:00–17:45","Víkurfjara（Vík 鎮海邊）散步，望海蝕柱（行過去）",""],["19:00","晚餐：Vík 鎮上餐廳或住處","m"]],legs:ROUTES["d8.view.opts.nofloat"],arrive:"16:15",notes:[["唔冰浮：瞓晚啲，11:00 先出發；約 16:15 到 Vík",1],["Hofskirkja 草皮教堂、Svartifoss 黑瀑布喺可選行程加入",1]]}]},date:"9/19（日）",stay:"Vík（Vík Apartments／Hotel Vík í Mýrdal）",arrive:"15:10",legs:ROUTES["d8"],v:{
   ok:{tag:"健行順利版",arrive:"15:10",legs:ROUTES["d8.v.ok"],plan:[["07:45–08:30","早餐：Hótel Jökulsárlón 住處自理","m"],["08:45","退房出發，前往 Fjallsárlón 小冰河湖（約 20 分鐘）","c"],["09:15–10:45","Fjallsárlón 小冰河湖 Ice Floating 冰浮（著浮力衣喺浮冰之間浮約 20–30 分鐘；連換裝及講解約 1.5 小時）","c"],["10:45","開去斯卡夫塔山遊客中心（約 40 分鐘）","c"],["11:25–12:10","午餐：斯卡夫塔山遊客中心或 Freysnes 油站餐廳","m"],["12:10","開去 Fjaðrárgljúfur 羽毛峽谷（約 1 小時 10 分鐘）","c"],["13:20–14:10","Fjaðrárgljúfur 羽毛峽谷（行峽谷上方步道到觀景台）",""],["14:10","出發去 Vík 維克（約 1 小時）","c"],["15:10","到 Vík、入住（Vík Apartments／Hotel Vík í Mýrdal）","c"],["16:00–16:45","Víkurfjara（Vík 鎮海邊）散步，望海蝕柱（行過去）",""],["19:00","晚餐：Vík 鎮上餐廳或住處","m"]],
    notes:[["唔玩冰浮：湖邊散步或者喺 Frost 餐廳等",1],["Hofskirkja 草皮教堂、Svartifoss 黑瀑布喺可選行程加入",1],["其他冰川活動可以喺斯卡夫塔山遊客中心問位；9 月冰洞未必開"]]},
@@ -4314,8 +4314,8 @@ function cuOpen(d){const dd=days.find(x=>x.d===d);if(!dd)return;const dlg=docume
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cuopen]");if(b)cuOpen(+b.dataset.cuopen)});
 /* ===== 時間表畫好之後嘅整理（每一步獨立，要改就改嗰一步） =====
-   1. dedupeDetail：細字如果「詳情」已經講咗就刪；未講就搬入詳情最頂
-   2. dedupeLines ：同一行入面重複嘅細字
+   1. dedupeLines ：同一行入面重複嘅細字（短嘅包含喺長嘅入面就刪短嘅）
+   2. dedupeDetail：細字如果「詳情」已經講咗就刪；未講就搬入詳情最頂
    3. stopNum     ：號碼放喺景點名前面（手機版用，CSS 控制）
    4. oneButton   ：有詳情就收埋 Google Maps 圓掣，連結放入詳情
    5. markRows    ：加 hasg／hasd class 俾 CSS 用 */
@@ -4323,14 +4323,20 @@ const TIDY={
  N:x=>String(x||"").replace(/\s+/g,""),
  rows:root=>[...root.querySelectorAll(".sched.rich > .a")],
  own:(a,sel)=>[...a.querySelectorAll(sel)].filter(x=>!x.closest(".spd")),
- dedupeDetail(root){TIDY.rows(root).forEach(a=>{const sp0=a.querySelector(".spd");if(!sp0)return;const sp=[...a.querySelectorAll(".spd")].map(x=>TIDY.N(x.textContent)).join("");
-   TIDY.own(a,".tl-d,.tl-more").forEach(d=>{const t=TIDY.N(d.textContent);if(!t)return;if(!sp.includes(t)){const p=document.createElement("p");p.className="spx0";p.innerHTML=d.innerHTML;sp0.insertBefore(p,sp0.firstChild)}d.remove()})})},
- dedupeLines(root){TIDY.rows(root).forEach(a=>{const ds=TIDY.own(a,".tl-d");ds.forEach(d=>{const t=TIDY.N(d.textContent);if(ds.some(o=>o!==d&&o.isConnected&&TIDY.N(o.textContent).length>t.length&&TIDY.N(o.textContent).includes(t)))d.remove()})})},
+ dedupeDetail(root){TIDY.rows(root).forEach(a=>{const sp0=a.querySelector(".spd");if(!sp0)return;let sp=[...a.querySelectorAll(".spd")].map(x=>TIDY.K(x.textContent)).join("");
+   TIDY.own(a,".tl-d,.tl-more").forEach(d=>{if(!TIDY.N(d.textContent))return;const f=TIDY.fresh(d.textContent,sp);if(f.length){const p=document.createElement("p");p.className="spx0";
+     if(f.length===String(d.textContent).split(/[，；。,;]/).filter(c=>TIDY.N(c)).length)p.innerHTML=d.innerHTML;else p.textContent=f.join("；");sp0.insertBefore(p,sp0.firstChild);sp+=TIDY.K(p.textContent)}d.remove()})})},
+ /* 細字逐個分句（，；。）同詳情比較：詳情已經講咗嘅分句唔再重複（「不／唔」當一樣；「要預約」只要詳情有「預約」就算） */
+ K:x=>TIDY.N(x).replace(/不/g,"唔"),
+ has(sp,c){const k=TIDY.K(c);return sp.includes(k)||sp.includes(k.replace(/^(一定要|要先|要|建議|最好)/,""))},
+ /* 未講過嘅分句（原文）；全部都講過就係空陣列 */
+ fresh(text,sp){return String(text).split(/[，；。,;]/).map(c=>c.trim()).filter(c=>TIDY.N(c)&&!TIDY.has(sp,c))},
+ dedupeLines(root){TIDY.rows(root).forEach(a=>{const ds=TIDY.own(a,".tl-d,.tl-more");ds.forEach(d=>{const t=TIDY.N(d.textContent);if(ds.some(o=>o!==d&&o.isConnected&&TIDY.N(o.textContent).length>t.length&&TIDY.N(o.textContent).includes(t)))d.remove()})})},
  stopNum(root){TIDY.rows(root).forEach(a=>{if(!a.dataset.sn)return;const h=a.querySelector(".tl-h")||a,n=document.createElement("i");n.className="snin";n.textContent=a.dataset.sn;h.insertBefore(n,h.querySelector(".tl-n,.ytag")||h.firstChild)})},
  oneButton(root){TIDY.rows(root).forEach(a=>{const g=a.querySelector(".gpin"),sp=a.querySelector(".spd");if(!g||!sp)return;
    if(!sp.querySelector('a[href*="google.com/maps"]')){const p=document.createElement("p");p.className="gml";p.innerHTML=`<a href="${g.getAttribute("href")}" target="_blank" rel="noopener">Google Maps ↗</a>`;sp.appendChild(p)}a.classList.add("nogpin")})},
  markRows(root){root.querySelectorAll(".sched .gpin").forEach(g=>{const r=g.closest(".tl-card")||g.closest(".a");if(r)r.classList.add("hasg")});root.querySelectorAll(".sched details.dsx").forEach(d=>{const r=d.parentElement;if(r)r.classList.add("hasd")})},
- all(root){["dedupeDetail","dedupeLines","stopNum","oneButton","markRows"].forEach(k=>{try{TIDY[k](root)}catch(e){}})}
+ all(root){["dedupeLines","dedupeDetail","stopNum","oneButton","markRows"].forEach(k=>{try{TIDY[k](root)}catch(e){}})}
 };
 function renderPanel(){if(sel!==ALL&&!days.some(x=>x.d===sel))sel=ALL;const P=$("panel");P.innerHTML=sel===ALL?overview():card(days.find(x=>x.d===sel));TIDY.all(P);try{setTimeout(dayWx,0)}catch(e){}}
 function dShort(d){return ((days.find(x=>x.d===d)||{date:""}).date||"").replace(/（[^）]*）/g,"").replace(/\s/g,"")}
