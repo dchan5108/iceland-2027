@@ -2527,6 +2527,32 @@ details.dmore .dmm button,details.dmore .dmm button.cuopen,details.dmore .dmm bu
 details.dmore .dmm button:hover{background:var(--fill)!important}
 article.day>h3{display:flex!important;align-items:center!important;flex-wrap:wrap;gap:6px 10px}
 article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:inline-flex!important;gap:8px;width:auto!important}
+.spd p.spx0{font-weight:600;color:var(--fg)}
+/* ==== 排版：時間同標題同一行（手機）、冇「預計」、一個圓掣、標題列、底部留位 ==== */
+.sched small.est{display:none!important}
+.sched.rich .tin{display:none}
+@media (max-width:560px){
+ .sched.rich>.t{display:none!important}
+ .sched.rich .tin{display:inline-block;margin-right:6px;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+ .sched.rich>.a{padding-top:10px!important;border-left:2px solid var(--line)}
+ .sched.rich>.a.y{border-left:2px dashed var(--chg)}
+ .sched.rich>.a::before{top:calc(10px + .35em)!important}
+ .sched.rich>.a.drv .tin{font-weight:500}
+}
+.sched.rich > .a.nogpin .gpin{display:none!important}
+.sched.rich > .a.nogpin .tl-h{padding-right:40px!important}
+.spd p.gml{margin:8px 0 0}
+#panel{padding-bottom:110px}
+@media (min-width:820px){#panel{padding-bottom:24px}}
+/* 標題列：日子、早起／日出掣、⋯ 同一行 */
+@media (max-width:819px){
+ article.day>h3{flex-wrap:nowrap!important}
+ article.day>h3>span:first-child{flex:1 1 auto;min-width:0}
+ article.day>h3>.h3act{flex:0 0 auto}
+ article.day>h3 .sunbtn span{display:none}
+ article.day>h3 .sunbtn{padding:0 10px!important;min-width:36px;height:32px}
+ article.day>h3 .optbtn span{display:none}
+}
 </style>
 
 </head>
@@ -2835,7 +2861,8 @@ const days=[
   plan:[["08:00–09:00","早餐：住處自己解決（用 D1 買定的材料）","m"],["09:30","退房出發，經 Hvalfjörður 海底隧道，沿 1 號轉 54 號公路進入斯奈山半島","c"],["12:00–12:45","Ytri Tunga 海豹沙灘（預估 11:20 潮退 low tide，之後一個鐘內都仲啱）"],["13:00–14:00","午餐：Hjá Góðu Fólki","m"],["14:45–15:30","布迪爾黑教堂：影座落喺金黃秋季苔原同黑色熔岩原之間的木教堂"],["16:20–17:05","因亞爾茲霍爾教堂 Ingjaldshólskirkja（布迪爾開過去約 50 分鐘，要繞過斯奈山冰川）"],["17:35–18:35","草帽山 Kirkjufell 與瀑布"],["19:20","入住 Miðhraun - Lava Resort（4 房 apartment）","c"],["19:45","晚餐：Hlaðan Veitingahús（酒店餐廳）","m"]]},
  {d:3,wx:"Holtavörðuheiði 山口可能落雪或大風，出發前睇 umferdin.is；落雨就唔去 Kolugljúfur，改去 Akureyri 泳池。",date:"9/14（二）",stay:"K16 Apartments（阿克雷里 Akureyri，Kaupvangsstræti 16）",arrive:"19:25",legs:ROUTES["d3"],
   plan:[["07:30–08:10","早餐：酒店自己解決（早啲食）","m"],["","","y"],["","","y"],["","","y"],["","","y"],
-   ["11:00","退房出發⟦#0⟧","c"],["12:00–12:45","Bónus 補給物資（Borgarnes 博爾加內斯）：買兩日食材同零食",""],["13:00–14:00","午餐：Dirty Burger and Ribs／Settlement Center","m"],["15:55–16:40","巨人峽谷 Kolugljúfur"],["19:25","入住 K16 Apartments（阿克雷里 Akureyri）","c"],["晚上","晚餐：市區食或者自己煮","m"]]},
+   ["11:00","退房出發⟦#0⟧","c"],["12:00–12:45","Bónus 補給物資（Borgarnes 博爾加內斯）：買兩日食材同零食",""],["13:00–14:00","午餐：Dirty Burger and Ribs／Settlement Center","m"],["15:55–16:40","巨人峽谷 Kolugljúfur"],["19:25","入住 K16 Apartments（阿克雷里 Akureyri）","c"],["晚上","晚餐：市區食或者自己煮","m"]],
+  opt:[{id:"early3",sun:1,dt:1,early:1,lab:"早起行程",k:"stykk",t:"早起行程：Stykkishólmur 教堂＋燈塔小山（08:15–10:30，一部車）"}]},
  {d:4,wx:"風浪大賞鯨會取消，問船公司改下晝班或改去 GeoSea；Möðrudalsöræfi 高原可能大風雪，出發前睇 umferdin.is。",view:{label:"觀鯨",opts:[{id:"whale",t:"去"},{id:"nowhale",t:"唔去",plan:[["07:30–08:15","早餐：K16 住處自己煮","m"],["09:00","出發，經 Vaðlaheiðargöng 隧道","c"],["09:00","第二部車由 Akureyri 阿克雷里出發",""],["09:45–10:15","Goðafoss 眾神瀑布",""],["11:00–12:15","GeoSea 海水溫泉",""],["13:15–14:05","午餐：Húsavík 胡薩維克港口","m"],["15:25–16:10","Dettifoss 黛提瀑布",""],["16:10","開去 Egilsstaðir 埃伊爾斯塔濟（約 2 小時 20 分鐘）","c"],["18:30","到 Egilsstaðir 埃伊爾斯塔濟住處、入住","c"],["19:30","晚餐：Egilsstaðir 市區食或者住處自己煮（Bónus／Nettó 買材料）","m"]],legs:ROUTES["d4.view.opts.nowhale"],arrive:"18:30",notes:[["唔觀鯨：去眾神瀑布同 GeoSea；觀鯨班 14:00 先返港",1]]}]},
     date:"9/15（三）",stay:"埃伊爾斯塔濟 Egilsstaðir",arrive:"19:05",legs:ROUTES["d4"],
   plan:[["08:45–09:45","早餐：K16 住處自己煮（10:00 前出發）","m"],["10:00","出發，經 Vaðlaheiðargöng 隧道⟦#1⟧","c"],["11:40","胡薩維克碼頭報到（實際車程約 1 小時 10 分鐘，通常 11:15 前已到）","c"],["12:00–14:00","賞鯨：快艇 RIB（約 2 小時，要提早換保暖衣）",""],["14:15–15:00","午餐：胡薩維克港口（港口走走即可）","m"],["15:00","開去米湖 Mývatn（約 45 分鐘）","c"],["15:45–16:10","Grjótagjá 洞穴溫泉（只可以睇，唔可以浸）",""],["16:20–16:50","Hverir 地熱區（冒煙泥漿池同硫磺氣孔，1 號公路旁）",""],["16:50","沿 1 號公路東行，穿越 Möðrudalsöræfi 高原，直去 Egilsstaðir 埃伊爾斯塔濟（約 2 小時 15 分鐘）","c"],["19:05","到 Egilsstaðir 埃伊爾斯塔濟住處、入住（日落約 19:30）","c"],["19:45","晚餐：Egilsstaðir 市區食或者住處自己煮（Bónus／Nettó 買材料）","m"]],
@@ -3157,7 +3184,10 @@ const depI=pl=>{const f=rx=>(pl||[]).findIndex(r=>/^\d{1,2}:\d{2}$/.test(r[0])&&
 const toM=t=>{const [h,m]=t.split(":").map(Number);return h*60+m},toT=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
 /* 自理早餐唔顯示（指明去邊間食先顯示） */
 const BFX=r=>Array.isArray(r)&&/^早餐：/.test(String(r[1]))&&!/Grái Kötturinn/.test(String(r[1]));
-const noBF=o=>o&&Array.isArray(o.plan)&&o.plan.some(BFX)?{...o,plan:o.plan.filter(r=>!BFX(r))}:o;
+const noBF0=o=>o&&Array.isArray(o.plan)&&o.plan.some(BFX)?{...o,plan:o.plan.filter(r=>!BFX(r))}:o;
+/* D&T 早起行程（似日出）：未加入就唔顯示 D&T 專屬行 */
+const EARLY=o=>{try{if(!o||!Array.isArray(o.plan)||!(o.opt||[]).some(x=>x.early))return o;const id=o.opt.find(x=>x.early).id;if((RECP[o.d]||[]).includes(id))return o;return {...o,plan:o.plan.filter(r=>r[2]!=="y").map(r=>/⟦[^⟧]*Stykkish/.test(String(r[1]))?[r[0],String(r[1]).replace(/⟦[^⟧]*⟧/g,""),...r.slice(2)]:r)}}catch(e){return o}};
+const noBF=o=>EARLY(noBF0(o));
 const R0=day0=>{const day=REAL&&day0.real?{...day0,...day0.real}:day0;const x=day.v?((scen==="ok"&&viewOpt(day0))||day.v[scen]):viewOpt(day0);if(!x)return noBF(day);return noBF({...day,...x,notes:[...(x.notes||[]),...(day.notes||[])]})};
 /* departure: firm = when the cars really leave; told = what everyone is told, always at least 30 minutes earlier */
 /* Dorcas & Tebe version: picked extras change the route (via stops, D0 bus hops, D4 second car) */
@@ -4182,7 +4212,7 @@ function card(raw){
   const dnav=cls=>{const i=days.findIndex(x=>x.d===day.d),pv=days[i-1],nx=days[i+1],gh=' class="ghost" tabindex="-1" aria-hidden="true"';return `<div class="daynav ${cls}"><button type="button"${pv?` data-go="${pv.d}"`:gh}>‹ ${pv?dLab(pv.d):""}</button><button type="button" data-go="${ALL}">全部日子</button><button type="button"${nx?` data-go="${nx.d}"`:gh}>${nx?dLab(nx.d):""} ›</button></div>`};
   const SI=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   const SUNI='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
-  const sunBtn=(()=>{const so=DT&&(raw.opt||[]).find(o=>o.sun);if(so){const on=optPicked(raw).includes(so.id);return `<button type="button" class="sunbtn noen" data-suntog="${raw.d}|${so.id}" aria-pressed="${on}" title="${escA(so.t)}">${SI(SUNI)}<span>${on?"已加入日出":"加入日出"}</span></button>`}if(!DT||!raw.view||!raw.view.opts.some(o=>o.id==="sunrise"))return "";const on=viewId(raw)==="sunrise",back=raw.view.def&&raw.view.def!=="sunrise"?raw.view.def:raw.view.opts.find(o=>o.id!=="sunrise").id;
+  const sunBtn=(()=>{const so=DT&&(raw.opt||[]).find(o=>o.sun);if(so){const on=optPicked(raw).includes(so.id);return `<button type="button" class="sunbtn noen" data-suntog="${raw.d}|${so.id}" aria-pressed="${on}" title="${escA(so.t)}">${SI(SUNI)}<span>${on?"已加入"+(so.lab||"日出"):"加入"+(so.lab||"日出")}</span></button>`}if(!DT||!raw.view||!raw.view.opts.some(o=>o.id==="sunrise"))return "";const on=viewId(raw)==="sunrise",back=raw.view.def&&raw.view.def!=="sunrise"?raw.view.def:raw.view.opts.find(o=>o.id!=="sunrise").id;
         return `<button type="button" class="sunbtn noen" data-view="${raw.d}|${on?back:"sunrise"}" aria-pressed="${on}" title="${on?"撳一下取消日出行程":"撳一下加入日出行程"}">${SI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')}<span>${on?"已加入日出":"加入日出"}</span></button>`})();
   return `<article class="day" style="--dc:${dayCol(day.d)}">
     ${dnav("dtop")}
@@ -4277,7 +4307,11 @@ function cuOpen(d){const dd=days.find(x=>x.d===d);if(!dd)return;const dlg=docume
   dlg.querySelector(".cux").onclick=done;dlg.addEventListener("cancel",e=>{e.preventDefault();done()});
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cuopen]");if(b)cuOpen(+b.dataset.cuopen)});
-function renderPanel(){if(sel!==ALL&&!days.some(x=>x.d===sel))sel=ALL;$("panel").innerHTML=sel===ALL?overview():card(days.find(x=>x.d===sel));try{setTimeout(dayWx,0)}catch(e){}try{$("panel").querySelectorAll(".sched .gpin").forEach(g=>{const r=g.closest(".tl-card")||g.closest(".a");if(r)r.classList.add("hasg")});$("panel").querySelectorAll(".sched details.dsx").forEach(d=>{const r=d.parentElement;if(r)r.classList.add("hasd")})}catch(e){}}
+function renderPanel(){if(sel!==ALL&&!days.some(x=>x.d===sel))sel=ALL;$("panel").innerHTML=sel===ALL?overview():card(days.find(x=>x.d===sel));try{/* 細字如果「詳情」已經講咗，就唔重複 */const N=x=>String(x||"").replace(/\s+/g,"");$("panel").querySelectorAll(".sched.rich > .a").forEach(a=>{const sp=[...a.querySelectorAll(".spd")].map(x=>N(x.textContent)).join("");if(!sp||!a.querySelector(".spd"))return;
+  const sp0=a.querySelector(".spd");a.querySelectorAll(".tl-d,.tl-more").forEach(d=>{if(d.closest(".spd"))return;const t=N(d.textContent);if(!t)return;if(!sp.includes(t)){const p=document.createElement("p");p.className="spx0";p.innerHTML=d.innerHTML;sp0.insertBefore(p,sp0.firstChild)}d.remove()})});
+  /* 手機：時間放入標題同一行 */$("panel").querySelectorAll(".sched.rich > .t").forEach(t=>{const a=t.nextElementSibling;if(!a||!a.classList.contains("a"))return;const tx=[...t.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim();if(!tx)return;const h=a.querySelector(".tl-h")||a;const s=document.createElement("span");s.className="tin";s.textContent=tx;h.insertBefore(s,h.querySelector(".tl-n,.ytag")||h.firstChild)});
+  /* 有詳情就收埋 Google Maps 圓掣，連結放入詳情 */$("panel").querySelectorAll(".sched.rich > .a").forEach(a=>{const g=a.querySelector(".gpin"),sp=a.querySelector(".spd");if(!g||!sp)return;if(!sp.querySelector('a[href*="google.com/maps"]')){const p=document.createElement("p");p.className="gml";p.innerHTML=`<a href="${g.getAttribute("href")}" target="_blank" rel="noopener">Google Maps ↗</a>`;sp.appendChild(p)}a.classList.add("nogpin")});
+  /* 同一行入面重複嘅細字 */$("panel").querySelectorAll(".sched.rich > .a").forEach(a=>{const ds=[...a.querySelectorAll(".tl-d")].filter(x=>!x.closest(".spd"));ds.forEach(d=>{const t=N(d.textContent);if(ds.some(o=>o!==d&&o.isConnected&&N(o.textContent).length>t.length&&N(o.textContent).includes(t)))d.remove()})})}catch(e){}try{setTimeout(dayWx,0)}catch(e){}try{$("panel").querySelectorAll(".sched .gpin").forEach(g=>{const r=g.closest(".tl-card")||g.closest(".a");if(r)r.classList.add("hasg")});$("panel").querySelectorAll(".sched details.dsx").forEach(d=>{const r=d.parentElement;if(r)r.classList.add("hasd")})}catch(e){}}
 function dShort(d){return ((days.find(x=>x.d===d)||{date:""}).date||"").replace(/（[^）]*）/g,"").replace(/\s/g,"")}
 /* bottom-nav label: "D1 9/12" for one day, 每日行程 for all */
 function navLab(){const b=$("tab-trip")&&$("tab-trip").querySelector("span");if(!b)return;const dd=sel!==ALL&&days.find(x=>x.d===sel);b.textContent=dd?`${dLab(sel)} ${dd.date.replace(/（[^）]*）/g,"").replace(/\s/g,"")}`:"每日行程"}
