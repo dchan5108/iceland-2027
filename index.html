@@ -2530,14 +2530,15 @@ article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:
 .spd p.spx0{font-weight:600;color:var(--fg)}
 /* ==== 排版：時間同標題同一行（手機）、冇「預計」、一個圓掣、標題列、底部留位 ==== */
 .sched small.est{display:none!important}
-.sched.rich .tin{display:none}
+/* 手機時間表：時間固定喺左邊一欄（同電腦版一致），右邊「② 景點」 */
 @media (max-width:560px){
- .sched.rich>.t{display:none!important}
- .sched.rich .tin{display:inline-block;margin-right:6px;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
- .sched.rich>.a{padding-top:10px!important;border-left:2px solid var(--line)}
+ .sched.rich{display:grid!important;grid-template-columns:3.4em minmax(0,1fr)!important;column-gap:8px!important;margin-left:0!important}
+ .sched.rich>.tod{grid-column:1/-1}
+ .sched.rich>.t{display:block!important;grid-column:1;padding:10px 0 0!important;border-left:0!important;font-size:12.5px!important;line-height:1.35;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:normal!important;overflow-wrap:anywhere}
+ .sched.rich>.t:empty{display:block!important}
+ .sched.rich>.a{grid-column:2;padding:10px 0 12px 16px!important;border-left:2px solid var(--line)}
  .sched.rich>.a.y{border-left:2px dashed var(--chg)}
  .sched.rich>.a::before{top:calc(10px + .35em)!important}
- .sched.rich>.a.drv .tin{font-weight:500}
 }
 .sched.rich > .a.nogpin .gpin{display:none!important}
 .sched.rich > .a.nogpin .tl-h{padding-right:40px!important}
@@ -2553,6 +2554,13 @@ article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:
  article.day>h3 .sunbtn{padding:0 10px!important;min-width:36px;height:32px}
  article.day>h3 .optbtn span{display:none}
 }
+/* 手機：「時間 ② 景點」—— 號碼由時間軸圓點搬到時間後面，圓點變返細點 */
+.sched.rich .snin{display:none}
+@media (max-width:560px){
+ .sched.rich .snin{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:50%;background:var(--dc,var(--route));color:#fff;font-size:11px;font-weight:700;font-style:normal;vertical-align:1px}
+ .sched.rich>.a[data-sn]::before{content:""!important;width:10px!important;height:10px!important;left:-6px!important;margin-top:0!important}
+}
+.sched.rich > .a.nogpin .tl-card > .tl-h{padding-right:40px!important}
 </style>
 
 </head>
@@ -3393,7 +3401,7 @@ function drawMap(){
     el("title",{},name+"（已揀）",c);PD[k]=PD[k]||new Set([d]);
     const sd={nakano:"b",lavash:"t",nauth:"b",skutu:"l",dimmu:"l"}[k]||"r";
     el("text",{class:"lbl pk","data-x":x,"data-y":y,"data-side":sd,"data-fs":12.5,"text-anchor":OFF[sd][2],"font-weight":700,fill:OKC(),"paint-order":"stroke",stroke:"var(--land)","stroke-linejoin":"round","font-family":"var(--sans)","data-days":String(d),"data-key":k},"✓ "+name.split(" ")[0])};
-  days.forEach(day=>(day.opt||[]).forEach(o=>{if(!o.k)return;if(PK(day.d).includes(o.id)){pickDot(o.k,day.d);return}const [name,lon,lat]=pts[o.k],[x,y]=P(lon,lat);
+  days.forEach(day=>(day.opt||[]).forEach(o=>{if(!o.k)return;if(PK(day.d).includes(o.id)){pickDot(o.k,day.d);return}if(o.early)return;/* 早起行程未加入：地圖唔顯示 */const [name,lon,lat]=pts[o.k],[x,y]=P(lon,lat);
     const c=el("circle",{cx:x,cy:y,class:"pt opt","data-r":5.5,fill:"var(--card)",stroke:"var(--meal)","stroke-width":2,"stroke-dasharray":"2 2","vector-effect":"non-scaling-stroke","data-days":String(day.d),"data-key":o.k});
     el("title",{},name+"（可選）",c);PD[o.k]=PD[o.k]||new Set([day.d])}));
   days.forEach(day=>{const ids=PK(day.d);if(!ids.length)return;
@@ -4307,11 +4315,26 @@ function cuOpen(d){const dd=days.find(x=>x.d===d);if(!dd)return;const dlg=docume
   dlg.querySelector(".cux").onclick=done;dlg.addEventListener("cancel",e=>{e.preventDefault();done()});
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cuopen]");if(b)cuOpen(+b.dataset.cuopen)});
-function renderPanel(){if(sel!==ALL&&!days.some(x=>x.d===sel))sel=ALL;$("panel").innerHTML=sel===ALL?overview():card(days.find(x=>x.d===sel));try{/* 細字如果「詳情」已經講咗，就唔重複 */const N=x=>String(x||"").replace(/\s+/g,"");$("panel").querySelectorAll(".sched.rich > .a").forEach(a=>{const sp=[...a.querySelectorAll(".spd")].map(x=>N(x.textContent)).join("");if(!sp||!a.querySelector(".spd"))return;
-  const sp0=a.querySelector(".spd");a.querySelectorAll(".tl-d,.tl-more").forEach(d=>{if(d.closest(".spd"))return;const t=N(d.textContent);if(!t)return;if(!sp.includes(t)){const p=document.createElement("p");p.className="spx0";p.innerHTML=d.innerHTML;sp0.insertBefore(p,sp0.firstChild)}d.remove()})});
-  /* 手機：時間放入標題同一行 */$("panel").querySelectorAll(".sched.rich > .t").forEach(t=>{const a=t.nextElementSibling;if(!a||!a.classList.contains("a"))return;const tx=[...t.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim();if(!tx)return;const h=a.querySelector(".tl-h")||a;const s=document.createElement("span");s.className="tin";s.textContent=tx;h.insertBefore(s,h.querySelector(".tl-n,.ytag")||h.firstChild)});
-  /* 有詳情就收埋 Google Maps 圓掣，連結放入詳情 */$("panel").querySelectorAll(".sched.rich > .a").forEach(a=>{const g=a.querySelector(".gpin"),sp=a.querySelector(".spd");if(!g||!sp)return;if(!sp.querySelector('a[href*="google.com/maps"]')){const p=document.createElement("p");p.className="gml";p.innerHTML=`<a href="${g.getAttribute("href")}" target="_blank" rel="noopener">Google Maps ↗</a>`;sp.appendChild(p)}a.classList.add("nogpin")});
-  /* 同一行入面重複嘅細字 */$("panel").querySelectorAll(".sched.rich > .a").forEach(a=>{const ds=[...a.querySelectorAll(".tl-d")].filter(x=>!x.closest(".spd"));ds.forEach(d=>{const t=N(d.textContent);if(ds.some(o=>o!==d&&o.isConnected&&N(o.textContent).length>t.length&&N(o.textContent).includes(t)))d.remove()})})}catch(e){}try{setTimeout(dayWx,0)}catch(e){}try{$("panel").querySelectorAll(".sched .gpin").forEach(g=>{const r=g.closest(".tl-card")||g.closest(".a");if(r)r.classList.add("hasg")});$("panel").querySelectorAll(".sched details.dsx").forEach(d=>{const r=d.parentElement;if(r)r.classList.add("hasd")})}catch(e){}}
+/* ===== 時間表畫好之後嘅整理（每一步獨立，要改就改嗰一步） =====
+   1. dedupeDetail：細字如果「詳情」已經講咗就刪；未講就搬入詳情最頂
+   2. dedupeLines ：同一行入面重複嘅細字
+   3. stopNum     ：號碼放喺景點名前面（手機版用，CSS 控制）
+   4. oneButton   ：有詳情就收埋 Google Maps 圓掣，連結放入詳情
+   5. markRows    ：加 hasg／hasd class 俾 CSS 用 */
+const TIDY={
+ N:x=>String(x||"").replace(/\s+/g,""),
+ rows:root=>[...root.querySelectorAll(".sched.rich > .a")],
+ own:(a,sel)=>[...a.querySelectorAll(sel)].filter(x=>!x.closest(".spd")),
+ dedupeDetail(root){TIDY.rows(root).forEach(a=>{const sp0=a.querySelector(".spd");if(!sp0)return;const sp=[...a.querySelectorAll(".spd")].map(x=>TIDY.N(x.textContent)).join("");
+   TIDY.own(a,".tl-d,.tl-more").forEach(d=>{const t=TIDY.N(d.textContent);if(!t)return;if(!sp.includes(t)){const p=document.createElement("p");p.className="spx0";p.innerHTML=d.innerHTML;sp0.insertBefore(p,sp0.firstChild)}d.remove()})})},
+ dedupeLines(root){TIDY.rows(root).forEach(a=>{const ds=TIDY.own(a,".tl-d");ds.forEach(d=>{const t=TIDY.N(d.textContent);if(ds.some(o=>o!==d&&o.isConnected&&TIDY.N(o.textContent).length>t.length&&TIDY.N(o.textContent).includes(t)))d.remove()})})},
+ stopNum(root){TIDY.rows(root).forEach(a=>{if(!a.dataset.sn)return;const h=a.querySelector(".tl-h")||a,n=document.createElement("i");n.className="snin";n.textContent=a.dataset.sn;h.insertBefore(n,h.querySelector(".tl-n,.ytag")||h.firstChild)})},
+ oneButton(root){TIDY.rows(root).forEach(a=>{const g=a.querySelector(".gpin"),sp=a.querySelector(".spd");if(!g||!sp)return;
+   if(!sp.querySelector('a[href*="google.com/maps"]')){const p=document.createElement("p");p.className="gml";p.innerHTML=`<a href="${g.getAttribute("href")}" target="_blank" rel="noopener">Google Maps ↗</a>`;sp.appendChild(p)}a.classList.add("nogpin")})},
+ markRows(root){root.querySelectorAll(".sched .gpin").forEach(g=>{const r=g.closest(".tl-card")||g.closest(".a");if(r)r.classList.add("hasg")});root.querySelectorAll(".sched details.dsx").forEach(d=>{const r=d.parentElement;if(r)r.classList.add("hasd")})},
+ all(root){["dedupeDetail","dedupeLines","stopNum","oneButton","markRows"].forEach(k=>{try{TIDY[k](root)}catch(e){}})}
+};
+function renderPanel(){if(sel!==ALL&&!days.some(x=>x.d===sel))sel=ALL;const P=$("panel");P.innerHTML=sel===ALL?overview():card(days.find(x=>x.d===sel));TIDY.all(P);try{setTimeout(dayWx,0)}catch(e){}}
 function dShort(d){return ((days.find(x=>x.d===d)||{date:""}).date||"").replace(/（[^）]*）/g,"").replace(/\s/g,"")}
 /* bottom-nav label: "D1 9/12" for one day, 每日行程 for all */
 function navLab(){const b=$("tab-trip")&&$("tab-trip").querySelector("span");if(!b)return;const dd=sel!==ALL&&days.find(x=>x.d===sel);b.textContent=dd?`${dLab(sel)} ${dd.date.replace(/（[^）]*）/g,"").replace(/\s/g,"")}`:"每日行程"}
