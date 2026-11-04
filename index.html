@@ -4240,7 +4240,7 @@ function card(raw){
     ${viewBar(raw)}
     ${todayHTML(day)}
     ${DT&&!SHARED&&ADDOPEN.has(raw.d)&&EDITING!==raw.d?(()=>{const cu=cuGet(raw.d);return `<div class="addp">${edBar(raw)}${cu.length?`<p class="rhint">另有 ${cu.length} 個自訂項目 <button type="button" class="mini" data-cuopen="${raw.d}">管理</button></p>`:""}</div>`})():""}
-    ${REAL&&day.firmT?`<div class="golin g1"><span>話大家 <b>${day.toldT}</b> 出發 · 最遲 <b class="late">${day.firmT}</b></span></div>`:""}${pubDep}
+    ${REAL&&day.firmT?`<div class="golin g1"><span>話俾大家知 <b>${day.toldT}</b> 出發 · 最遲 <b class="late">${day.firmT}</b> 出發</span></div>`:""}${pubDep}
     ${DT&&EDITING===raw.d&&!SHARED?editorHTML(raw,day):`${edWarn(raw,day)}${richRows(day)}`}
     ${SEC("info",REAL?"注意事項、天氣後備、廁所":"注意事項",infoH)}
     ${SEC("legs","車程、導航同路況",legsH)}
