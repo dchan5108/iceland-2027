@@ -2501,7 +2501,6 @@ article.day>h3 .dwx[hidden]{display:none}
  #view-trip{padding-bottom:64px}
  /* 細字：撳一行先展開 */
  .sched.rich > .a:not(.open) .tl-d,.sched.rich > .a:not(.open) .tl-more{display:none!important}
- .sched.rich > .a:has(.tl-d):not(.open) .tl-n::after,.sched.rich > .a:has(.tl-d):not(.open) > .tl-h:not(:has(.tl-n))::after{content:" ⋯";color:var(--muted);font-weight:400}
  .sched.rich > .a{cursor:pointer}
 }
 body:not(:has(#view-trip:not([hidden]))) body #view-trip>.srow.srow{display:none!important}
@@ -2547,11 +2546,9 @@ article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:
 @media (min-width:820px){#panel{padding-bottom:24px}}
 /* 標題列：日子、早起／日出掣、⋯ 同一行 */
 @media (max-width:819px){
- article.day>h3{flex-wrap:nowrap!important}
+ article.day>h3{flex-wrap:wrap!important}
  article.day>h3>span:first-child{flex:1 1 auto;min-width:0}
  article.day>h3>.h3act{flex:0 0 auto}
- article.day>h3 .sunbtn span{display:none}
- article.day>h3 .sunbtn{padding:0 10px!important;min-width:36px;height:32px}
  article.day>h3 .optbtn span{display:none}
 }
 /* 手機：「時間 ② 景點」—— 號碼由時間軸圓點搬到時間後面，圓點變返細點 */
@@ -2870,7 +2867,7 @@ const days=[
  {d:3,wx:"Holtavörðuheiði 山口可能落雪或大風，出發前睇 umferdin.is；落雨就唔去 Kolugljúfur，改去 Akureyri 泳池。",date:"9/14（二）",stay:"K16 Apartments（阿克雷里 Akureyri，Kaupvangsstræti 16）",arrive:"19:25",legs:ROUTES["d3"],
   plan:[["07:30–08:10","早餐：酒店自己解決（早啲食）","m"],["","","y"],["","","y"],["","","y"],["","","y"],
    ["11:00","退房出發⟦#0⟧","c"],["12:00–12:45","Bónus 補給物資（Borgarnes 博爾加內斯）：買兩日食材同零食",""],["13:00–14:00","午餐：Dirty Burger and Ribs／Settlement Center","m"],["15:55–16:40","巨人峽谷 Kolugljúfur"],["19:25","入住 K16 Apartments（阿克雷里 Akureyri）","c"],["晚上","晚餐：市區食或者自己煮","m"]],
-  opt:[{id:"early3",sun:1,dt:1,early:1,lab:"早起行程",k:"stykk",t:"早起行程：Stykkishólmur 教堂＋燈塔小山（08:15–10:30，一部車）"}]},
+  opt:[{id:"early3",sun:1,dt:1,early:1,lab:"早起",k:"stykk",t:"早起行程：Stykkishólmur 教堂＋燈塔小山（08:15–10:30，一部車）"}]},
  {d:4,wx:"風浪大賞鯨會取消，問船公司改下晝班或改去 GeoSea；Möðrudalsöræfi 高原可能大風雪，出發前睇 umferdin.is。",view:{label:"觀鯨",opts:[{id:"whale",t:"去"},{id:"nowhale",t:"唔去",plan:[["07:30–08:15","早餐：K16 住處自己煮","m"],["09:00","出發，經 Vaðlaheiðargöng 隧道","c"],["09:00","第二部車由 Akureyri 阿克雷里出發",""],["09:45–10:15","Goðafoss 眾神瀑布",""],["11:00–12:15","GeoSea 海水溫泉",""],["13:15–14:05","午餐：Húsavík 胡薩維克港口","m"],["15:25–16:10","Dettifoss 黛提瀑布",""],["16:10","開去 Egilsstaðir 埃伊爾斯塔濟（約 2 小時 20 分鐘）","c"],["18:30","到 Egilsstaðir 埃伊爾斯塔濟住處、入住","c"],["19:30","晚餐：Egilsstaðir 市區食或者住處自己煮（Bónus／Nettó 買材料）","m"]],legs:ROUTES["d4.view.opts.nowhale"],arrive:"18:30",notes:[["唔觀鯨：去眾神瀑布同 GeoSea；觀鯨班 14:00 先返港",1]]}]},
     date:"9/15（三）",stay:"埃伊爾斯塔濟 Egilsstaðir",arrive:"19:05",legs:ROUTES["d4"],
   plan:[["08:45–09:45","早餐：K16 住處自己煮（10:00 前出發）","m"],["10:00","出發，經 Vaðlaheiðargöng 隧道⟦#1⟧","c"],["11:40","胡薩維克碼頭報到（實際車程約 1 小時 10 分鐘，通常 11:15 前已到）","c"],["12:00–14:00","賞鯨：快艇 RIB（約 2 小時，要提早換保暖衣）",""],["14:15–15:00","午餐：胡薩維克港口（港口走走即可）","m"],["15:00","開去米湖 Mývatn（約 45 分鐘）","c"],["15:45–16:10","Grjótagjá 洞穴溫泉（只可以睇，唔可以浸）",""],["16:20–16:50","Hverir 地熱區（冒煙泥漿池同硫磺氣孔，1 號公路旁）",""],["16:50","沿 1 號公路東行，穿越 Möðrudalsöræfi 高原，直去 Egilsstaðir 埃伊爾斯塔濟（約 2 小時 15 分鐘）","c"],["19:05","到 Egilsstaðir 埃伊爾斯塔濟住處、入住（日落約 19:30）","c"],["19:45","晚餐：Egilsstaðir 市區食或者住處自己煮（Bónus／Nettó 買材料）","m"]],
