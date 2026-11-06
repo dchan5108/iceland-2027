@@ -2710,7 +2710,8 @@ async function privUnlock(){try{
 const PLAN_SEED="76cc9ec34c";
 function __load(cb){
   const KEY="iceland-content-cache",fin={v:false};
-  const done=c=>{try{SHCF=(c&&c.cf&&typeof c.cf==="object")?c.cf:{}}catch(e){SHCF={}};let o={};const same=!!(c&&PLAN_SEED&&c.sver===PLAN_SEED);try{o={stays:same&&c.stays?OVR_STAY(c.stays):null,tips:c&&c.tips?OVR_TIPS(c.tips):null,plan:same&&c.plan?c.plan:null}}catch(e){o={}}try{cb(o)}catch(e){try{window.__showErr&&window.__showErr(e,"啟動")}catch(_){}throw e}};
+  /* 內容只用網站本身（src/data）；Sheet 只保留訪問紀錄。要重新用 Sheet 內容：還原下面 o={...} 一行（見 backup src-preretime） */
+  const done=c=>{SHCF={};const o={};try{cb(o)}catch(e){try{window.__showErr&&window.__showErr(e,"啟動")}catch(_){}throw e}};
   const cached=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}};
   if(!CONTENT_URL)return done(null);
   const t=setTimeout(()=>{if(!fin.v){fin.v=true;done(cached())}},4000);
@@ -3782,6 +3783,37 @@ function rowStops(day,plan){
     if(j<0&&en&&en.length>3)j=plan.findIndex((r,x)=>okRow(x)&&String(r[1]).includes(en));
     if(j>=0){out[j]=k;last=j}});
   return out}
+/* ===== 時間表自動計（RETIME）=====
+   按每段車程（day.legs 嘅分鐘）由出發時間順住推：如果原本兩站之間嘅空檔唔夠車程，就將之後所有時間順延。
+   只會延後、唔會提早（原本留嘅空檔照留）。預約／入住等固定時間（AT.lock）唔郁，趕唔切就出提示。
+   設定：AT.on 開關；AT.use "raw"=實際車程、"buf"=連預留、"set"=跟「車程」設定；AT.lock 邊啲行唔郁。 */
+const AT={on:true,use:"raw",lock:/預約|已訂|已確認|集合|報到|航班|起飛|落機|還車|賞鯨|觀鯨|健行|浮冰|冰浮|Kayak|獨木舟/i,
+  min:l=>AT.use==="raw"?l.m:AT.use==="buf"?buf(l.m):dT(l.m),
+  span:t=>{const m=String(t).match(/(\d{1,2}):(\d{2})(?:\s*[–-]\s*(\d{1,2}):(\d{2}))?/);if(!m)return null;const s=+m[1]*60+ +m[2];let e=m[3]!=null?+m[3]*60+ +m[4]:s;if(e<s)e+=1440;return {s,e}},
+  /* 自動計時嘅提示（固定時間趕唔切）；公開版唔顯示 */
+  warnH:day=>!day.rtWarn||!day.rtWarn.length||document.documentElement.classList.contains("pub")?"":`<div class="dnote rtw"><div class="dnh">按車程計：時間可能太緊</div><ul>${day.rtWarn.map(w=>`<li>${w}</li>`).join("")}</ul></div>`,
+  isMove:a=>{const p=String(a).replace(/<[^>]*>/g,"");return isDrv(p)||/^(前往|開車|開去|出發|返回|駛往|沿|經|南下|北上)/.test(p)}};
+function autoTime(day){try{
+  if(!AT.on||!day||!day.plan||!day.legs)return day;
+  const plan=day.plan.map(r=>[...r]),ks=rowStops(day,plan),dep=depI(plan);if(dep<0)return day;
+  /* 「開去 X」呢類開車行只係出發時間：個站交俾下一行有時間嘅（真正到達嗰行）計 */
+  ks.forEach((k,i)=>{if(!k||i===dep||!AT.isMove(plan[i][1]))return;const j=plan.findIndex((r,x)=>x>i&&!ks[x]&&r[2]!=="y"&&AT.span(r[0])&&!AT.isMove(r[1]));if(j>0){ks[j]=k;ks[i]=null}});
+  const LG=day.legs.filter(l=>!l.c2&&l.m);let lp=0;
+  /* 由上一站 a 行到 k：由 a 開始順住接駁（中間可以經冇時間行嘅途經點），接唔到就唔計 */
+  const rowK=new Set(ks.filter(Boolean));
+  const legTo=(a,k)=>{const i0=LG.findIndex(l=>l.a===a);if(i0<0)return null;let s=0;for(let i=i0;i<LG.length&&i<i0+4;i++){if(i>i0&&LG[i].a!==LG[i-1].b)return null;s+=AT.min(LG[i]);if(LG[i].b===k)return s;if(rowK.has(LG[i].b))return null}return null};
+  let delta=0,prevEnd=null,prevK=ks[dep]||stopsOf(day)[0],busy=0,warn=[],moved=0;const map={};
+  plan.forEach((r,i)=>{if(i<dep||r[2]==="y"||/第二部車/.test(r[1]))return;const sp=AT.span(r[0]);if(!sp)return;
+    const k=ks[i];
+    if(i===dep){prevEnd=sp.e;return}
+    if(k&&prevEnd!=null){const need=legTo(prevK,k);if(need!=null){const gap=sp.s-prevEnd-busy;if(need>gap)delta+=Math.ceil((need-gap)/5)*5}busy=0}
+    else if(!AT.isMove(r[1]))busy+=sp.e-sp.s;           /* 中途食飯等：佔用時間，唔當車程 */
+    if(delta>0){if(AT.lock.test(r[1])&&!/出發/.test(r[1])){warn.push(`${String(r[1]).replace(/<[^>]*>/g,"").split(/[（(，]/)[0]} ${r[0]}：按車程可能遲 ${delta} 分鐘到`);delta=0}
+      else{const nt=shiftT(r[0],delta);map[r[0]]=nt;r[0]=nt;moved=1}}
+    if(k){prevEnd=sp.e;prevK=k}});          /* 用原本時間計空檔（之後整體順延，空檔唔變） */
+  if(!moved&&!warn.length)return day;
+  const arrive=day.arrive&&map[day.arrive]?map[day.arrive].split(/\s*[–-]/)[0]:day.arrive;
+  return {...day,plan,arrive,retimed:moved,rtWarn:warn}}catch(e){return day}}
 /* 拆一行文字：名稱（第一個「（」或「，」之前）、一行簡介（括號第一句）、其餘（收入詳情）；住處詳情等 HTML 另外放 */
 function splitRow(a){let html="";a=String(a).replace(/<details class='stinfo'>[\s\S]*?<\/details>/g,m=>{html+=m;return ""}).trim();
   if(/<(?!\/?b>)/.test(a))return {name:a,intro:"",more:"",html};
@@ -4209,7 +4241,7 @@ function dragEnd(e){if(!DRG||(e&&e.pointerId!==DRG.id))return;const {from,to}=DR
   if(EDITING==null||to===from)return;const ev=EDITS[EDITING],sn=gapSnap(ev),[it]=ev.splice(from,1);ev.splice(to,0,it);retime(ev,Math.min(from,to),sn);OPTR=null;edSave();const y=window.scrollY;drawMap();renderPanel();dim();try{window.scrollTo(0,y)}catch(err){}}
 document.addEventListener("pointerup",dragEnd);document.addEventListener("pointercancel",e=>{if(!DRG)return;DRG.to=DRG.from;dragEnd(e)});
 function card(raw){
-  const day=edPlan(raw,recPlan(raw,R(raw))),tot=day.legs.filter(l=>!l.c2&&!l.walk&&!l.ride).reduce((s,l)=>s+dT(l.m),0),wkm=day.legs.reduce((s,l)=>s+(l.walk||0),0),k=sunKey[day.d],Nd=254+day.d,du=dayUrl(day);
+  const day=edPlan(raw,autoTime(recPlan(raw,R(raw)))),tot=day.legs.filter(l=>!l.c2&&!l.walk&&!l.ride).reduce((s,l)=>s+dT(l.m),0),wkm=day.legs.reduce((s,l)=>s+(l.walk||0),0),k=sunKey[day.d],Nd=254+day.d,du=dayUrl(day);
   const SQ=stopsOf(day).filter(k=>!k.startsWith("via:")),NB=k=>{const i=SQ.indexOf(k);return i>=0&&i<20?String.fromCharCode(0x2460+i)+" ":""};
   const legs=day.legs.map(l=>`<a class="leg${l.c?" c":""}${l.c2?" c2":""}" href="${l.walk?dir([qn(l.a),qn(l.b)],"walking"):l.ride?dir([qn(l.a),qn(l.b)],"transit"):legUrl(l)}" target="_blank" rel="noopener"><span>${l.c2?"第二部車：":""}${l.c2?"":NB(l.a)}${nm(l.a)} → ${l.via?l.via.join(" → ")+" → ":""}${l.c2?"":NB(l.b)}${nm(l.b)}</span><b>${l.walk?`徒步約 ${l.walk} km`:l.ride?`${l.ride}約 ${fmt(l.m)}`:`${drv==="raw"?`約 ${fmt(l.m)}${l.was?`<span class="was">${l.was}</span>`:""}`:`${REAL?"預留 ":"約 "}${fmt(buf(l.m))}${REAL?`<span class="was">實際約 ${fmt(l.m)}${l.was?"・"+l.was:""}</span>`:l.was?`<span class="was">${l.was}</span>`:""}`}`}</b></a>`).join("");
   const notes=(day.notes||[]).map((n,i)=>`<li>${hr(n[0])}${ieB("notes",day.d,i,n[0])}</li>`).join("");
@@ -4220,7 +4252,7 @@ function card(raw){
       return `<div class="sub2">可選行程</div><p class="rhint">${pk.length?` <button type="button" class="mini" data-recclear="${raw.d}">全部清除</button>`:""}</p><ul class="opick">${os.map(r=>`<li><label><input type="checkbox" data-recpick="${raw.d}|${oKey(r[1])}"${pk.includes(oKey(r[1]))?" checked":""}><span>${r[1]}</span><small>${r[0]}</small></label></li>`).join("")}</ul>`})()}
     ${(raw.rec||[]).length?`<div class="sub2">推薦行程（${raw.recT}）</div>${raw.recHint?`<p class="rhint">${raw.recHint}${ieB("rec",raw.d,"hint",raw.recHint)}</p>`:""}${(DT||REAL)?`<p class="rhint">${recPicked(raw).length?` <button type="button" class="mini" data-recclear="${raw.d}">全部清除</button>`:""}</p>`:""}<div class="spots opts rec">${raw.rec.map((o,i,a)=>`${grpHead(a,i)}${(DT||REAL)&&o.id?`<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|${o.id}"${recPicked(raw).includes(o.id)?" checked":""}><span class="vh">揀</span></label>`:""}<details${o.k?` data-spot="${o.k}"`:""}><summary>${o.t}${ieB("opt",o.id,"t",o.t)}<span class="add">${o.add}</span>${ieB("opt",o.id,"add",o.add)}</summary>${o.meal?`<ul class="reat">${(EAT[raw.d]||[]).filter(e=>e[0]===o.meal).map(([m,n,t])=>`<li><b>${n}</b>：${t}${mustTxt(n)}</li>`).join("")}</ul>`:""}${o.k&&SP[o.k]?spDetail(o.k):o.d?`<p>${o.d}${ieB("opt",o.id,"d",o.d)}</p>`:""}</details>`).join("")}</div>`:""}
     ${(raw.opt||[]).some(o=>!o.sun&&(!o.dt||DT)&&(!o.vw||o.vw.includes(viewId(raw))))?`<div class="sub2">推薦可選（時間夠先去）</div>${(DT||REAL)?`<p class="rhint">${optPicked(raw).length?` <button type="button" class="mini" data-recclear="${raw.d}">全部清除</button>`:""}</p>`:""}<div class="spots opts">${raw.opt.filter(o=>!o.sun&&(!o.dt||DT)&&(!o.vw||o.vw.includes(viewId(raw)))).map((o,i,a)=>`${grpHead(a,i)}${(DT||REAL)&&o.id?`<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|${o.id}"${optPicked(raw).includes(o.id)?" checked":""}><span class="vh">揀</span></label>`:""}<details${o.k?` data-spot="${o.k}"`:""}><summary>${o.t}${ieB("opt",o.id,"t",o.t)}<span class="add">${o.add}</span>${ieB("opt",o.id,"add",o.add)}</summary><p>${o.d}</p>${o.k?`<a href="https://www.google.com/maps/search/?api=1&query=${enc(qn(o.k))}" target="_blank" rel="noopener">在 Google Maps 打開</a>`:""}</details>`).join("")}${wpickH(raw)}</div>`:""}`;
-  const infoH=`${nvBanner(raw)}${wxH}${(()=>{if(!REAL)return "";const all=[...new Set(day.legs.flatMap(l=>[l.a,l.b]))].filter(k=>WC[k]),ks=all.filter(k=>WC[k].startsWith("有"));return all.length?`<div class="dnote wc"><div class="dnh">廁所</div><p>${ks.length?ks.map(k=>nm(k)).join("、"):"景點冇廁所，用午餐地點或油站"}</p></div>`:""})()}${notes?`<div class="dnote"><div class="dnh">當日注意事項</div><ul>${notes}</ul></div>`:""}${auroraHTML(day)}`;
+  const infoH=`${nvBanner(raw)}${wxH}${(()=>{if(!REAL)return "";const all=[...new Set(day.legs.flatMap(l=>[l.a,l.b]))].filter(k=>WC[k]),ks=all.filter(k=>WC[k].startsWith("有"));return all.length?`<div class="dnote wc"><div class="dnh">廁所</div><p>${ks.length?ks.map(k=>nm(k)).join("、"):"景點冇廁所，用午餐地點或油站"}</p></div>`:""})()}${notes?`<div class="dnote"><div class="dnh">當日注意事項</div><ul>${notes}</ul></div>`:""}${auroraHTML(day)}${AT.warnH(day)}`;
   const legsH=`<div class="links">${du?`<a href="${du}" target="_blank" rel="noopener">整日導航</a>`:""}<a href="https://en.vedur.is/weather/forecasts/areas/" target="_blank" rel="noopener">天氣</a><a href="https://umferdin.is/en" target="_blank" rel="noopener">路況</a><a href="https://safetravel.is/" target="_blank" rel="noopener">安全警告</a></div>${legs&&day.legs.every(l=>l.walk||l.ride)?`<div class="sub2">路段（徒步路線＋團體巴士，唔使自己開車）</div>${legs}`:legs&&day.bus?`<div class="sub2">巴士路線（約數）</div>${legs}`:legs?`<div class="sub2">${drv==="raw"?"車程（實際）":(REAL?"車程（已加預留）":"車程")}</div>${legs}`:""}`;
   const dnav=cls=>{const i=days.findIndex(x=>x.d===day.d),pv=days[i-1],nx=days[i+1],gh=' class="ghost" tabindex="-1" aria-hidden="true"';return `<div class="daynav ${cls}"><button type="button"${pv?` data-go="${pv.d}"`:gh}>‹ ${pv?dLab(pv.d):""}</button><button type="button" data-go="${ALL}">全部日子</button><button type="button"${nx?` data-go="${nx.d}"`:gh}>${nx?dLab(nx.d):""} ›</button></div>`};
   const SI=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
