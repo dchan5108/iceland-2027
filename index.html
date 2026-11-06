@@ -2707,7 +2707,7 @@ async function privUnlock(){try{
   localStorage.setItem("iceland-key","1");localStorage.setItem("iceland-role",r.role==="owner"?"owner":"admin");
 }catch(e){}}
 /* 試算表「每日行程」「住宿」係按行號對應：Apps Script 嘅版本（sver）同呢個網頁唔同，就先用網頁自己嘅行程同住宿 */
-const PLAN_SEED="9231fef4cd";
+const PLAN_SEED="db6d18a2f0";
 function __load(cb){
   const KEY="iceland-content-cache",fin={v:false};
   /* 內容只用網站本身（src/data）；Sheet 只保留訪問紀錄。要重新用 Sheet 內容：還原下面 o={...} 一行（見 backup src-preretime） */
@@ -2834,7 +2834,7 @@ const pts={lmlg:["Landmannalaugar（H1 起點，海拔約 600 米）",-19.0600,6
  self:["Mr Iceland 農場（D9）",-20.295,63.6409,"stay","b"], fridh:["Friðheimar 番茄農場",-20.4454,64.1780,"spot","r"],
  gull:["黃金瀑布",-20.12,64.33,"spot","r"],
  geys:["間歇泉",-20.30,64.31,"spot","t"], silf:["Silfra 浮潛",-21.12,64.26,"spot","t",1],
- costco:["Costco",-21.93,64.07,"spot","r",1], skyl:["Sky Lagoon",-21.95,64.11,"spot",null,1], raufar:["Raufarhólshellir 熔岩隧道",-21.40,63.94,"spot","r"], hvera:["Hveragerði 小鎮",-21.19,64.00,"spot","r"],
+ costco:["Costco",-21.93,64.07,"spot","r",1], fuelk:["機場附近油站",-22.53,63.99,"spot","r"], skyl:["Sky Lagoon",-21.95,64.11,"spot",null,1], raufar:["Raufarhólshellir 熔岩隧道",-21.40,63.94,"spot","r"], hvera:["Hveragerði 小鎮",-21.19,64.00,"spot","r"],
  djup:["Djúpalónssandur 黑沙灘",-23.900,64.753,"spot",null,1], grjo:["Grjótagjá 溫泉洞",-16.8835,65.6262,"opt"], stud:["Stuðlagil 玄武岩峽谷",-15.31,65.16,"opt"],
  fjall:["Fjallsárlón 小冰河湖",-16.37,64.01,"spot","l"], hofsk:["Hofskirkja 草皮教堂",-16.70,63.90,"opt"], svart:["Svartifoss 黑瀑布",-16.975,64.028,"opt"], stjo:["Stjórnarfoss 瀑布",-18.05,63.80,"opt"], hvamm:["Hvammsvík 溫泉",-21.53,64.36,"opt"], hverf:["Hverfjall 火山口",-16.87,65.605,"opt"], geosea:["GeoSea 海水溫泉",-17.335,66.056,"spot","r"], thingv:["Þingvellir 國家公園",-21.13,64.256,"spot","t"], almg:["大裂谷 Almannagjá",-21.126,64.259,"opt"], oxar:["Öxarárfoss 瀑布",-21.118,64.266,"opt"]
 };
@@ -2846,7 +2846,7 @@ const nm=k=>N[k]||pts[k][0].replace(/（.*）/,"");
 const L=(a,b,m,o={})=>({a,b,m,...o});
 /* plan rows: [time, activity, flag]  flag: "m" meal, "c" changed.  Days 9 and 10 have two versions: ok = D8 hike went ahead, redo = D8 cancelled and redone on D9 */
 const ROUTES={
-  "d1":[L("kef","rvk",45,{ride:"Flybus 機場巴士",c:1}),L("rvk","bl",45,{c:1}),L("bl","costco",40,{c:1}),L("costco","rvk",15,{c:1})],
+  "d1":[L("kef","rvk",45,{ride:"Flybus 機場巴士",c:1}),L("rvk","bl",45,{c:1}),L("bl","rvk",45,{c:1})],
   "d2":[L("rvk","ytri",150,{c:1,via:["Hvalfjörður 隧道","博爾加內斯"]}),L("ytri","budir",60,{c:1,via:["Hjá Góðu Fólki（午餐）"]}),L("budir","ingj",56,{c:1,via:["Djúpalónssandur"]}),L("ingj","kirk",35,{dy:-16}),L("kirk","midh",45,{c:1,via:["54、56 號公路"]})],
   "d3":[L("midh","borg",60,{c:1,via:["54 號公路"]}),L("borg","kolu",115,{c:1}),L("kolu","akur",160,{c:1})],
   "d4.view.opts.nowhale":[L("akur","goda",35,{c:1}),L("goda","geosea",45,{c:1}),L("geosea","husa",5,{c:1}),L("husa","dett",80,{dx:-30,c:1}),L("dett","egil",140,{c:1})],
@@ -2867,11 +2867,11 @@ const ROUTES={
   "d10":[L("self","gull",118,{c:1,via:["Flúðir"]}),L("gull","geys",10),L("geys","fridh",20,{c:1}),L("fridh","silf",55,{dx:8,dy:8,c:1}),L("silf","rvk",50,{dx:-4,dy:-8,c:1})],
   "d11.view.opts.lava":[L("rvk","raufar",30,{c:1}),L("raufar","hvera",15,{c:1}),L("hvera","rvk",40,{c:1}),L("rvk","skyl",10,{c:1}),L("skyl","rvk",10,{c:1})],
   "d11":[L("rvk","skyl",10,{c:1}),L("skyl","rvk",10,{c:1})],
-  "d12":[L("rvk","costco",15,{c:1}),L("costco","kef",50,{hide:1,c:1})]
+  "d12":[L("rvk","fuelk",45,{c:1}),L("fuelk","kef",10,{hide:1,c:1})]
 };
 const days=[
  {d:1,opt:[{id:"hvamm1",k:"hvamm",t:"Hvammsvík Hot Springs 赫瓦姆斯維克潮汐溫泉",add:"約 3 小時（來回車程約 1.5 小時）",d:"Hvalfjörður 峽灣海邊嘅溫泉，部分水池會隨潮汐變化，要網上預約時段。由雷克雅維克開車約 45–50 分鐘。同日已經去藍湖，一般只揀其中一個（例如唔去藍湖就改去呢度）；返程要喺日落（約 20:00）前開完。<a href='https://www.google.com/maps/search/?api=1&query=Hvammsvik+Hot+Springs+Iceland' target='_blank' rel='noopener'>Google Map ↗</a>"}],wx:"藍湖落雨照浸；大風取車後慢慢開；Flybus 班次上 re.is 睇；市區落雨改室內：Perlan、國家博物館。",date:"9/12（日）",stay:"雷克雅維克",legs:ROUTES["d1"],
-  plan:[["07:30–08:15","早餐：Dorcas & Tebe 喺雷克雅維克住處自理；大隊喺飛機上食","m"],["08:00","大隊落機 KEF；過關、攞行李","c"],["09:00","大隊坐 Flybus 去雷克雅維克 BSÍ 巴士站（約 45 分鐘；班次上 re.is 查）","c"],["10:00–10:45","市區附近取車（取車地點待定；2 部；Dorcas & Tebe 直接去取車地點會合）","c"],["10:45–11:15","先去住處放行李（視乎入住時間；未可以入住或寄存，就直接去藍湖，之後先返住處）","c"],["11:15","開車去藍湖（約 50 分鐘）；貴重物品唔好放喺車上顯眼位置","c"],["12:15–12:55","午餐：藍湖 Blue Café 或 Lava 餐廳","m"],["13:00–15:15","藍湖（預約 13:00 時段）","c"],["15:30","開車去 Costco 好市多（Garðabær，順路；約 40 分鐘）","c"],["16:05–16:50","Costco 好市多：買幾日早餐、零食同飲品，順便入油（要會員卡）"],["16:50","開車返雷克雅維克住處（約 15 分鐘）","c"],["17:10","到雷克雅維克住處入住、休息","c"],["19:30","晚餐：住處自己煮或步行可到的餐廳","m"]],
+  plan:[["07:30–08:15","早餐：Dorcas & Tebe 喺雷克雅維克住處自理；大隊喺飛機上食","m"],["08:00","大隊落機 KEF；過關、攞行李","c"],["09:00","大隊坐 Flybus 去雷克雅維克 BSÍ 巴士站（約 45 分鐘；班次上 re.is 查）","c"],["10:00–10:45","市區附近取車（取車地點待定；2 部；Dorcas & Tebe 直接去取車地點會合）","c"],["10:45–11:15","先去住處放行李（視乎入住時間；未可以入住或寄存，就直接去藍湖，之後先返住處）","c"],["11:15","開車去藍湖（約 50 分鐘）；貴重物品唔好放喺車上顯眼位置","c"],["12:15–12:55","午餐：藍湖 Blue Café 或 Lava 餐廳","m"],["13:00–15:15","藍湖（預約 13:00 時段）","c"],["15:30","開車返雷克雅維克住處（約 45 分鐘）","c"],["16:15","到雷克雅維克住處入住、休息；需要早餐、零食就去附近 Bónus／Krónan（星期日營業時間要確認）","c"],["19:30","晚餐：住處自己煮或步行可到的餐廳","m"]],
   notes:[["虛線框係分組或者可選的行程",1]]},
  {d:2,wx:"黃色風警告：54 號公路沿海風大，開車門揸實；Ytri Tunga、布迪爾停短啲。",date:"9/13（一）",stay:"Miðhraun - Lava Resort",arrive:"19:20",legs:ROUTES["d2"],
   plan:[["08:00–09:00","早餐：住處自己解決（用 D1 買定的材料）","m"],["09:30","退房出發，經 Hvalfjörður 海底隧道，沿 1 號轉 54 號公路進入斯奈山半島","c"],["12:00–12:45","Ytri Tunga 海豹沙灘（預估 11:20 潮退 low tide，之後一個鐘內都仲啱）"],["13:00–14:00","午餐：Hjá Góðu Fólki","m"],["14:45–15:30","布迪爾黑教堂：影座落喺金黃秋季苔原同黑色熔岩原之間的木教堂"],["16:20–17:05","因亞爾茲霍爾教堂 Ingjaldshólskirkja（布迪爾開過去約 50 分鐘，要繞過斯奈山冰川）"],["17:35–18:35","草帽山 Kirkjufell 與瀑布"],["19:20","入住 Miðhraun - Lava Resort（4 房 apartment）","c"],["19:45","晚餐：Hlaðan Veitingahús（酒店餐廳）","m"]]},
@@ -2920,7 +2920,7 @@ const days=[
   notes:[["熔岩隧道：11:30 前到接待處報到；地面濕滑著防滑鞋"]]},
  {d:12,wx:"出發前睇 41 號公路天氣；預早 3 小時到機場還車。",date:"9/23（四）",stay:null,legs:ROUTES["d12"],
   opt:[{id:"sun12",sun:1,dt:1,k:"grotta",t:"日出：Grótta 燈塔",add:"約 1 小時",d:"Seltjarnarnes，市中心車程約 15 分鐘，唔使入燈塔；日出估計約 07:15（出發前用 vedur.is 核實），天未光要帶頭燈。",ins:{anchor:/^早餐：雷克雅維克住處/,before:true,at:"06:45–07:45",row:"日出：Grótta 燈塔（Seltjarnarnes，市中心車程約 15 分鐘，唔使入燈塔；天未光要帶頭燈）"}}],
-  plan:[["08:00–09:00","早餐：雷克雅維克住處自理，行李放車上前食","m"],["10:00","退房，行李放車上"],["10:00–11:45","自由活動：市中心逛街、買手信",""],["11:45–12:30","午餐：羊肉熱狗","m"],["13:00","出發去 KEF","c"],["13:25–13:45","Costco 入滿油","c"],["14:35","KEF 還車"],["15:00","辦理登機"],["17:15","起飛","c"]],
+  plan:[["08:00–09:00","早餐：雷克雅維克住處自理，行李放車上前食","m"],["10:00","退房，行李放車上"],["10:00–11:45","自由活動：市中心逛街、買手信",""],["11:45–12:30","午餐：羊肉熱狗","m"],["13:00","出發去 KEF","c"],["13:45–14:00","機場附近油站入滿油（Reykjanesbær 一帶，例如 N1、Orkan；24 小時自助加油要用有 PIN 嘅卡）","c"],["14:35","KEF 還車"],["15:00","辦理登機"],["17:15","起飛","c"]],
   notes:[["還車預留時間驗車"]]}
 ];
 (PRIV.Y||[]).forEach(([d,path,i,row])=>{const day=days.find(x=>x.d===d);let t=day;for(const k of (path||[]))t=t&&t[k];if(t&&t[i]&&t[i][2]==="y"&&!t[i][1])t[i]=row});
@@ -3246,7 +3246,7 @@ function legAdj(raw,d){
 }
 const OLEG={5:[],
   6:[],
-  12:[{rx:/^推薦：哈爾格林姆/,a:"rvk",b:"costco",to:"hallg",m1:10,m2:10},{rx:/^二揀一（推薦）：Perlan/,a:"rvk",b:"costco",to:"perlan",m1:10,m2:10},{rx:/^二揀一（推薦）：Tjörnin/,a:"rvk",b:"costco",to:"tjor",m1:10,m2:10}]};
+  12:[{rx:/^推薦：哈爾格林姆/,a:"rvk",b:"fuelk",to:"hallg",m1:10,m2:45},{rx:/^二揀一（推薦）：Perlan/,a:"rvk",b:"fuelk",to:"perlan",m1:10,m2:45},{rx:/^二揀一（推薦）：Tjörnin/,a:"rvk",b:"fuelk",to:"tjor",m1:10,m2:45}]};
 const R=day0=>legAdj(day0,R1(day0));
 const R1=day0=>{const d=R0(day0),x=day0.v?((scen==="ok"&&viewOpt(day0))||day0.v[scen]):viewOpt(day0),firmPl=x&&x.plan?x.plan:(day0.real?day0.real.plan:day0.plan),toldPl=x&&x.plan?x.plan:day0.plan;
   const fi=depI(firmPl),ti=depI(toldPl);if(fi<0||ti<0)return d;const firm=firmPl[fi][0],told=toT(Math.min(toM(toldPl[ti][0]),toM(firm)-30));
