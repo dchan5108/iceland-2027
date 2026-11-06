@@ -2558,6 +2558,13 @@ article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:
  .sched.rich>.a[data-sn]::before{content:""!important;width:10px!important;height:10px!important;left:-6px!important;margin-top:0!important}
 }
 .sched.rich > .a.nogpin .tl-card > .tl-h{padding-right:40px!important}
+/* 登入掣（未登入先見到）：搜尋掣左邊 */
+.hlogin{position:absolute;top:14px;right:62px;z-index:46;height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--card);color:var(--fg);font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 0 0 .5px var(--line)}
+.hlogin:hover{background:var(--fill)}
+.hero.compact .hlogin{top:4px}
+@media (max-width:819px){.hero:has(.hlogin) h1{max-width:calc(100% - 150px)!important}}
+.hero:has(#tools) .hlogin{right:124px}
+@media (max-width:819px){.hero:has(#tools):has(.hlogin) h1{max-width:calc(100% - 190px)!important}}
 </style>
 
 </head>
@@ -2839,11 +2846,11 @@ const L=(a,b,m,o={})=>({a,b,m,...o});
 /* plan rows: [time, activity, flag]  flag: "m" meal, "c" changed.  Days 9 and 10 have two versions: ok = D8 hike went ahead, redo = D8 cancelled and redone on D9 */
 const ROUTES={
   "d1":[L("kef","rvk",45,{ride:"Flybus 機場巴士",c:1}),L("rvk","bl",45,{c:1}),L("bl","costco",40,{c:1}),L("costco","rvk",15,{c:1})],
-  "d2":[L("rvk","ytri",150,{c:1,via:["Hvalfjörður 隧道","博爾加內斯"]}),L("ytri","budir",60,{c:1,via:["Hjá Góðu Fólki（午餐）"]}),L("budir","ingj",50,{c:1,via:["Djúpalónssandur"]}),L("ingj","kirk",35,{dy:-16}),L("kirk","midh",45,{c:1,via:["54、56 號公路"]})],
+  "d2":[L("rvk","ytri",150,{c:1,via:["Hvalfjörður 隧道","博爾加內斯"]}),L("ytri","budir",60,{c:1,via:["Hjá Góðu Fólki（午餐）"]}),L("budir","ingj",56,{c:1,via:["Djúpalónssandur"]}),L("ingj","kirk",35,{dy:-16}),L("kirk","midh",45,{c:1,via:["54、56 號公路"]})],
   "d3":[L("midh","borg",60,{c:1,via:["54 號公路"]}),L("borg","kolu",115,{c:1}),L("kolu","akur",160,{c:1})],
   "d4.view.opts.nowhale":[L("akur","goda",35,{c:1}),L("goda","geosea",45,{c:1}),L("geosea","husa",5,{c:1}),L("husa","dett",80,{dx:-30,c:1}),L("dett","egil",140,{c:1})],
-  "d4":[L("akur","husa",70,{dx:-14,dy:-6,c:1}),L("husa","grjo",45,{c:1}),L("grjo","hver",10,{c:1}),L("hver","egil",135,{c:1})],
-  "d5.view.opts.nob":[L("egil","fask",45,{c:1}),L("fask","djst",90,{c:1}),L("djst","hofn",90,{c:1})],
+  "d4":[L("akur","husa",70,{dx:-14,dy:-6,c:1}),L("husa","grjo",54,{c:1}),L("grjo","hver",20,{c:1}),L("hver","egil",148,{c:1})],
+  "d5.view.opts.nob":[L("egil","fask",52,{c:1}),L("fask","djst",90,{c:1}),L("djst","hofn",90,{c:1})],
   "d5":[L("egil","seyd",30,{c:1}),L("seyd","egil",30,{c:1}),L("egil","djst",135,{c:1,via:["Fáskrúðsfjörður"]}),L("djst","hofn",90,{c:1})],
   "d6.view.opts.sunrise":[L("hofn","vest",25,{c:1}),L("vest","jok",70,{c:1}),L("jok","jks",5,{c:1})],
   "d6":[L("hofn","jok",55,{c:1}),L("jok","vest",70,{c:1}),L("vest","jks",75,{c:1})],
@@ -2855,7 +2862,7 @@ const ROUTES={
   "d8.v.ok":[L("hjok","fjall",20,{c:1}),L("fjall","skaf",40,{c:1}),L("skaf","fjad",70,{c:1}),L("fjad","vik",60,{c:1})],
   "d8.v.redo":[L("hjok","skaf",60,{c:1}),L("skaf","vik",120,{c:1})],
   "d9":[L("vik","reyn",15,{c:1}),L("reyn","skog",35,{c:1}),L("skog","skal",20,{c:1}),L("skal","selj",15,{c:1}),L("selj","self",25,{c:1})],
-  "d10":[L("self","gull",110,{c:1,via:["Flúðir"]}),L("gull","geys",10),L("geys","fridh",20,{c:1}),L("fridh","silf",55,{dx:8,dy:8,c:1}),L("silf","rvk",50,{dx:-4,dy:-8,c:1})],
+  "d10":[L("self","gull",118,{c:1,via:["Flúðir"]}),L("gull","geys",10),L("geys","fridh",20,{c:1}),L("fridh","silf",55,{dx:8,dy:8,c:1}),L("silf","rvk",50,{dx:-4,dy:-8,c:1})],
   "d11":[L("rvk","skyl",10,{c:1}),L("skyl","rvk",10,{c:1})],
   "d12":[L("rvk","costco",15,{c:1}),L("costco","kef",50,{hide:1,c:1})]
 };
@@ -2949,7 +2956,7 @@ window.addEventListener("hashchange",()=>{const h=location.hash.replace("#","");
 const DTO="只限 Dorcas & Tebe";
 /* ---- optional shared sync through a Google Sheet + Apps Script web app (set up under ⋯ 工具) ----
    synced: booking ticks, free-cancel dates, pre-departure checklist, emergency numbers, budget (incl. who paid) */
-const SYNC={user:store.get("iceland-sync-user")||"",pass:store.get("iceland-sync-pass")||"",url:"",ready:0,boot:1};SYNC.url=(!PV&&SYNC.user&&SYNC.pass)?CONTENT_URL:"";setTimeout(()=>{SYNC.boot=0},0);
+const SYNC={user:store.get("iceland-sync-user")||"",pass:store.get("iceland-sync-pass")||"",url:"",ready:0,boot:1};/* 共用同步已取消（2026-11-06）：資料只存喺每部機。要重開就改返做 (!PV&&SYNC.user&&SYNC.pass)?CONTENT_URL:"" */SYNC.url="";setTimeout(()=>{SYNC.boot=0},0);
 const SYNCRX=/^iceland-(custom-d-?\d+|bkc|task|bcancel|pre|emer|pack|edit|budget-v\d+|edit-d\d+|edit-base-d\d+|shift-d-?\d+|edit-log-[\w-]+|stayinfo-\d+|cf|recp|upts|devnames|tide-\d+|txt-(notes-d\d+|tip-[\w%.-]+|sp-\w+|opt-[\w-]+|rec-d\d+))$/;
 let SYNCT={};try{SYNCT=JSON.parse(localStorage.getItem("iceland-sync-t")||"{}")}catch(e){}
 const syncQ=new Set();let syncTm=null,SYNCST={s:"",m:""};
@@ -3093,7 +3100,7 @@ function grpHead(a,i){const f=x=>!!(x.food||x.lunch||x.meal);const o=a[i],mixed=
   if(mixed&&(i===0||f(o)!==f(a[i-1])))h+=`<div class="sub3">${f(o)?"美食":"景點"}</div>`;
   if(f(o)&&o.grp&&(i===0||!f(a[i-1])||a[i-1].grp!==o.grp))h+=`<div class="grp">${o.grp}</div>`;
   return h}
-function privHTML(){return `<h4>私人資料（H0–H5、D0、機票等）</h4><p class="rhint">${HASPRIV?"已載入呢部機。":"未載入：撳標題下面嘅「登入」。"}私人資料唔會放喺公開網頁。</p><label class="mini privimp">（後備）匯入私人資料檔<input type="file" id="privfile" accept=".json,application/json" hidden></label> <span id="privmsg" class="rhint"></span>`}
+function privHTML(){return `<h4>私人資料（H0–H5、D0、機票等）</h4><p class="rhint">${HASPRIV?"已載入呢部機。":"未載入：撳右上角「登入」。"}私人資料唔會放喺公開網頁。</p><label class="mini privimp">（後備）匯入私人資料檔<input type="file" id="privfile" accept=".json,application/json" hidden></label> <span id="privmsg" class="rhint"></span>`}
 function visHTML(){
   return `<h4>開啟記錄</h4><p class="rhint">只記隨機代號、裝置、版本同時間；終極管理者版唔記。</p><div class="row"><button type="button" class="mini" id="vis-load">睇開啟記錄</button></div><div id="vis-out"></div>`}
 
@@ -3112,8 +3119,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   d.querySelector("#rcp").textContent=stop?"已停止":`完成：${legs.length} 段。紅色＝同現時相差 10 分鐘或以上。`});
 function toolsHTML(){return `<details class="tools" id="tools"><summary aria-label="工具" title="工具"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="vh">工具</span></summary><div class="tmenu">${DT?`<button type="button" class="mini" id="rtcheck">重新計車程（實際路線）</button>`:""}${DT?privHTML():""}${OWNER?visHTML():""}${DT?edBackupHTML():""}
   <h4>預覽其他人睇到嘅版本（只供睇）</h4><div class="row"><a class="mini" href="#dt5x-pub">公開版</a><a class="mini" href="#dt5x-real">真實版</a></div>
-  <h4>共用同步（Google Sheet）</h4><span class="syncst ${SYNCST.s}">${SYNC.url?(SYNCST.m||"已設定"):"未設定：預訂剔號、取消日期、預算只存喺呢部機"}</span>
-  <div class="row">${SYNC.url?`<button type="button" class="mini" id="sy-now">而家同步</button>`:""}${ROLE?`<button type="button" class="mini" id="sy-off">登出</button>`:""}<button type="button" class="mini" id="sy-help">點樣設定？</button></div>
+  <h4>帳戶</h4><span class="syncst">資料只存喺呢部機；要搬去另一部機，用下面「匯出／匯入」</span>
+  ${ROLE?`<div class="row"><button type="button" class="mini" id="sy-off">登出</button></div>`:""}
   <h4>備份呢部機嘅資料</h4><div class="row"><button type="button" class="mini" id="bk-exp">匯出</button><label class="mini" style="cursor:pointer">匯入<input type="file" id="bk-imp" accept=".json,application/json" hidden></label></div></div></details>`}
 document.addEventListener("click",e=>{const t=document.getElementById("tools");if(t&&t.open&&!t.contains(e.target))t.open=false});
 document.addEventListener("keydown",e=>{const t=document.getElementById("tools");if(e.key==="Escape"&&t&&t.open)t.open=false});
@@ -3150,7 +3157,7 @@ function syncHelp(){const d=document.createElement("dialog");d.className="syhelp
    <li>選單「擴充功能 → Apps Script」，刪走原本內容，貼上下面程式碼；儲存。</li>
       <li>左邊「檔案 ＋ → 指令碼」新增 <code>private</code>，貼上 private.gs 內容（私人資料，唔會公開）；儲存。</li>
    <li>右上角「部署 → 新增部署作業」→ 類型揀「網頁應用程式」；執行身分揀「我」；存取權揀「所有人」→ 部署，跟住授權。</li>
-   <li>撳標題下面嘅「登入」，用 private.gs 入面嘅帳戶登入：管理者帳戶 → 管理者版；終極管理者帳戶 → 終極管理者版（部機會記住）。</li>
+   <li>撳右上角「登入」，用 private.gs 入面嘅帳戶登入：管理者帳戶 → 管理者版；終極管理者帳戶 → 終極管理者版（部機會記住）。</li>
    <li>唔登入都可以用網址 ?dt5x 開管理者版，但冇私人資料、冇共用同步。</li></ol>
    <p class="bnote">之後改程式碼要「管理部署作業 → 編輯 → 新版本」先生效。資料存喺你自己嘅 Google Sheet；冇密碼嘅人讀唔到。</p>
    <p class="bnote">${escA(GAS_CODE)}</p>
@@ -3171,7 +3178,7 @@ document.addEventListener("change",e=>{if(e.target.id!=="bk-imp"||!e.target.file
 setTimeout(()=>{if(!SHARED)return;const bn=document.createElement("div");bn.className="pvbar on";bn.innerHTML=`<svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg> 你打開咗一個分享嘅行程方案（只供睇）　<a href="#" id="shapply">套用到我部機</a><a href="${location.pathname}">唔要，睇返我嘅</a>`;
   document.querySelector("h1").insertAdjacentElement("afterend",bn);document.getElementById("shapply").addEventListener("click",ev=>{ev.preventDefault();if(!confirm("用呢個方案取代你部機嘅調整？"))return;EDITS=SHARED;store.set("iceland-edit",JSON.stringify(EDITS));location.href=location.pathname})},0);try{const vb=document.getElementById("vbadge");vb.textContent=(OWNER?"終極管理者版":DT?"管理者版":REAL?"真實版":PV?"公開版":"")+(PV?"（預覽）":"");if(!vb.textContent)vb.remove();
   try{const msg=sessionStorage.getItem("iceland-login-msg");if(msg){setTimeout(()=>{try{sessionStorage.removeItem("iceland-login-msg")}catch(e){}},4000);const n=document.createElement("p");n.className="loginmsg";n.setAttribute("role","status");n.textContent=msg;const sub=document.querySelector(".hero .sub");if(sub)sub.insertAdjacentElement("afterend",n);setTimeout(()=>n.remove(),6000)}}catch(e){}
-  if(!ROLE&&!PV){const sub=document.querySelector(".hero .sub");if(sub){const lb=document.createElement("button");lb.type="button";lb.className="loginbtn";lb.textContent="登入";lb.onclick=loginOpen;sub.appendChild(lb)}}
+  /* 登入掣：放喺標題右上角（搜尋掣隔籬），每頁、手機電腦都見到 */if(!ROLE&&!PV){const hs=document.getElementById("hsearch");if(hs){const lb=document.createElement("button");lb.type="button";lb.className="hlogin";lb.textContent="登入";lb.onclick=loginOpen;hs.parentNode.insertBefore(lb,hs)}}
   if(DT||PV){const b=document.createElement("div");b.className="pvbar"+(PV?" on":"");
     if(PV){b.innerHTML=`👀 你而家預覽緊「${PV==="pub"?"公開版":"真實版"}」：只供睇，唔會儲存任何改動　<a href="${location.pathname}">返回${ROLE==="owner"?"終極管理者版":"管理者版"}</a><a href="#dt5x-${PV==="pub"?"real":"pub"}">睇${PV==="pub"?"真實版":"公開版"}</a>`;document.querySelector("h1").insertAdjacentElement("afterend",b)}
     else setTimeout(()=>{b.innerHTML=toolsHTML();document.querySelector("h1").insertAdjacentElement("afterend",b)},0)}}catch(e){}
@@ -3847,7 +3854,7 @@ function richRows(day){
   if(DT){const sr=dtSunrise(day);if(sr){let at=bodyA.length;for(let q=0;q<plan.length;q++){const m0=startMin(plan[q][0]);if(m0!=null&&m0>=sr.m){at=q;break}}bodyA.splice(at,0,sr.h)}}
   const body=bodyA.join("");
   const isOn=(t,a,f)=>isConf(day.d,a,f)||!!CF[cfKey(day.d,t,a)]||!!SHCF[cfKey(day.d,t,a)];const PL=plan.filter((r,i)=>!isConn(i)&&!isDrv(r[1])),nFix=PL.filter(([t,a,f])=>isConf(day.d,a,f)||!!SHCF[cfKey(day.d,t,a)]).length,nOn=PL.filter(([t,a,f])=>isOn(t,a,f)).length,showCf=DT||nFix;
-  return `${KBLG}${false&&showCf?`<div class="cfbar"><span class="cfc">已確認 <b>${nOn}</b> / ${PL.length}</span>${DT?`<span>撳圓圈確認（會同步畀大家）</span>`:`<span>綠色 ✓ = 已確認</span>`}</div>`:""}<div class="sched rich">${body}</div>${left.length?eatList(left):""}`;
+  return `${KBLG}${false&&showCf?`<div class="cfbar"><span class="cfc">已確認 <b>${nOn}</b> / ${PL.length}</span>${DT?`<span>撳圓圈確認</span>`:`<span>綠色 ✓ = 已確認</span>`}</div>`:""}<div class="sched rich">${body}</div>${left.length?eatList(left):""}`;
 }
 const rows=p=>`<div class="sched">${EP(p).map(([t,a,f])=>{const kd=kindOf(t,a,f),kb="";return `<span class="t${TAGS[f]?" y":""}">${t}</span><span class="a${f?" "+f:""}${f==="n"||f==="w"||f==="g"?" y":""}">${TAGS[f]?`<span class="ytag">${TAGS[f]}</span>`:""}${kb}${a}</span>`}).join("")}</div>`;
 /* D0 (Dorcas & Tebe): picked recommendations become the 10:00–18:00 timetable; picks saved on this device */
@@ -3912,7 +3919,7 @@ function tideD6(raw,day){
     return {plan:rows,arrive:S(ci)}}
   return warn(`退潮 ${v} 太遲，同獨木舟同日落撞，揀「一般時間」（冇倒影）`)}
 function tideH(raw){if(raw.d!==6||!DT)return "";const v=String(store.get("iceland-tide-6")||"");/* 管理者：填咗就取代預計時間 */
-  return `<p class="rhint">Stokksnes 退潮時間（9/17；唔填就用預計 ${TIDE_EST}）：<input type="time" data-tide="6" value="${escA(v)}" aria-label="Stokksnes 退潮時間"> <small>出發前大約一個月喺 tide-forecast.com（Hornafjörður）查；網站時間係 GMT，即係冰島時間。會同步俾其他管理者。</small></p>`}
+  return `<p class="rhint">Stokksnes 退潮時間（9/17；唔填就用預計 ${TIDE_EST}）：<input type="time" data-tide="6" value="${escA(v)}" aria-label="Stokksnes 退潮時間"> <small>出發前大約一個月喺 tide-forecast.com（Hornafjörður）查；網站時間係 GMT，即係冰島時間。只存喺呢部機。</small></p>`}
 document.addEventListener("change",e=>{const c=e.target;if(!c.dataset||!c.dataset.tide)return;store.set("iceland-tide-"+c.dataset.tide,c.value||"");const y=window.scrollY;drawMap();renderPanel();dim();try{window.scrollTo(0,y)}catch(err){}});
 function choicePlan(raw,day){
   const id=cPicked(raw),o=DT&&raw.choice&&(!raw.choice.onlyView||viewId(raw)===raw.choice.onlyView)&&raw.choice.opts.find(x=>x.id===id);if(!o)return day;
@@ -5227,7 +5234,7 @@ if(STALE){(async()=>{let ok=false;try{if(navigator.serviceWorker){const rs=await
 try{if(!STALE&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 try{if(/github\.io$/.test(location.hostname))$("kmlp").hidden=false}catch(e){}
 try{$("upd").hidden=!OWNER;mapHint()}catch(e){}
-try{if(DT&&!HASPRIV){const p=document.createElement("p");p.className="privwarn";p.textContent="撳標題下面嘅「登入」先會顯示 H0–H5、D0、機票等私人資料。";const sub=document.querySelector(".hero .sub");if(sub)sub.insertAdjacentElement("afterend",p)}}catch(e){}
+try{if(DT&&!HASPRIV){const p=document.createElement("p");p.className="privwarn";p.textContent="撳右上角「登入」先會顯示 H0–H5、D0、機票等私人資料。";const sub=document.querySelector(".hero .sub");if(sub)sub.insertAdjacentElement("afterend",p)}}catch(e){}
 document.addEventListener("change",e=>{const f=e.target;if(!f||f.id!=="privfile"||!f.files||!f.files[0])return;const msg=$("privmsg");const rd=new FileReader();
   rd.onload=()=>{try{const t=String(rd.result);const o=JSON.parse(t);if(!o||!o.PRE)throw new Error("format");const N=40000;let i=0;for(;i*N<t.length;i++)store.set("iceland-priv-"+i,t.slice(i*N,(i+1)*N));for(let j=i;j<i+10;j++){if(store.get("iceland-priv-"+j)!=null)store.set("iceland-priv-"+j,"")}
     if(msg)msg.textContent="已匯入，重新載入中…";setTimeout(()=>location.reload(),SYNC&&SYNC.url?2500:300)}catch(err){if(msg)msg.textContent="讀唔到呢個檔（唔係私人資料檔）"}};rd.readAsText(f.files[0])});
