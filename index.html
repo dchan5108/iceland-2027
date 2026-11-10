@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="冰島 2027">
@@ -14,6 +14,10 @@
 #prep-docs .pdocs{margin:0 0 14px}
 .pdocs>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:16px}.pdocs>summary::-webkit-details-marker{display:none}
 .pdocs>summary::after{content:"›";margin-left:auto;font-size:22px;line-height:1;color:var(--muted,#5b6470);transition:transform .15s}.pdocs[open]>summary::after{transform:rotate(90deg)}
+#prep,#today{touch-action:manipulation}
+.tsl{font-size:12.5px;font-weight:600;color:var(--muted,#5b6470);margin-right:4px}
+.tt .tk.tkt{font-size:12.5px}
+.tnav{width:40px;min-height:40px;padding:0!important;justify-content:center}.tnav svg{width:18px;height:18px;fill:#fff;transform:rotate(45deg)}
 .pdn{font-size:13px;color:var(--muted,#5b6470);font-weight:600}.pdocs .dseg{margin:12px 0 4px}
 #bookp h3.bkcol{cursor:pointer;user-select:none;padding:10px 0;border-bottom:1px solid var(--line,#e6e8eb);margin:0}
 #bookp h3.bkcol::after{content:"›";margin-left:auto;font-size:22px;line-height:1;color:var(--muted,#5b6470);transition:transform .15s;order:2}
@@ -4889,7 +4893,7 @@ document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.datas
 function bkProg(){const all=taskAll().map(t=>tStat(t).s),c=k=>all.filter(x=>x===k).length,ok=c("done")+c("na");
   document.querySelectorAll("#bookp .bkc").forEach(e=>{const xs=[...e.closest("h3").nextElementSibling.querySelectorAll("li[data-ts]")];e.textContent=TKF==="all"?`${xs.filter(x=>/done|na/.test(x.dataset.ts)).length}/${xs.length}`:`${xs.length} 項`});
   const t=$("bkprog");if(t)t.innerHTML=`已完成 <b>${ok}</b> / ${all.length}<div class="bkbar"><i style="width:${all.length?Math.round(ok/all.length*100):0}%"></i></div>`;
-  const f=$("tkf");if(f)f.innerHTML=[["all","全部",all.length],["todo","未訂／未做",c("todo")],["recheck","要再確認",c("recheck")],["done","已訂／已做",c("done")],["stay","只睇住宿",taskAll().filter(t=>/^(stay|dtn)$/.test(t.kind)).length]].map(([k,l,n])=>`<button type="button" data-tkf="${k}" aria-pressed="${TKF===k}" class="tkf-${k}">${l}<b>${n}</b></button>`).join("");
+  const f=$("tkf");if(f)f.innerHTML=[["all","全部",all.length],["todo","未訂／未做",c("todo")],["done","已訂／已做",c("done")],["stay","只睇住宿",taskAll().filter(t=>/^(stay|dtn)$/.test(t.kind)).length]].map(([k,l,n])=>`<button type="button" data-tkf="${k}" aria-pressed="${TKF===k}" class="tkf-${k}">${l}<b>${n}</b></button>`).join("");
   if(typeof prepDash==="function")try{prepDash()}catch(e){}}
 /* 改狀態：同時更新舊剔格（BKC／PREK），等其他功能照用 */
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.task;if(!id)return;const v=e.target.value,on=v==="done"||v==="recheck";
@@ -5394,8 +5398,13 @@ DOCX.mode="date";DOCX.popen=false;
 const bkTog=h=>{const ul=h.nextElementSibling;if(!ul)return;const op=ul.hidden;ul.hidden=!op;h.setAttribute("aria-expanded",String(op));const g=h.dataset.g;if(op)BKOPEN.add(g);else BKOPEN.delete(g)};
 document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("#bookp h3.bkcol");if(h)bkTog(h)});
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const h=e.target.closest&&e.target.closest("#bookp h3.bkcol");if(h){e.preventDefault();bkTog(h)}});
-DOCX.prep=()=>{const box=$("prep-docs");if(!box)return;if(!DOCX.all().length){box.innerHTML="";return}
-  box.innerHTML=`<details class="tcard pdocs"${DOCX.popen?" open":""}><summary class="noen"><b>🎫 票券及文件</b><span class="pdn">${DOCX.all().length} 張</span></summary><div class="dseg">${[["date","按日期"],["type","按類型"]].map(([k,l])=>`<button type="button" data-dm="${k}" aria-pressed="${DOCX.mode===k}">${l}</button>`).join("")}</div>${DOCX.listH(DOCX.mode)}</details>`;
+DOCX.forTask=n=>DOCX.all().filter(x=>{try{return x.tk&&new RegExp(x.tk,"i").test(n)}catch(e){return false}});
+DOCX.taskMark=()=>{document.querySelectorAll("#bookp li[data-tid]").forEach(li=>{const n=li.querySelector(".bkn");if(!n||li.querySelector(".docb"))return;const ds=DOCX.forTask(n.textContent.trim());if(ds.length)n.insertAdjacentHTML("afterend",DOCX.clip(ds,"inl"))})};
+renderGuide=(f=>function(){const r=f.apply(this,arguments);try{DOCX.taskMark()}catch(e){}return r})(renderGuide);
+DOCX.prep=()=>{const box=$("prep-docs");if(!box)return;try{DOCX.taskMark()}catch(e){}
+  /* 票券已經跟住對應任務顯示（📎）；配對唔到任務嘅先喺度列出 */
+  const left=DOCX.all().filter(x=>!x.tk);if(!left.length){box.innerHTML="";return}
+  box.innerHTML=`<details class="tcard pdocs"${DOCX.popen?" open":""}><summary class="noen"><b>🎫 票券及文件</b><span class="pdn">${left.length} 張</span></summary>${left.map(DOCX.item).join("")}</details>`;
   box.querySelector("details").addEventListener("toggle",e=>{DOCX.popen=e.target.open});
   box.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{DOCX.mode=b.dataset.dm;DOCX.prep()})};
 renderPrep=(f=>function(){const r=f.apply(this,arguments);try{DOCX.prep()}catch(e){}return r})(renderPrep);
@@ -5414,8 +5423,8 @@ const TODAY={d:null,docMode:"date",
   tiles(raw,day){const E=DOCX.esc,k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null),p=pts[k];
     const st=STAYS.find(x=>new RegExp("（D"+raw.d+"）").test(x[0])),sd=DOCX.all().filter(x=>x.type==="住宿"&&x.d===raw.d),stay=raw.stay||(st?st[1]:"");
     const stayT=stay?`<div class="tt tstay"><div class="tk noen" aria-label="今晚住">🏠</div><div class="tv">${E(stay)}${DOCX.clip(sd)}</div>${sd[0]&&sd[0].ref?`<small class="noen">訂位編號 ${E(sd[0].ref)}</small>`:""}</div>`:"";
-    const sun=p?`<div class="tt"><div class="tv tnum tsun noen" aria-label="日出同日落"><span>🌅 ${sunAt(254+raw.d,p[2],p[1],1)}</span><span class="tset">🌇 ${sunAt(254+raw.d,p[2],p[1],0)}</span></div></div>`:"";
-    const wx=`<div class="tt"><div class="tk noen" aria-label="天氣">🌤️</div><div class="tv" id="twx">⏳</div><small id="twxs" class="noen">出發前 16 日內先有預報</small></div>`;
+    const sun=p?`<div class="tt"><div class="tv tnum tsun noen"><span><small class="tsl">日出</small> ${sunAt(254+raw.d,p[2],p[1],1)}</span><span class="tset"><small class="tsl">日落</small> ${sunAt(254+raw.d,p[2],p[1],0)}</span></div></div>`:"";
+    const wx=`<div class="tt"><div class="tk noen tkt">天氣預報</div><div class="tv" id="twx">⏳</div><small id="twxs" class="noen">出發前 16 日內先有預報</small></div>`;
     return `<div class="tgrid2">${stayT}${wx}${sun}</div>`},
   wx(raw,day){const k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null);if(!k||!pts[k])return;
     const date=new Date(Date.UTC(2027,8,11+raw.d)).toISOString().slice(0,10),diff=(Date.parse(date)-nowIS())/864e5;if(diff>15||diff<-1)return;
@@ -5425,7 +5434,7 @@ const TODAY={d:null,docMode:"date",
     return pl.map((r,i)=>{const t=String(r[0]||""),a=cl(r[1]);if(!a)return "";const k=K[i],drv=isDrv(a)||/^(前往|開車|開去|出發|退房出發|返回)/.test(a)&&r[2]==="c"&&!/[–-]/.test(t);
       if(drv)return `<li class="tdrv"><span class="tt0">${E0(t)}</span><span>🚗 ${E0(a.replace(/<[^>]*>/g,"").split("；")[0].slice(0,60))}</span></li>`;
       const nu=k&&r[2]!=="m"?TODAY.navUrl(k):"",ds=DOCX.match(a);
-      return `<li class="${r[2]==="m"?"tmeal":""}"><span class="tt0">${E0(t)}</span><span class="tnm">${r[2]==="m"?"🍽️ ":""}${E0(TODAY.title(a))}${DOCX.clip(ds)}</span>${nu?`<a class="tnav noen" href="${nu}" target="_blank" rel="noopener" aria-label="導航">📍 導航</a>`:""}</li>`}).join("")},
+      return `<li class="${r[2]==="m"?"tmeal":""}"><span class="tt0">${E0(t)}</span><span class="tnm">${r[2]==="m"?"🍽️ ":""}${E0(TODAY.title(a))}${DOCX.clip(ds)}</span>${nu?`<a class="tnav noen" href="${nu}" target="_blank" rel="noopener" aria-label="導航" title="導航"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7 18-7-4-7 4z"/></svg></a>`:""}</li>`}).join("")},
   render(){const box=$("today");if(!box)return;const L=TODAY.ids();if(TODAY.d==null||!L.includes(TODAY.d))TODAY.d=TODAY.start();const raw=days.find(x=>x.d===TODAY.d);if(!raw){box.innerHTML="";return}
     const day=TODAY.dayOf(raw),i=L.indexOf(TODAY.d),ru=TODAY.routeUrl(day),E=DOCX.esc;
     const dt=new Date(Date.UTC(2027,8,11+raw.d)),wd="日一二三四五六"[dt.getUTCDay()],td=(()=>{try{return todayDay()}catch(e){return null}})();
