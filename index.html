@@ -2741,6 +2741,9 @@ article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:
 .daynav{display:flex!important;align-items:center;justify-content:space-between;gap:8px;background:transparent!important;padding:0!important;box-shadow:none!important}
 .daynav button{min-height:40px;padding:0 14px!important;border-radius:999px!important;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--fg)!important;font:inherit;font-size:var(--fs-meta)!important;font-weight:600!important;cursor:pointer}
 .daynav button:disabled,.daynav button[hidden]{visibility:hidden}
+
+.tall{display:block;width:100%;margin-top:10px;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--route);font:inherit;font-weight:700;cursor:pointer}
+.tlist li+li{opacity:.75}
 </style>
 
 </head>
@@ -2914,7 +2917,8 @@ function applyPlan(days,rows){if(!rows||!rows.length)return;rows.forEach(r=>{con
 function __start(OV){
 const $=id=>document.getElementById(id);
 /* English names after Chinese place names (added to the page text as it renders) */
-const ENN=[["哈爾格林姆大教堂","Hallgrímskirkja"],["獨木舟","Kayaking"],["冰川健行","Glacier hike"],["高地徒步","Highland hike"],["賞鯨","Whale watching"],["小龍蝦","Langoustine"],["騎馬","Horse riding"],["浮潛","Snorkelling"],["日出","Sunrise"],["日落","Sunset"],["熱狗","Hot dog"],["火山內部","Þríhnúkagígur"],["地熱海灘","Nauthólsvík"],["番茄溫室","Friðheimar"],["書店酒吧","Hús máls og menningar"],["草皮教堂","Hofskirkja"],["米湖天然溫泉","Mývatn Nature Baths"],["埃爾德熔岩原","Eldhraun"],["雷尼斯黑沙灘","Reynisfjara"],["布迪爾黑教堂","Búðakirkja"],["格倫達菲厄澤","Grundarfjörður"],["埃伊爾斯塔濟","Egilsstaðir"],["斯科加爾瀑布","Skógafoss"],["水簾洞瀑布","Seljalandsfoss"],["草帽山瀑布","Kirkjufellsfoss"],["雷克雅維克","Reykjavík"],["博爾加內斯","Borgarnes"],["斯卡夫塔山","Skaftafell"],["小冰河湖","Fjallsárlón"],["眾神瀑布","Goðafoss"],["黛提瀑布","Dettifoss"],["黃金瀑布","Gullfoss"],["鑽石沙灘","Diamond Beach"],["羽毛峽谷","Fjaðrárgljúfur"],["藍色教堂","Blue Church"],["東部峽灣","East Fjords"],["胡薩維克","Húsavík"],["塞爾福斯","Selfoss"],["阿克雷里","Akureyri"],["迪霍拉里","Dyrhólaey"],["草帽山","Kirkjufell"],["西角山","Vestrahorn"],["蝙蝠山","Vestrahorn"],["滑板公路","Walter Mitty Road"],["冰河湖","Jökulsárlón"],["間歇泉","Geysir"],["彩虹街","Rainbow Street"],["黑瀑布","Svartifoss"],["藍湖","Blue Lagoon"],["赫本","Höfn"],["米湖","Mývatn"],["維克","Vík"]];
+/* 只放地方名（路牌、導航用得着）；活動同普通字唔再自動加英文，免得每行太長 */
+const ENN=[["哈爾格林姆大教堂","Hallgrímskirkja"],["火山內部","Þríhnúkagígur"],["地熱海灘","Nauthólsvík"],["番茄溫室","Friðheimar"],["書店酒吧","Hús máls og menningar"],["草皮教堂","Hofskirkja"],["米湖天然溫泉","Mývatn Nature Baths"],["埃爾德熔岩原","Eldhraun"],["雷尼斯黑沙灘","Reynisfjara"],["布迪爾黑教堂","Búðakirkja"],["格倫達菲厄澤","Grundarfjörður"],["埃伊爾斯塔濟","Egilsstaðir"],["斯科加爾瀑布","Skógafoss"],["水簾洞瀑布","Seljalandsfoss"],["草帽山瀑布","Kirkjufellsfoss"],["雷克雅維克","Reykjavík"],["博爾加內斯","Borgarnes"],["斯卡夫塔山","Skaftafell"],["小冰河湖","Fjallsárlón"],["眾神瀑布","Goðafoss"],["黛提瀑布","Dettifoss"],["黃金瀑布","Gullfoss"],["鑽石沙灘","Diamond Beach"],["羽毛峽谷","Fjaðrárgljúfur"],["藍色教堂","Blue Church"],["東部峽灣","East Fjords"],["胡薩維克","Húsavík"],["塞爾福斯","Selfoss"],["阿克雷里","Akureyri"],["迪霍拉里","Dyrhólaey"],["草帽山","Kirkjufell"],["西角山","Vestrahorn"],["蝙蝠山","Vestrahorn"],["滑板公路","Walter Mitty Road"],["冰河湖","Jökulsárlón"],["間歇泉","Geysir"],["彩虹街","Rainbow Street"],["黑瀑布","Svartifoss"],["藍湖","Blue Lagoon"],["赫本","Höfn"],["米湖","Mývatn"],["維克","Vík"]];
 const ESC=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 /* 中文名 → 「English 中文」：附近已經有英文就唔再加；「中文 English」或者「中文（English）」會調轉 */
 const ENP=ENN.map(([c,e])=>{const P=(c==="冰河湖"?"(?<!小)":c==="維克"?"(?<![薩雅])":"")+ESC(c)+(c==="米湖"?"(?!溫泉|天然)":c==="草帽山"?"(?!瀑布)":"");
@@ -3368,7 +3372,7 @@ setTimeout(()=>{if(!SHARED)return;const bn=document.createElement("div");bn.clas
 const PRE=(PRIV.PRE||[]);
 if(DT){days.unshift(...PRE);const v=+(store.get("iceland-day2")??ALL);if(days.some(x=>x.d===v))sel=v}
 else{const i0=days.findIndex(x=>x.d===0);if(i0>=0)days.splice(i0,1);if(!days.some(x=>x.d===sel))sel=ALL}
-const dLab=d=>d===-5?"H0":d===-4?"H1–H5":d<0?(days.find(x=>x.d===d)||{date:""}).date.replace(/（[^）]*）/g,"").replace(/\s/g,""):`D${d}`;
+const dLab=d=>d===-5?"H0":d===-4?"徒步":d<0?(days.find(x=>x.d===d)||{date:""}).date.replace(/（[^）]*）/g,"").replace(/\s/g,""):`D${d}`;
 const shiftClock=s=>!OFS?s:s.replace(/(\d{1,2}):(\d{2})/g,(m,h,mi)=>{let t=+h*60+ +mi-OFS;if(t<0)t+=1440;return `${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`});
 const shiftBook=s=>!OFS?s:s.replace(/(預約(?:約)? ?)(\d{1,2}:\d{2})/g,(m,p,t)=>p+shiftClock(t));
 const hr=s=>REAL?s:s.replace(/（實際車程約[^）]*）/g,"").replace(/，實際約 ?[\d小時分鐘 ]+/g,"");
@@ -5266,7 +5270,7 @@ function TIPMOVE(){try{renderTips()}catch(e){return}const pn=k=>$("tc-"+k),wrap=
   if(pg==="home"&&$("homeMore")){const p=pn("home");if(p){p.hidden=false;$("homeMore").replaceChildren(p)}}
   if(pg==="prep"){wrap("prepKnow","📖","出發須知","know")}
   if(pg==="budget"){wrap("budSave","💡","省錢貼士","save")}}
-const HPHASE=()=>{const t=nowIS(),st=DT?Date.UTC(2027,8,5):Date.UTC(2027,8,12),en=DT?Date.UTC(2027,8,25):Date.UTC(2027,8,24);return t>=en?1:t>=st?3:t>=st-7*864e5?2:1};
+const HPHASE=()=>{const t=nowIS(),st=DT?Date.UTC(2027,8,5):Date.UTC(2027,8,12),en=Date.UTC(2027,8,24);return t>=en?1:t>=st?3:t>=st-7*864e5?2:1};
 function renderHome(){const box=$("homeTop");if(!box)return;
   let TD=null;try{TD=todayDay()}catch(e){}const T0=Date.UTC(2027,8,12),dd=Math.ceil((T0-nowIS())/864e5),N=days.filter(x=>x.d>=1).length;
   const prog=TD&&TD.d>=1?`<div class="hbig">第 ${TD.d} 日<small> / ${N} 日</small></div><div class="hbar"><i style="width:${Math.round(TD.d/N*100)}%"></i></div>`:dd>0?`<div class="hbig">${dd}<small> 日後出發</small></div><div class="hbar"><i style="width:0%"></i></div>`:`<div class="hbig">旅程完成</div>`;
@@ -5282,7 +5286,7 @@ function renderHome(){const box=$("homeTop");if(!box)return;
     const sk=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null);setTimeout(()=>homeWx(raw.d,sk),0)}
   const chain=[];days.filter(x=>x.d>=1).forEach(r=>{let day;try{day=R(r)}catch(e){day=r}const lg=(day.legs||[]).filter(l=>!l.c2);const k=lg.length?lg[lg.length-1].b:null;if(!k||!pts[k])return;const n=String(pts[k][0]).replace(/（.*?）/g,"").replace(/・.*$/,"").trim();
     if(chain.length&&chain[chain.length-1].n===n){chain[chain.length-1].d2=r.d;return}chain.push({n,d:r.d,d2:r.d})});
-  const hero=`<section class="hcard hhero"><div class="hdate">12–23 September 2027${HPHASE()===1?`<span class="tpn"><button type="button" class="hgo" data-hv="day" aria-label="睇今日行程" title="今日行程">›</button></span>`:""}</div>${prog}<p class="hmeta">${N} 日環島 · 7 人 · 約 2,000 km</p></section>`;
+  const hero=`<section class="hcard hhero"><div class="hdate">2027 年 9 月 12–23 日${HPHASE()===1?`<span class="tpn"><button type="button" class="hgo" data-hv="day" aria-label="睇今日行程" title="今日行程">›</button></span>`:""}</div>${prog}<p class="hmeta">${N} 日環島 · 7 人 · 約 2,000 km</p></section>`;
   let stH="";if(DT||REAL)try{const S=taskAll().filter(t=>t.kind==="stay").map(t=>tStat(t).s).filter(x=>x!=="na"),ok=S.filter(x=>x==="done"||x==="recheck").length;
     if(S.length)stH=`<section class="hcard hstay"><div class="hk">住宿預訂</div><div class="hsrow"><b>${ok}</b><small> / ${S.length} 晚已訂</small><button type="button" class="stlink" data-gotask="stay">睇住宿 ›</button></div><div class="hbar"><i style="width:${Math.round(ok/S.length*100)}%"></i></div></section>`}catch(e){}
   /* 總覽分三段（出發日：管理者 9/5、朋友 9/12）：
@@ -5571,6 +5575,13 @@ const TODAY={d:null,docMode:"date",
     const date=new Date(Date.UTC(2027,8,11+raw.d)).toISOString().slice(0,10),diff=(Date.parse(date)-nowIS())/864e5;if(diff>15||diff<-1)return;
     const [,lon,lat]=pts[k];fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&wind_speed_unit=ms&timezone=Atlantic%2FReykjavik&start_date=${date}&end_date=${date}`).then(r=>r.json()).then(j=>{const D=j&&j.daily;if(!D||!D.time||!D.time.length||TODAY.d!==raw.d)return;
       const a=$("twx"),b=$("twxs");if(a)a.textContent=`${WXC[D.weather_code[0]]||""} ${Math.round(D.temperature_2m_max[0])}° / ${Math.round(D.temperature_2m_min[0])}°`;if(b)b.textContent=`雨 ${D.precipitation_probability_max[0]??"—"}% · 風 ${Math.round(D.wind_speed_10m_max[0])} m/s`}).catch(()=>{})},
+  /* 下一站：旅程期間按而家時間揀；其他時候顯示當日第一站 */
+  next(raw,day,td){const ks=rowStops(day,day.plan),keep=day.plan.map(r=>DT||r[2]!=="y"),K=ks.filter((k,i)=>keep[i]),pl=EP(day.plan,DSH(raw.d)),hike=(day.legs||[]).some(l=>l.walk);
+    const it=pl.map((r,i)=>{const t=String(r[0]||""),a=cl(r[1]);const m=t.match(/(\d{1,2}):(\d{2})/);return {t,a,f:r[2],k:K[i],min:m?+m[1]*60+ +m[2]:null,drv:isDrv(a)||/^(前往|開車|開去|出發|退房出發|返回)/.test(a)&&r[2]==="c"&&!/[–-]/.test(t)}}).filter(x=>x.a&&!x.drv);
+    if(!it.length)return "";const live=td&&td.d===raw.d,now=nowIS(),nm=new Date(now).getUTCHours()*60+new Date(now).getUTCMinutes();
+    let i=0;if(live){const j=it.findIndex(x=>x.min!=null&&x.min>=nm-15);i=j<0?it.length-1:j}
+    const row=x=>{const nu=x.k&&x.f!=="m"&&!hike?TODAY.navUrl(x.k):"",ds=DOCX.match(x.a);return `<li class="${x.f==="m"?"tmeal":""}"><span class="tt0">${E0(x.t)}</span><span class="tnm">${x.f==="m"?"🍽️ ":""}${E0(TODAY.title(x.a))}${DOCX.clip(ds)}</span>${nu?`<a class="tnav noen" href="${nu}" target="_blank" rel="noopener" aria-label="導航" title="導航"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7 18-7-4-7 4z"/></svg></a>`:""}</li>`};
+    return `<section class="tcard"><div class="thd2 noen"><b>${live?"📍 下一站":"📍 第一站"}</b></div><ol class="tlist">${row(it[i])}${it[i+1]?row(it[i+1]):""}</ol><button type="button" class="tfull tall" data-tfull="${raw.d}">🕒 睇全日時間表 ›</button></section>`},
   rows(raw,day){const ks=rowStops(day,day.plan),keep=day.plan.map((r,i)=>DT||r[2]!=="y"),K=ks.filter((k,i)=>keep[i]),pl=EP(day.plan,DSH(raw.d));
     return pl.map((r,i)=>{const t=String(r[0]||""),a=cl(r[1]);if(!a)return "";const k=K[i],drv=isDrv(a)||/^(前往|開車|開去|出發|退房出發|返回)/.test(a)&&r[2]==="c"&&!/[–-]/.test(t);
       if(drv)return `<li class="tdrv"><span class="tt0">${E0(t)}</span><span class="tdx">🚗 ${E0(a.replace(/<[^>]*>/g,"").split("；")[0])}</span></li>`;
@@ -5581,11 +5592,11 @@ const TODAY={d:null,docMode:"date",
     const dt=new Date(Date.UTC(2027,8,11+raw.d)),wd="日一二三四五六"[dt.getUTCDay()],td=(()=>{try{return todayDay()}catch(e){return null}})();
     const dd=DOCX.all().filter(x=>x.d===raw.d),docs=dd.length?`<section class="tcard"><div class="thd2 noen"><b>🎫 今日票券及文件</b></div>${dd.map(DOCX.item).join("")}</section>`:"";
     box.innerHTML=`<section class="tcard thero"><div class="tsub noen">${raw.d>=1?`第 ${raw.d} 日`:dLab(raw.d)}${raw.only?` · ${E(raw.only)}`:""}</div><div class="tdrow"><h2 class="tdate">週${wd} 9月${dt.getUTCDate()}日</h2><span class="tpn"><button type="button" data-tgo="-1" ${i<=0&&!TODAY.prevHook?"disabled":""} aria-label="${i<=0&&TODAY.prevHook?"返準備":"前一日"}">‹</button><button type="button" data-tgo="1" ${i>=L.length-1?"disabled":""} aria-label="後一日">›</button></span></div>
-      <div class="tbtns"><button type="button" data-tgo="now" ${td&&L.includes(td.d)?"":"hidden"}>今日</button>${ru?`<a class="troute noen" href="${ru}" target="_blank" rel="noopener">🗺️ 當日路線</a>`:""}<button type="button" class="tfull" data-tfull="${raw.d}">完整行程 ›</button></div>
+      <div class="tbtns"><button type="button" data-tgo="now" ${td&&L.includes(td.d)?"":"hidden"}>今日</button>${ru?`<a class="troute noen" href="${ru}" target="_blank" rel="noopener">🗺️ 當日路線</a>`:""}</div>
       ${TODAY.tiles(raw,day)}</section>
-      <section class="tcard"><div class="thd2 noen"><b>🕒 時間表</b></div><ol class="tlist">${TODAY.rows(raw,day)}</ol></section>${docs}`;
+      ${TODAY.next(raw,day,td)}${docs}`;
     box.querySelectorAll("[data-tgo]").forEach(b=>b.onclick=()=>{const v=b.dataset.tgo;if(v==="now"){TODAY.d=td.d}else{const j=i+(+v);if(j<0&&TODAY.prevHook){TODAY.prevHook();return}if(L[j]!=null)TODAY.d=L[j]}TODAY.render()});
-    box.querySelectorAll("[data-tfull]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.tfull)});
+    box.querySelectorAll("[data-tfull]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.tfull);window.scrollTo(0,0)});
     TODAY.wx(raw,day)}
 };
 const E0=s=>DOCX.esc(s);
