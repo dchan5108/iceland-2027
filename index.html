@@ -2841,6 +2841,50 @@ article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:
 .ovrow.ovB{display:grid!important;grid-template-columns:62px minmax(0,1fr) 14px;gap:12px;align-items:center;background:var(--card)!important;border:0!important;border-radius:16px!important;padding:14px 16px!important;text-align:left;width:100%;border-left:4px solid var(--dc,var(--route))!important}
 .ovB .ovd{display:grid;gap:2px}.ovB .ovd b{font-size:17px;font-weight:800;color:var(--route)}.ovB .ovd small{font-size:11.5px;color:var(--muted);font-weight:600}
 .ovB .ovm{display:grid;gap:4px;min-width:0}.ovB .ovr{font-size:16px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}.ovB .ovm small{font-size:13px;color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+
+/* 只限 Dorcas & Tebe 嘅日子：用紫色標示，唔寫字 */
+#panel .day.dtonly>h3{border-left:4px solid var(--chg);padding-left:10px}
+#panel .day.dtonly .dsum2.dsB{box-shadow:inset 4px 0 0 var(--chg)}
+.chips button.cpre{border-color:color-mix(in srgb,var(--chg) 55%,transparent)!important;color:var(--chg)!important}
+#chips button.cpre[aria-pressed="true"]{background:var(--chg)!important;border-color:var(--chg)!important;color:#fff!important}
+.ovrow.ovB[data-go="-5"],.ovrow.ovB[data-go="-4"],.ovrow.ovB[data-go="0"]{border-left-color:var(--chg)!important}
+.ovrow.ovB[data-go="-5"] .ovd b,.ovrow.ovB[data-go="-4"] .ovd b,.ovrow.ovB[data-go="0"] .ovd b{color:var(--chg)}
+
+.tsteps{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:var(--fs-body);font-weight:500;color:var(--fg)}
+.tsteps li::marker{color:var(--muted);font-weight:700}
+
+/* 倒數卡：夜空極光 */
+.ahero{position:relative;overflow:hidden;border-radius:16px;margin:0 0 14px;padding:18px 20px 26px;color:#eef6ff;background:linear-gradient(180deg,#0b1a2e 0%,#12304a 60%,#1b3f55 100%);min-height:150px}
+.ahero .aur{position:absolute;inset:-40% -20% 30% -20%;background:radial-gradient(60% 40% at 30% 60%,rgba(80,240,170,.55),transparent 70%),radial-gradient(50% 35% at 70% 45%,rgba(120,140,255,.45),transparent 70%),radial-gradient(40% 30% at 55% 70%,rgba(60,220,200,.35),transparent 70%);filter:blur(8px);animation:aur 12s ease-in-out infinite alternate}
+@keyframes aur{0%{transform:translateX(-4%) skewX(-6deg)}100%{transform:translateX(5%) skewX(6deg)}}
+@media (prefers-reduced-motion:reduce){.ahero .aur{animation:none}}
+.ahero .amt{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px}
+.ahero .amt path{fill:#08131f!important;stroke:none!important}
+.ahero .aco{position:relative}
+.ahero .ak{font-size:12px;font-weight:600;opacity:.8;letter-spacing:.02em}
+.ahero .abig{display:flex;align-items:flex-end;gap:10px;margin-top:6px}
+.ahero .abig b{font-size:56px;line-height:.9;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ahero .abig span{font-size:14px;font-weight:700;line-height:1.2;opacity:.9;padding-bottom:4px}
+.ahero .asub{margin-top:8px;font-size:12.5px;font-weight:600;opacity:.85}
+
+.tmeta{margin-top:3px;font-size:13px;color:var(--muted);font-weight:500;line-height:1.45}
+.hprof{margin:0 0 12px;padding:12px 16px 8px;border-radius:16px;background:var(--card)}
+.hprof + .sched .snin,.hprof + .sched .snum{display:none}
+.hprof svg{display:block;width:100%;height:auto;overflow:visible}
+.hprof .hpa{fill:var(--route);fill-opacity:.14;stroke:none}
+.hprof .hpl{fill:none;stroke:var(--route);stroke-width:2;stroke-linejoin:round}
+.hprof .hpd{stroke:var(--muted);stroke-opacity:.45;stroke-dasharray:3 3}
+.hprof .hph{fill:var(--card);stroke:var(--route);stroke-width:2}
+.hprof .hpt{fill:var(--meal);stroke:var(--card);stroke-width:1.5}
+.hprof text{font-family:inherit;fill:var(--fg)}
+.hprof .hpday{font-size:10.5px;font-weight:700;fill:var(--muted)}
+.hprof .hpn{font-size:10.5px;font-weight:700}.hprof .hpm{font-size:9.5px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.hprof .hptx{font-size:10px;font-weight:700;fill:var(--meal)}
+.hprof figcaption{font-size:11px;color:var(--muted);text-align:right;margin-top:2px}
+.dhA{margin-top:8px;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.dhA b{font-weight:800}.dhA small{color:var(--muted);font-weight:600;font-size:12px}
+.dhA .ah{color:var(--ok)}.dhA .am{color:var(--meal)}.dhA .al{color:var(--muted)}
+
 </style>
 
 </head>
@@ -4112,6 +4156,15 @@ function splitRow(a){let html="";a=String(a).replace(/<details class='stinfo'>[\
   const q=name.indexOf("：");if(q>1&&name.length>18&&!/^(早餐|午餐|晚餐|小吃)/.test(name)){const rest=name.slice(q+1).trim();name=name.slice(0,q).trim();if(intro)more=[intro,more].filter(Boolean).join("；");intro=rest}
   const c=name.indexOf("，");if(c>4&&name.length>16){const rest=name.slice(c+1).trim();name=name.slice(0,c).trim();if(intro){more=[intro,more].filter(Boolean).join("；");intro=rest}else intro=rest}
   return {name,intro,more,html}}
+
+/* 徒步高度圖：資料在 day.prof = [[km, 海拔 m, 地名?], ...]；有地名的點當山屋／終點，最高點自動標示 */
+function hikeProf(day){try{const P=day.prof;if(!P||P.length<2)return "";const W=340,H=132,L=8,Rr=8,T=24,B=30,km=P[P.length-1][0],ys=P.map(p=>p[1]),lo=Math.min(...ys)-80,hi=Math.max(...ys)+60;
+  const X=k=>L+(W-L-Rr)*k/km,Y=m=>T+(H-T-B)*(1-(m-lo)/(hi-lo)),pt=P.map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`);
+  const huts=P.filter(p=>p[2]),top=P.reduce((a,b)=>b[1]>a[1]?b:a),E=DOCX.esc,f=n=>n.toLocaleString("en");
+  const stops=huts.filter((p,i)=>i===0||i===huts.length-1||!/sker/i.test(p[2])).filter(p=>p!==top||p===huts[0]);
+  let seg="";for(let i=1;i<stops.length;i++){const a=stops[i-1][0],b=stops[i][0],cx=X((a+b)/2);seg+=`${i>1?`<line class="hpd" x1="${X(a)}" x2="${X(a)}" y1="${T-12}" y2="${H-B}"/>`:""}<text class="hpday" x="${cx}" y="${T-12}" text-anchor="middle">第 ${i+1} 日 · ${b-a} km</text>`}
+  const lab=(p,i,n)=>`<circle class="hph" cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5"/><text class="hpn" x="${X(p[0])}" y="${H-B+14}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}">${E(p[2])}</text><text class="hpm" x="${X(p[0])}" y="${H-B+26}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}">${f(p[1])} m</text>`;
+  return `<figure class="hprof noen" aria-label="徒步高度圖"><svg viewBox="0 0 ${W} ${H}" role="img"><path class="hpa" d="M${X(0)},${H-B} L${pt.join(" L")} L${X(km)},${H-B}Z"/><polyline class="hpl" points="${pt.join(" ")}"/>${seg}${stops.map((p,i)=>lab(p,i,stops.length)).join("")}<circle class="hpt" cx="${X(top[0])}" cy="${Y(top[1])}" r="4"/><text class="hptx" x="${X(top[0])+6}" y="${Y(top[1])-4}">⛰ 最高約 ${f(top[1])} m</text></svg><figcaption>海拔示意 · 共 ${km} km</figcaption></figure>`}catch(e){return ""}}
 function richRows(day){
   const plan=EP(day.plan,DSH(day.d)),att=plan.map(()=>({sp:[],eat:[]})),used=new Set();
   /* 中途「出發去下一站」：不當景點，只顯示做小小一行車程 */
@@ -4175,7 +4228,7 @@ function richRows(day){
   if(DT){const sr=dtSunrise(day);if(sr){let at=bodyA.length;for(let q=0;q<plan.length;q++){const m0=startMin(plan[q][0]);if(m0!=null&&m0>=sr.m){at=q;break}}bodyA.splice(at,0,sr.h)}}
   const body=bodyA.join("");
   const isOn=(t,a,f)=>isConf(day.d,a,f)||!!CF[cfKey(day.d,t,a)]||!!SHCF[cfKey(day.d,t,a)];const PL=plan.filter((r,i)=>!isConn(i)&&!isDrv(r[1])),nFix=PL.filter(([t,a,f])=>isConf(day.d,a,f)||!!SHCF[cfKey(day.d,t,a)]).length,nOn=PL.filter(([t,a,f])=>isOn(t,a,f)).length,showCf=DT||nFix;
-  return `${KBLG}${false&&showCf?`<div class="cfbar"><span class="cfc">已確認 <b>${nOn}</b> / ${PL.length}</span>${DT?`<span>按圓圈確認</span>`:`<span>綠色 ✓ = 已確認</span>`}</div>`:""}<div class="sched rich">${body}</div>${left.length?eatList(left):""}`;
+  return `${KBLG}${false&&showCf?`<div class="cfbar"><span class="cfc">已確認 <b>${nOn}</b> / ${PL.length}</span>${DT?`<span>按圓圈確認</span>`:`<span>綠色 ✓ = 已確認</span>`}</div>`:""}${day.prof?hikeProf(day):""}<div class="sched rich">${body}</div>${left.length?eatList(left):""}`;
 }
 const rows=p=>`<div class="sched">${EP(p).map(([t,a,f])=>{const kd=kindOf(t,a,f),kb="";return `<span class="t${TAGS[f]?" y":""}">${t}</span><span class="a${f?" "+f:""}${f==="n"||f==="w"||f==="g"?" y":""}">${TAGS[f]?`<span class="ytag">${TAGS[f]}</span>`:""}${kb}${a}</span>`}).join("")}</div>`;
 /* D0 (Dorcas & Tebe): picked recommendations become the 10:00–18:00 timetable; picks saved on this device */
@@ -4548,8 +4601,8 @@ function card(raw){
   const SUNI='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   const sunBtn=(()=>{const so=DT&&(raw.opt||[]).find(o=>o.sun);if(so){const on=optPicked(raw).includes(so.id);return `<button type="button" class="sunbtn noen" data-suntog="${raw.d}|${so.id}" aria-pressed="${on}" title="${escA(so.t)}">${SI(SUNI)}<span>${on?"已加入"+(so.lab||"日出"):"加入"+(so.lab||"日出")}</span></button>`}if(!DT||!raw.view||!raw.view.opts.some(o=>o.id==="sunrise"))return "";const on=viewId(raw)==="sunrise",back=raw.view.def&&raw.view.def!=="sunrise"?raw.view.def:raw.view.opts.find(o=>o.id!=="sunrise").id;
         return `<button type="button" class="sunbtn noen" data-view="${raw.d}|${on?back:"sunrise"}" aria-pressed="${on}" title="${on?"按一下取消日出行程":"按一下加入日出行程"}">${SI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')}<span>${on?"已加入日出":"加入日出"}</span></button>`})();
-  return `<article class="day" style="--dc:${dayCol(day.d)}">
-    <h3><span>${day.d>=1?`第 ${day.d} 日`:dLab(day.d)} · ${String(day.date).replace(/(\d{1,2})\/(\d{1,2})/g,"$1月$2日")}${day.d>=1?`<span class="dwx" data-wxd="${day.d}" hidden></span>`:""}${day.tag?`<span class="vtag">${day.tag}</span>`:""}${day.only?`<span class="vtag">${day.only}</span>`:""}</span>${wkm?`<small>徒步約 ${wkm} km（不用開車）</small>`:day.bus?"<small>未取車，坐巴士</small>":tot?`<small>${drv==="raw"?"實際車程約":(REAL?"車程預留約":"車程約")} ${fmt(tot)}</small>`:"<small>不用開車</small>"}${!REAL&&!DT?"":`<span class="h3act">${sunBtn}${String(pickH).replace(/\s+/g,"")?`<button type="button" class="optbtn" data-optdlg="${raw.d}">${SI('<path d="M4 6h10M4 12h10M4 18h7"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="12" r="2"/>')}<span>可選行程${(()=>{const n=(RECP[raw.d]||[]).filter(x=>!/^sun/.test(x)).length;return n?` · ${n}`:""})()}</span></button>`:""}<details class="dmore"><summary aria-label="更多" title="更多">⋯</summary><div class="dmm"><button type="button" class="cuopen" ${DT&&!SHARED?`data-addtog="${raw.d}" aria-expanded="${ADDOPEN.has(raw.d)}"`:`data-cuopen="${raw.d}"`}>${DT&&!SHARED&&ADDOPEN.has(raw.d)?"收起調整":"調整行程"}</button>${DT||!REAL?"":`<button type="button" class="cpday" data-cpday="${raw.d}">複製行程</button>`}</div></details></span>`}</h3>${(()=>{const fk=SQ[0],tk=SQ[SQ.length-1];if(!fk||!pts[fk])return "";const nn=k=>pts[k]?String(nm(k)).replace(/（.*/,""):"",reg=fk===tk||!tk?nn(fk):`${nn(fk)} → ${nn(tk)}`,I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  return `<article class="day${day.only?" dtonly":""}" style="--dc:${dayCol(day.d)}">
+    <h3><span>${day.d>=1?`第 ${day.d} 日`:dLab(day.d)} · ${String(day.date).replace(/(\d{1,2})\/(\d{1,2})/g,"$1月$2日")}${day.d>=1?`<span class="dwx" data-wxd="${day.d}" hidden></span>`:""}${day.tag?`<span class="vtag">${day.tag}</span>`:""}</span>${wkm?`<small>徒步約 ${wkm} km（不用開車）</small>`:day.bus?"<small>未取車，坐巴士</small>":tot?`<small>${drv==="raw"?"實際車程約":(REAL?"車程預留約":"車程約")} ${fmt(tot)}</small>`:"<small>不用開車</small>"}${!REAL&&!DT?"":`<span class="h3act">${sunBtn}${String(pickH).replace(/\s+/g,"")?`<button type="button" class="optbtn" data-optdlg="${raw.d}">${SI('<path d="M4 6h10M4 12h10M4 18h7"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="12" r="2"/>')}<span>可選行程${(()=>{const n=(RECP[raw.d]||[]).filter(x=>!/^sun/.test(x)).length;return n?` · ${n}`:""})()}</span></button>`:""}<details class="dmore"><summary aria-label="更多" title="更多">⋯</summary><div class="dmm"><button type="button" class="cuopen" ${DT&&!SHARED?`data-addtog="${raw.d}" aria-expanded="${ADDOPEN.has(raw.d)}"`:`data-cuopen="${raw.d}"`}>${DT&&!SHARED&&ADDOPEN.has(raw.d)?"收起調整":"調整行程"}</button>${DT||!REAL?"":`<button type="button" class="cpday" data-cpday="${raw.d}">複製行程</button>`}</div></details></span>`}</h3>${(()=>{const fk=SQ[0],tk=SQ[SQ.length-1];if(!fk||!pts[fk])return "";const nn=k=>pts[k]?String(nm(k)).replace(/（.*/,""):"",reg=fk===tk||!tk?nn(fk):`${nn(fk)} → ${nn(tk)}`,I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
       const dl=day.legs.filter(l=>!l.c2&&!l.walk&&!l.ride),rawT=dl.reduce((a,l)=>a+l.m,0),bufT=dl.reduce((a,l)=>a+buf(l.m),0),lgMax=Math.max(0,...dl.map(l=>l.m));
       const pl=EP(day.plan,DSH(day.d)),sm=t=>{const m=String(t||"").match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null},di=depI(pl),t0=di>=0?sm(pl[di][0]):null;
       let t1=null;pl.forEach(r=>{const p=String(r[1]).replace(/<[^>]*>/g,"");if(r[2]!=="y"&&/^(到|入住)|、入住|入住、/.test(p)&&sm(r[0])!=null)t1=sm(r[0])});if(t1==null&&day.arrive)t1=sm(day.arrive);
@@ -5642,7 +5695,10 @@ const DOCX={
     if(/溫泉|Lagoon|泳池|浸|Baths|GeoSea/.test(x))return "♨️";if(/超市|Bónus|Krónan|補給|買|入油|油站/.test(x))return "🛒";if(/取車|還車/.test(x))return "🔑";if(/^(出發|開車|前往|開去|沿|返|回)/.test(x)||a.classList.contains("c")&&/約 ?\d+ ?(小時|分鐘)/.test(x))return "🚗";
     if(/賞鯨|浮潛|騎馬|獨木舟|冰川健行|冰浮|隧道|團|報到|集合/.test(x))return "🎟️";if(/徒步|第 \d 日/.test(x))return "🥾";if(/自由活動|自訂|自選|休息|散步|行街|逛街/.test(x))return "🚶";return ""},
   mark(root){try{root&&root.querySelectorAll(".sched.rich").forEach(x=>x.classList.add("simp"))}catch(e){}
-    try{root&&root.querySelectorAll(".sched.simp > .a").forEach(a=>{const n=a.querySelector(".tl-n");if(!n)return;const h=a.querySelector(".tl-h")||a;if(h.querySelector(".tcat")||h.querySelector(".snin:not(:empty)"))return;const e=DOCX.cat(a,(n||a).textContent);if(e)(n||h).insertAdjacentHTML("beforebegin",`<i class="tcat noen" aria-hidden="true">${e}</i>`)})}catch(e){}try{DOCX.dayBox(root)}catch(e){}if(!DOCX.all().length||!root)return;root.querySelectorAll(".sched .a").forEach(a=>{if(a.querySelector(".docb"))return;const ds=DOCX.match(a.textContent.split("\n")[0]);if(!ds.length)return;const h=a.querySelector("b,strong")||a.firstElementChild||a;h.insertAdjacentHTML("afterend",DOCX.clip(ds,"inl"))})}
+    /* 用「｜」分隔嘅行（例如徒步每日）：第一段做標題，其餘變成 1、2、3 步驟 */
+    try{root&&root.querySelectorAll(".sched.rich > .a").forEach(a=>{const n=a.querySelector(".tl-n")||a.querySelector(".tl-h")||a;if(a.querySelector(".tsteps,.tmeta"))return;const t=n.textContent;if(!t.includes("｜"))return;const [h,...st]=t.split("｜").map(x=>x.trim()).filter(Boolean);
+      n.textContent=h;n.classList.add("noen");const tl=a.querySelector(".tl-h")||n;tl.insertAdjacentHTML("afterend",st.length===1?`<div class="tmeta noen">${DOCX.esc(st[0])}</div>`:`<ol class="tsteps noen">${st.map(x=>`<li>${DOCX.esc(x)}</li>`).join("")}</ol>`)})}catch(e){}
+    try{root&&root.querySelectorAll(".sched.simp > .a").forEach(a=>{const n=a.querySelector(".tl-n");if(!n||a.querySelector(".tsteps,.tmeta"))return;const h=a.querySelector(".tl-h")||a;if(h.querySelector(".tcat")||h.querySelector(".snin:not(:empty)"))return;const e=DOCX.cat(a,(n||a).textContent);if(e)(n||h).insertAdjacentHTML("beforebegin",`<i class="tcat noen" aria-hidden="true">${e}</i>`)})}catch(e){}try{DOCX.dayBox(root)}catch(e){}if(!DOCX.all().length||!root)return;root.querySelectorAll(".sched .a").forEach(a=>{if(a.querySelector(".docb"))return;const ds=DOCX.match(a.textContent.split("\n")[0]);if(!ds.length)return;const h=a.querySelector("b,strong")||a.firstElementChild||a;h.insertAdjacentHTML("afterend",DOCX.clip(ds,"inl"))})}
 };
 /* 準備頁：全部票券（按日期／按類型） */
 DOCX.mode="date";DOCX.popen=false;
@@ -5663,8 +5719,12 @@ DOCX.prep=()=>{const box=$("prep-docs");if(!box)return;try{DOCX.taskMark()}catch
   box.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{DOCX.mode=b.dataset.dm;DOCX.prep()})};
 renderPrep=(f=>function(){const r=f.apply(this,arguments);try{DOCX.prep()}catch(e){}try{prepHero()}catch(e){}return r})(renderPrep);
 /* 準備頁頂部：出發倒數 */
-function prepHero(){const box=$("prepHero");if(!box)return;const N=days.filter(x=>x.d>=1).length,dd=Math.ceil((Date.UTC(2027,8,12)-nowIS())/864e5);
-  box.innerHTML=`<section class="hcard thhero noen"><div class="hk">2027 年 9 月 12–23 日 · ${N} 日環島 · 7 人</div><div class="thbig">${dd>0?`${dd}<small> 日後出發</small>`:nowIS()<Date.UTC(2027,8,24)?`旅程中`:`旅程完成`}</div></section>`}
+function prepHero(){const box=$("prepHero");if(!box)return;const N=days.filter(x=>x.d>=1).length,now=nowIS(),dd=Math.ceil((Date.UTC(2027,8,12)-now)/864e5);
+  /* 倒數卡：夜空＋極光＋草帽山剪影；顯示冰島而家幾點 */
+  const t=new Date(now),hh=String(t.getUTCHours()).padStart(2,"0"),mm=String(t.getUTCMinutes()).padStart(2,"0"),wk=Math.floor(dd/7);
+  const big=dd>0?`<b>${dd}</b><span>天後<br>出發</span>`:now<Date.UTC(2027,8,24)?`<b>旅程中</b>`:`<b>完成</b><span>下次再去</span>`;
+  box.innerHTML=`<section class="ahero noen"><div class="aur" aria-hidden="true"></div><svg class="amt" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 L0 76 L70 70 L130 74 L190 30 L222 10 L240 14 L262 40 L300 66 L350 70 L400 64 L400 90Z"/></svg>
+    <div class="aco"><div class="ak">2027 年 9 月 12–23 日 · ${N} 日環島 · 7 人</div><div class="abig">${big}</div>${dd>0?`<div class="asub">約 ${wk} 個星期 · 冰島現在 ${hh}:${mm}</div>`:""}</div></section>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-docs]");if(!b)return;e.preventDefault();e.stopPropagation();DOCX.open(b.dataset.docs.split(","))},true);
 try{const _all=TIDY.all;TIDY.all=function(r){_all.call(TIDY,r);try{DOCX.mark(r)}catch(e){}}}catch(e){}
 
@@ -5687,7 +5747,7 @@ const TODAY={d:null,docMode:"date",
     const drv=lis[1]||"",stay=raw.stay||"",pl=TODAY.place[raw.d]||"",ht=stay?TODAY.hotel(stay,pl):"",sd=DOCX.all().filter(x=>x.type==="住宿"&&x.d===raw.d);
     const k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null),p=pts[k];let sun="";
     if(p){const r=sunAt(254+raw.d,p[2],p[1],1),st=sunAt(254+raw.d,p[2],p[1],0),m=x=>+x.slice(0,2)*60+ +x.slice(3),L=m(st)-m(r);sun=`<div class="sunlab"><span>🌅 ${r}</span><span>日照 ${Math.floor(L/60)} 小時 ${L%60} 分</span><span>🌇 ${st}</span></div><div class="sunbar"></div>`}
-    return `<div class="dhB noen"><div class="dhL"><div class="dhR">${E(rt||lat(pl))}</div><div class="dhS">${drv?`${/徒步/.test(drv)?"🥾":/巴士/.test(drv)?"🚌":"🚗"} ${E(drv)}`:""}${ht?`${drv?" · ":""}🏠 ${E(ht)}${/已訂/.test(stay)?` <em class="tok">已訂</em>`:""}`:""}${DOCX.clip(sd)}</div></div><div class="dhW" id="twx"><b>⏳</b><span>16 日內有預報</span></div></div>${sun}`},
+    return `<div class="dhB noen"><div class="dhL"><div class="dhR">${E(rt||lat(pl))}</div><div class="dhS">${drv?`${/徒步/.test(drv)?"🥾":/巴士/.test(drv)?"🚌":"🚗"} ${E(drv)}`:""}${ht?`${drv?" · ":""}🏠 ${E(ht)}${/已訂/.test(stay)?` <em class="tok">已訂</em>`:""}`:""}${DOCX.clip(sd)}</div></div><div class="dhW" id="twx"><b>⏳</b><span>16 日內有預報</span></div></div>${sun}<div class="dhA" id="taur" hidden></div>`},
   /* 每日資料（舊：一大格）：已經改用 headB */
   info(raw,day){const E=DOCX.esc,k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null),p=pts[k],stay=raw.stay||"",pl=TODAY.place[raw.d]||"",ht=stay?TODAY.hotel(stay,pl):"",sd=DOCX.all().filter(x=>x.type==="住宿"&&x.d===raw.d);
     return `<dl class="dinfo noen">${ht?`<div><dt>住宿</dt><dd>${E(ht)}${/已訂/.test(stay)?` <em class="tok">已訂</em>`:""}${DOCX.clip(sd)}</dd></div>`:""}<div><dt>天氣</dt><dd id="twx">⏳ 出發前 16 日內才有預報</dd></div>${p?`<div><dt>日出日落</dt><dd class="tnum">${sunAt(254+raw.d,p[2],p[1],1)} · <span class="tset">${sunAt(254+raw.d,p[2],p[1],0)}</span></dd></div>`:""}</dl>`},
@@ -5705,8 +5765,17 @@ const TODAY={d:null,docMode:"date",
     return `<div class="tgrid2">${stayT}${wx}${sun}</div>`},
   wx(raw,day){const k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null);if(!k||!pts[k])return;
     const date=new Date(Date.UTC(2027,8,11+raw.d)).toISOString().slice(0,10),diff=(Date.parse(date)-nowIS())/864e5;if(diff>15||diff<-1)return;
-    const [,lon,lat]=pts[k];fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&wind_speed_unit=ms&timezone=Atlantic%2FReykjavik&start_date=${date}&end_date=${date}`).then(r=>r.json()).then(j=>{const D=j&&j.daily;if(!D||!D.time||!D.time.length||TODAY.d!==raw.d)return;
+    const [,lon,lat]=pts[k];try{TODAY.aur(raw,day,lat,lon,date,diff)}catch(e){}fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&wind_speed_unit=ms&timezone=Atlantic%2FReykjavik&start_date=${date}&end_date=${date}`).then(r=>r.json()).then(j=>{const D=j&&j.daily;if(!D||!D.time||!D.time.length||TODAY.d!==raw.d)return;
       const a=$("twx");if(a)a.innerHTML=`<b title="${WXC[D.weather_code[0]]||""}">${TODAY.wxIcon(D.weather_code[0])}</b><span>${Math.round(D.temperature_2m_max[0])}° / ${Math.round(D.temperature_2m_min[0])}°</span><small>風 ${Math.round(D.wind_speed_10m_max[0])} m/s</small>`}).catch(()=>{})},
+  /* 今晚極光：雲量（Open-Meteo，晚上 22:00–02:00 平均）＋ Kp 指數（NOAA SWPC，只有 3 日內預報）；拿不到就不顯示 */
+  aur(raw,day,lat,lon,date,diff){const box=$("taur");if(!box)return;const nx=new Date(Date.parse(date)+864e5).toISOString().slice(0,10);
+    const cl=fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=cloud_cover&timezone=GMT&start_date=${date}&end_date=${nx}`).then(r=>r.json()).then(j=>{const h=j&&j.hourly;if(!h||!h.time)return null;const v=h.time.map((t,i)=>[t,h.cloud_cover[i]]).filter(([t])=>t>=date+"T22"&&t<=nx+"T02").map(x=>x[1]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null}).catch(()=>null);
+    const kp=diff>3?Promise.resolve(null):fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json").then(r=>r.json()).then(j=>{const rows=(Array.isArray(j)?j:[]).map(r=>Array.isArray(r)?{t:r[0],k:r[1]}:{t:r.time_tag,k:r.kp}).filter(r=>/^\d{4}-/.test(String(r.t)));
+      const a=Date.parse(date+"T21:00:00Z"),b=Date.parse(nx+"T03:00:00Z"),v=rows.filter(r=>{const t=Date.parse(String(r.t).replace(" ","T")+(String(r.t).endsWith("Z")?"":"Z"));return t>=a&&t<b}).map(r=>+r.k).filter(x=>!isNaN(x));return v.length?Math.max(...v):null}).catch(()=>null);
+    Promise.all([cl,kp]).then(([c,k])=>{if(c==null&&k==null||TODAY.d!==raw.d)return;
+      const lv=c!=null&&c>=80?0:k==null?(c<40?1:0):k>=4&&(c==null||c<50)?2:k>=3&&(c==null||c<70)?1:k>=2&&(c==null||c<40)?1:0;
+      const word=k==null?(lv?"天空清，有機會":"雲多，機會低"):["機會低","有機會","機會高"][lv];
+      box.innerHTML=`🌌 今晚極光 <b class="${["al","am","ah"][lv]}">${word}</b><small>${[k!=null?`Kp ${Math.round(k*10)/10}`:"",c!=null?`雲量 ${c}%`:""].filter(Boolean).join(" · ")}${k==null?" · 極光指數 3 日內才有":""}</small>`;box.hidden=false})},
   /* 時間表：直接用行程頁同一個時間表（同一款式、按一行展開詳情） */
   sched(raw){try{const w=document.createElement("div");w.innerHTML=card(raw);try{TIDY.all(w)}catch(e){}const sc=w.querySelector(".sched");if(!sc)return "";sc.classList.add("simp");return sc.outerHTML}catch(e){return ""}},
   /* （舊）下一站：保留做參考，沒有再用 */
@@ -5725,7 +5794,7 @@ const TODAY={d:null,docMode:"date",
     const day=TODAY.dayOf(raw),i=L.indexOf(TODAY.d),ru=TODAY.routeUrl(day),E=DOCX.esc;
     const dt=new Date(Date.UTC(2027,8,11+raw.d)),wd="日一二三四五六"[dt.getUTCDay()],td=(()=>{try{return todayDay()}catch(e){return null}})();
     const dd=DOCX.all().filter(x=>x.d===raw.d),docs=dd.length?`<section class="tcard"><div class="thd2 noen"><b>🎫 今日票券及文件</b></div>${dd.map(DOCX.item).join("")}</section>`:"";
-    box.innerHTML=`<section class="tcard thero"><div class="tsub noen">${raw.d>=1?`第 ${raw.d} 日`:dLab(raw.d)}${raw.only?` · ${E(raw.only)}`:""}</div><div class="tdrow"><h2 class="tdate">週${wd} 9月${dt.getUTCDate()}日</h2><span class="tpn"><button type="button" data-tgo="-1" ${i<=0&&!TODAY.prevHook?"disabled":""} aria-label="${i<=0&&TODAY.prevHook?"回準備":"前一日"}">‹</button><button type="button" data-tgo="1" ${i>=L.length-1?"disabled":""} aria-label="後一日">›</button></span></div>
+    box.innerHTML=`<section class="tcard thero"><div class="tsub noen">${raw.d>=1?`第 ${raw.d} 日`:dLab(raw.d)}</div><div class="tdrow"><h2 class="tdate">週${wd} 9月${dt.getUTCDate()}日</h2><span class="tpn"><button type="button" data-tgo="-1" ${i<=0&&!TODAY.prevHook?"disabled":""} aria-label="${i<=0&&TODAY.prevHook?"回準備":"前一日"}">‹</button><button type="button" data-tgo="1" ${i>=L.length-1?"disabled":""} aria-label="後一日">›</button></span></div>
       <div class="tbtns"><button type="button" data-tgo="now" ${td&&L.includes(td.d)?"":"hidden"}>今日</button>${ru?`<a class="troute noen" href="${ru}" target="_blank" rel="noopener">🗺️ 當日路線</a>`:""}</div>
       ${TODAY.tiles(raw,day)}</section>
       <section class="tcard tsched"><div class="thd2 noen"><b>🕒 時間表</b></div>${TODAY.sched(raw)}</section>${docs}`;
