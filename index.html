@@ -2973,6 +2973,10 @@ article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:
 .sched.rich .a .depgo.depline .drvpill{position:absolute;right:0;top:50%;transform:translateY(-50%)}
 
 .sched.rich .t .tend{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:1px;white-space:nowrap}
+
+.docdlg .dfiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.docdlg .dfhint{display:block;font-size:12px;color:var(--muted);margin:2px 0 6px}
+.docdlg .dfile{text-decoration:none;display:inline-block;border:0;background:var(--route);color:#fff;font:inherit;font-size:14px;font-weight:700;border-radius:12px;padding:10px 14px;cursor:pointer}
 </style>
 
 </head>
@@ -5820,14 +5824,15 @@ const DOCX={
     return G.map(g=>`<div class="dgrp"><div class="dgh"><b>${DOCX.esc(g.k)}</b><span>${g.xs.length}</span></div>${g.xs.map(DOCX.item).join("")}</div>`).join("")},
   /* 文件詳情（彈出） */
   open(ids){const xs=DOCX.all().filter(x=>ids.includes(x.id));if(!xs.length)return;let dl=$("docDlg");
-    if(!dl){dl=document.createElement("dialog");dl.id="docDlg";dl.className="docdlg";document.body.appendChild(dl);dl.addEventListener("click",e=>{if(e.target===dl||e.target.closest(".docx"))dl.close();const c=e.target.closest("[data-copy]");if(c){try{navigator.clipboard.writeText(c.dataset.copy).then(()=>{c.textContent="已複製"},()=>{})}catch(err){}}const q=e.target.closest(".dqr img");if(q)q.classList.toggle("big")})}
+    if(!dl){dl=document.createElement("dialog");dl.id="docDlg";dl.className="docdlg";document.body.appendChild(dl);dl.addEventListener("click",e=>{if(e.target===dl||e.target.closest(".docx"))dl.close();const c=e.target.closest("[data-copy]");if(c){try{navigator.clipboard.writeText(c.dataset.copy).then(()=>{c.textContent="已複製"},()=>{})}catch(err){}}const q=e.target.closest(".dqr img");if(q)q.classList.toggle("big");})}
     const E=DOCX.esc,one=x=>`<section class="dsec"><div class="dhd"><em class="dtag">${E(x.type||"文件")}</em><h3>${E(x.t)}</h3>${x.sub?`<p>${E(x.sub)}</p>`:""}</div>
       <dl class="ddl">${x.when?`<div><dt>時間</dt><dd>${E(x.when)}</dd></div>`:""}${x.ref?`<div><dt>預訂編號</dt><dd><b class="dref">${E(x.ref)}</b> <button type="button" class="dcp" data-copy="${E(x.ref)}">複製</button></dd></div>`:""}${x.addr?`<div><dt>地址</dt><dd>${E(x.addr)} <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.addr)}" target="_blank" rel="noopener">導航</a></dd></div>`:""}${x.note?`<div><dt>備註</dt><dd>${E(x.note)}</dd></div>`:""}</dl>
       ${(x.qr||[]).length?`<div class="dqr">${x.qr.map(s=>`<img src="${s}" alt="QR code">`).join("")}<small>按 QR code 放大；掃描前將手機光度較到最光</small></div>`:""}
       ${(x.img||[]).map(s=>`<img class="dimg" src="${s}" alt="">`).join("")}
       ${x.email?`<details class="dem"><summary>原本 email</summary><div>${E(x.email).replace(/\n/g,"<br>")}</div></details>`:""}
+      ${(x.files||[]).length?`<div class="dfiles">${x.files.filter(([,u])=>/^https:\/\/drive\.google\.com\//.test(u)).map(([n,u])=>`<a class="dfile" href="${E(u)}" target="_blank" rel="noopener">📄 ${E(n)}</a>`).join("")}</div><small class="dfhint">文件在 Google Drive，要用你們的 Google 帳戶登入才看到；出發前在 Drive app 設為「離線可用」，沒有訊號都打得開。</small>`:""}
       ${x.link?`<a class="dlink" href="${E(x.link)}" target="_blank" rel="noopener">打開預訂網頁</a>`:""}
-      ${!(x.qr||[]).length&&!(x.img||[]).length&&!x.email?`<p class="dmissp">未有確認 email／QR code：訂好之後交給 Claude 加入。</p>`:""}</section>`;
+      ${!(x.qr||[]).length&&!(x.img||[]).length&&!x.email&&!(x.files||[]).length?`<p class="dmissp">未有確認 email／QR code：訂好之後交給 Claude 加入。</p>`:""}</section>`;
     dl.innerHTML=`<div class="dtop"><b>預訂文件</b><button type="button" class="docx" aria-label="關閉">×</button></div>${xs.map(one).join("")}`;try{dl.showModal()}catch(e){dl.setAttribute("open","")}},
   /* 在時間表每行加 📎 */
   /* 行程頁：當日票券放在時間表下面 */
