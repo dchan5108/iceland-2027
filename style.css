@@ -3474,3 +3474,10 @@ details.dmore .dmm > button,details.dmore .dmm > button.cuopen,details.dmore .dm
 #budget .bcur.seg button[aria-pressed="true"]{background:var(--card)!important;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
 details.dmore .dmm .dmseg .seg button{min-height:32px;height:32px;font-size:13px!important;font-weight:500!important;background:transparent!important}
 details.dmore .dmm .dmseg .seg button[aria-pressed="true"]{background:var(--card)!important;font-weight:600!important}
+/* ===== 準備頁：預訂清單排版（標題唔再被「重要」同狀態擠窄；按期限同分段同高） ===== */
+#bookp .tksort{height:38px!important;min-height:38px!important;padding:0 14px!important;font-weight:500}
+#bookp .tk-h{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:10px;row-gap:6px;align-items:center}
+#bookp .tk-h>.tkcat{grid-column:1;grid-row:1;align-self:start}
+#bookp .tk-h>.bkn{grid-column:2/-1;grid-row:1}
+#bookp .tk-h>select.tst{grid-column:2;grid-row:2;justify-self:start}
+#bookp .tk-h>.tkimp{grid-column:3;grid-row:2;justify-self:start;margin-top:0}
