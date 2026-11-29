@@ -2428,7 +2428,7 @@ article.day>h3 .optbtn span{display:none}
 .thbig{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px}
 .thbig small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px}
 .thhero .hbar{margin-top:10px}
-.thnow{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:0;background:var(--route);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.thnow{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--route);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .dlinks{margin-top:12px;background:var(--card);border-radius:12px;padding:14px 16px}
 /* 「今日」提示：同其他卡一樣白底，藍色標題（唔再用綠色） */
 #panel .today{background:var(--card)!important;color:var(--fg)!important;border:0!important;border-left:4px solid var(--route)!important;box-shadow:none!important}
@@ -3214,8 +3214,8 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 /* ===== 導航：3 個主分頁 ===== */
 #tab-home,#tab-budget{display:none!important}
 .tseg{display:flex;gap:2px;margin:6px 0 12px;padding:3px;background:var(--fill);border-radius:999px;width:100%;box-sizing:border-box}
-.tseg button{flex:1;border:0;background:transparent;border-radius:999px;min-height:36px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
-.tseg button[aria-pressed="true"]{background:var(--moss);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tseg button{flex:1;border:0;background:transparent;border-radius:999px;min-height:36px;font:inherit;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer}
+.tseg button[aria-pressed="true"]{background:var(--moss);color:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 #home > .pghead,#view-trip > .pghead.pgtrip,#today .thero .tdrow{display:block!important}
 /* 今日：唔顯示日子掣；日期一行，連結放下一行 */
 #today .tchips,#today [data-tgo],.bnav #tab-home:not([hidden]),.bnav #tab-budget:not([hidden]){display:none!important}
@@ -3459,3 +3459,18 @@ article.day > h3 > .h3act .optbtn,article.day > h3 > .h3act .dmore > summary{hei
 details.dmore .dmm > button,details.dmore .dmm > button.cuopen,details.dmore .dmm > button.cpday{display:flex!important;align-items:center;gap:8px;width:100%;height:44px!important;min-height:44px!important;padding:0 12px!important;margin:0 0 6px!important;box-sizing:border-box;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--pill)!important;color:var(--fg)!important;font-size:14px!important;font-weight:500!important;text-align:left}
 /* 準備頁細掣：⇅ 按期限同「去訂」「詳情」一樣 28 高 */
 .tksort{height:28px!important;min-height:28px!important;padding:0 12px!important;display:inline-flex!important;align-items:center;line-height:1!important}
+
+/* ===== Design system 第二批：分段選擇 ===== */
+/* 甲類（頁面導航／版本）：米色軌道＋選中深綠白字；未選中 500、選中 600。T&D／J&J 保持 32 高 */
+.scenbox .seg button:not([aria-pressed="true"]),.viewbox .seg button:not([aria-pressed="true"]){font-weight:500!important}
+.psub{display:flex;gap:2px;padding:3px;background:var(--fill);border-radius:999px}
+.psub .tct{flex:1;justify-content:center;min-height:36px;padding:0 10px!important;background:transparent!important;color:var(--muted)!important;font-size:14px;font-weight:500!important}
+.psub .tct[aria-selected="true"]{background:var(--route)!important;color:#fff!important;font-weight:600!important}
+/* 乙類（卡片內選項）：米色軌道＋選中白卡；32 高、13px；HKD／AUD 同選單保持 8px 圓角 */
+.tkseg button{font-size:13px;font-weight:500}
+#bookp .tkseg button[aria-pressed="true"]{font-weight:600}
+#budget .bcur.seg{padding:2px;border-radius:12px;background:var(--fill)}
+#budget .bcur.seg button{min-height:32px;padding:0 12px;font-size:13px;font-weight:500}
+#budget .bcur.seg button[aria-pressed="true"]{background:var(--card)!important;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+details.dmore .dmm .dmseg .seg button{min-height:32px;height:32px;font-size:13px!important;font-weight:500!important;background:transparent!important}
+details.dmore .dmm .dmseg .seg button[aria-pressed="true"]{background:var(--card)!important;font-weight:600!important}
