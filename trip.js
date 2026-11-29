@@ -141,7 +141,7 @@ const WHY={
 
 
 10:[["金圈次序","Gullfoss 11:00 → Friðheimar 午餐 12:30 → Geysir 14:00 → 16:00 返雷克雅維克","Gullfoss 10:05 → Geysir 10:55 → Friðheimar 12:00 → 14:50 返雷克雅維克；17:30 Sky Lagoon","AI建議","Geysir 喺 Gullfoss 同 Friðheimar 中間，改次序唔使行回頭路；早啲返市區預留 Sky Lagoon。Friðheimar 時間要跟實際訂位。"]],};
-const AIOPT=["hvamm1","early3","bonus5","netto6","svart8","hof8","dyr","sun12","arn2","djup2","hvit3","myvb4","stud5","fjallb6","solh9","selj9","kerid10","thingv10"];
+const AIOPT=["early3","bonus5","netto6","dyr","sun12","arn2","djup2","hvit3","myvb4","stud5","solh9","selj9","kerid10","thingv10"];
 /* Excel 版行程（Iceland.xlsx）。每行 [時間, 內容, 類型, 比較用關鍵字]；關鍵字唔喺原版嗰日出現就標示為不同 */
 const XLS={
 1:[["全日","待定","",""]],

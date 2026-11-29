@@ -2969,7 +2969,7 @@ const TODAY={d:null,docMode:"date",
   art(k,day){const tx=(day.plan||[]).map(r=>r[1]).join(" ");if(k==="skaf"&&!/攀冰|健行/.test(tx))return "skafv";if(k==="fjall"&&/冰浮/.test(tx))return "fjallf";return k},
   quick(raw,day){try{const E=DOCX.esc,rt=TODAY.routeLat(raw,day),pl=day.plan||[],di=depI(pl),dep=REAL&&day.firmT?day.firmT:di>=0?(String(pl[di][0]).match(/\d{1,2}:\d{2}/)||[""])[0]:"";
     const ks=[...new Set((day.legs||[]).filter(l=>!l.c2&&!l.hide).flatMap(l=>[l.a,l.b]))].filter((k,i,A)=>pts[k]&&pts[k][3]!=="stay"&&!(i===A.length-1&&i>0)),st=ks.map(k=>String(nm(k)).replace(/（.*?）/g,"").trim()).filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,5);
-    let kk=ks.filter(k=>Q[k]||pts[k]);
+    let kk=ks.filter(k=>Q[k]||pts[k]);try{const RS=new Set(rowStops(day,pl).filter(Boolean));if(RS.size)kk=kk.filter(k=>RS.has(k))}catch(e){}/* 今日重點只列時間表入面有嘅地點（途經地方唔計） */
     /* 沒有車程的日子（H0、D0 市區）：由時間表文字找景點 */
     if(!kk.length){const sk=/^(早餐|午餐|晚餐|入住|退房)/;(pl||[]).forEach(r=>{const tx=cl(String(r[1]||"")).split("｜")[0];if(!tx||r[2]==="m"||sk.test(tx))return;
       const hit=Object.keys(SPKW).find(k=>SPKW[k].test(tx))||Object.keys(SP).find(k=>pts[k]&&pts[k][3]!=="stay"&&(()=>{const n=String(pts[k][0]).split(/[ （(]/)[0];return n.length>=4&&tx.includes(n)})());

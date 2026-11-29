@@ -102,11 +102,11 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
   await A.ctx.close();
   // 今日頁 vs 時間表（每日用模擬日期）：今日重點地點要喺當日時間表、「最遲出發」要同時間表第一行一樣
   for(const d of DAYS){const dt=new Date(Date.UTC(2027,8,11+d)).toISOString().slice(0,10);const X=await open('owner',{sim:dt+'T07:00'});
-    await X.p.evaluate(NAV,['today']);const td=await X.p.evaluate(()=>{const t=document.querySelector('#today');if(!t)return null;const q=t.querySelector('.tquick');const dep=t.querySelector('.tdep');
-      return {items:q?[...q.querySelectorAll('button,a,span,li')].filter(e=>!e.children.length).map(e=>e.textContent.trim()).filter(x=>x&&!/今日重點/.test(x)):[],dep:dep?dep.textContent:''}});
-    const [times,names]=(tripTxt[d]||'|').split('|');const nm=names||'';
+    await X.p.evaluate(NAV,['today']);const td=await X.p.evaluate(N=>{const t=document.querySelector('#today');if(!t)return null;const dep=t.querySelector('.tdep');const {days,viewOpt,rowStops}=window.__VAL;
+      const raw=days.find(x=>x.d===N);let rs=[];try{const x=viewOpt(raw),day=x?{...raw,plan:x.plan}:raw;rs=rowStops(day,day.plan).filter(Boolean)}catch(e){}
+      return {keys:[...t.querySelectorAll('.tquick [data-k]')].map(b=>[b.dataset.k,b.textContent.trim()]),rs,dep:dep?dep.textContent:''}},d);
     if(!td)add('S3','WARN',`S3:today:d${d}`,`D${d} 搵唔到今日頁`);
-    else{td.items.forEach(it=>{const key=it.replace(/[（(].*$/,'').trim();const toks=key.split(/\s+/).filter(x=>x.length>=2);if(key&&!nm.includes(key)&&!toks.some(x=>nm.includes(x)))add('S3','WARN',`S3:todayitem:d${d}:${key}`,`D${d} 今日重點「${key}」唔喺當日時間表`)});
+    else{const nm=(tripAll[d]||'');td.keys.forEach(([k,n])=>{const key=n.replace(/[（(].*$/,'').trim(),toks=key.split(/\s+/).filter(x=>x.length>=2);if(!nm.includes(key)&&!toks.some(x=>nm.includes(x)))add('S3','WARN',`S3:todayitem:d${d}:${k}`,`D${d} 今日重點「${n}」唔喺當日時間表`)});
       const m=td.dep.match(/最遲\s*(\d{1,2}:\d{2})/);if(m&&!(tripTxt[d]||'').includes(m[1])&&!(tripAll[d]||'').includes(m[1]))add('S3','FAIL',`S3:todaydep:d${d}`,`D${d} 今日頁「最遲 ${m[1]} 出發」喺時間表搵唔到呢個時間`)}
     await X.ctx.close()}
 
