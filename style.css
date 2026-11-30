@@ -1033,7 +1033,6 @@ a.sos{color:var(--warn)}
 .mvseg{display:inline-flex;flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
 #view-trip:not(.mvmap) .mapcol{}
 #view-trip.mvmap .mapcol,#view-trip.mvmap.nomap .mapcol{display:block}
-#view-trip.mvmap #panel{}
 #view-trip.mvmap .mapbox svg{height:calc(100dvh - 250px);min-height:320px;aspect-ratio:auto}
 .srow{top:env(safe-area-inset-top,0px);margin:0}
 .rmode button{padding:5px 10px;font-size:13px}
