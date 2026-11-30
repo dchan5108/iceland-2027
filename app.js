@@ -5,7 +5,6 @@ const OVR_STAY=rows=>rows.map(r=>{const L=t=>String(t||"").split("\n").map(x=>x.
 const OVR_TIPS=rows=>{const g=[];rows.forEach(r=>{const h=r["分組"]||"其他";let x=g.find(y=>y[0]===h);if(!x){x=[h,[]];g.push(x)}x[1].push([r["項目"]||"",r["內容"]||""])});return g};
 let SHCF={};
 /* 行程頁 ‹ ›：按日子掣的次序去前／後一日（總表除外） */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dgo]");if(!b)return;const cs=[...document.querySelectorAll("#chips button[data-d]")].filter(x=>/^-?\d+$/.test(x.dataset.d)&&!x.hidden),i=cs.findIndex(x=>x.getAttribute("aria-pressed")==="true"),n=cs[i+(+b.dataset.dgo)];if(n){n.click();n.scrollIntoView({block:"nearest",inline:"center"})}});
 /* 開啟記錄：只記登入的人（Gmail），在 gpull 時順帶記裝置類型 */
 const devType=()=>{const u=navigator.userAgent||"";return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?(/Mobile/.test(u)?"Android 手機":"Android 平板"):/Macintosh/.test(u)?(navigator.maxTouchPoints>1?"iPad":"Mac"):/Windows/.test(u)?"Windows":"其他"};
 /* 登入只用 Gmail：私人資料由 Apps Script 核對 Gmail 名單後傳回，網頁本身不再存任何加密資料。 */
@@ -804,7 +803,7 @@ function ctr(){const r=svg.getBoundingClientRect();return [r.left+r.width/2,r.to
 function showPop(k){
   const p=SP[k],ds=[...(PD[k]||[])].sort((a,b)=>a-b),name=pts[k][0].replace(/（.*）/,"");
   $("pop").innerHTML=`<div class="poph"><b>${p?p.t:name}</b><button type="button" class="popx" aria-label="關閉">×</button></div>${ds.length?`<div class="popd">${ds.map(d=>`<span>${dLab(d)}</span>`).join("")}</div>`:""}${p?`<p>${p.d}</p>${p.park?`<p class="ppark"><b>停車：</b>${p.park}</p>`:""}`:""}<div class="popb"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${enc(Q[k]||(pts[k]?pts[k][2]+","+pts[k][1]:name))}" target="_blank" rel="noopener">導航去這裡</a>${parkUrl(k)?`<a class="btn ghostb" href="${parkUrl(k)}" target="_blank" rel="noopener">導航去停車場</a>`:""}${ds.map(d=>`<button type="button" class="btn ghostb" data-pd="${d}" data-pk="${k}">${dLab(d)} 行程</button>`).join("")}</div>`;
-  $("pop").hidden=false;$("fnav").hidden=true;
+  $("pop").hidden=false;
 }
 
 /* Google Maps directions, sunrise/sunset, moon */
@@ -1594,7 +1593,6 @@ function card(raw){
     ${(raw.opt||[]).some(o=>!o.sun&&(!o.dt||DT)&&(!o.vw||o.vw.includes(viewId(raw))))?`<div class="sub2">推薦可選（時間夠先去）</div>${(DT||REAL)?`<p class="rhint">${optPicked(raw).length?` <button type="button" class="mini" data-recclear="${raw.d}">全部清除</button>`:""}</p>`:""}<div class="spots opts">${raw.opt.filter(o=>!o.sun&&(!o.dt||DT)&&(!o.nodt||!DT)&&(!o.vw||o.vw.includes(viewId(raw)))).map((o,i,a)=>`${grpHead(a,i)}${(DT||REAL)&&o.id?`<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|${o.id}"${optPicked(raw).includes(o.id)?" checked":""}><span class="vh">選</span></label>`:""}<details${o.k?` data-spot="${o.k}"`:""}><summary>${o.t}${ieB("opt",o.id,"t",o.t)}<span class="add">${o.add||""}</span>${ieB("opt",o.id,"add",o.add)}${OST((DT||REAL)&&optPicked(raw).includes(o.id),(window.TRIP.AIOPT||[]).includes(o.id))}</summary><p>${o.d}</p>${o.k&&SP[o.k]?spDetail(o.k):o.k?`<a href="https://www.google.com/maps/search/?api=1&query=${enc(qn(o.k))}" target="_blank" rel="noopener">在 Google Maps 打開</a>`:""}</details>`).join("")}${wpickH(raw)}</div>`:""}`;
   const infoH=`${nvBanner(raw)}${wxH}${(()=>{if(!REAL)return "";const all=[...new Set(day.legs.flatMap(l=>[l.a,l.b]))].filter(k=>WC[k]),ks=all.filter(k=>WC[k].startsWith("有"));return all.length?`<div class="dnote wc"><div class="dnh">廁所</div><p>${ks.length?ks.map(k=>nm(k)).join("、"):"景點沒有廁所，用午餐地點或油站"}</p></div>`:""})()}${notes?`<div class="dnote"><div class="dnh">當日注意事項</div><ul>${notes}</ul></div>`:""}${auroraHTML(day)}${AT.warnH(day)}`;
   const legsH=`<div class="links">${du?`<a href="${du}" target="_blank" rel="noopener">整日導航</a>`:""}<a href="https://en.vedur.is/weather/forecasts/areas/" target="_blank" rel="noopener">天氣</a><a href="https://umferdin.is/en" target="_blank" rel="noopener">路況</a><a href="https://safetravel.is/" target="_blank" rel="noopener">安全警告</a></div>${legs&&day.legs.every(l=>l.walk||l.ride)?`<div class="sub2">路段（徒步路線＋團體巴士，不用自己開車）</div>${legs}`:legs&&day.bus?`<div class="sub2">巴士路線（約數）</div>${legs}`:legs?`<div class="sub2">${drv==="raw"?"車程（導航時間）":(REAL?"車程（行程預算）":"車程")}</div>${legs}`:""}`;
-  const dnav=cls=>{const i=days.findIndex(x=>x.d===day.d),pv=days[i-1],nx=days[i+1],gh=' class="ghost" tabindex="-1" aria-hidden="true"';return `<div class="daynav ${cls}"><button type="button"${pv?` data-go="${pv.d}"`:gh}>‹ ${pv?dLab(pv.d):""}</button><button type="button" data-go="${ALL}">全部日子</button><button type="button"${nx?` data-go="${nx.d}"`:gh}>${nx?dLab(nx.d):""} ›</button></div>`};
   const SI=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   const SUNI='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   const sunBtn=(()=>{const so=DT&&(raw.opt||[]).find(o=>o.sun&&!o.nobtn);if(so){const on=optPicked(raw).includes(so.id);return `<button type="button" class="sunbtn noen" data-suntog="${raw.d}|${so.id}" aria-pressed="${on}" title="${escA(so.t)}">${SI(SUNI)}<span>${so.lab||"日出"}</span></button>`}if(!DT||!raw.view||!raw.view.opts.some(o=>o.id==="sunrise"))return "";const on=viewId(raw)==="sunrise",back=raw.view.def&&raw.view.def!=="sunrise"?raw.view.def:raw.view.opts.find(o=>o.id!=="sunrise").id;
@@ -1750,7 +1748,6 @@ function select(d,scroll){
   document.querySelectorAll("#map .selring").forEach(e=>e.remove());sel=d;store.set("iceland-day2",String(d));navLab();
   $("chips").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.d===d)));
   renderPanel();zoomDay(d);dim();rmSync();{const pp=$("pop");if(pp)pp.hidden=true}
-  const nav=$("fnav");nav.hidden=d===ALL;if(d!==ALL){const i=days.findIndex(x=>x.d===d),pv=days[i-1],nx=days[i+1];$("fprev").disabled=!pv;$("fnext").disabled=!nx;$("fprev").textContent=pv?`‹ ${dLab(pv.d)}`:"‹";$("fnext").textContent=nx?`${dLab(nx.d)} ›`:"›"}
   const cb=$("chips").querySelector(`[data-d="${d}"]`);if(cb&&cb.scrollIntoView)try{cb.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}
   if(scroll){const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;$("chips").scrollIntoView({behavior:rm?"auto":"smooth",block:"start"})}
 }
@@ -1762,11 +1759,10 @@ function setScen(s){
 {const TD=todayDay();/* 日子掣：一行、一樣闊；D&T 自己的日子淺色；「總表」放最尾 */$("chips").innerHTML=[...days.map(x=>x.d)].map(d=>`<button type="button" data-d="${d}" aria-pressed="false" class="${d===ALL?"call":d<1?"cpre":""}${TD&&TD.d===d?" ctoday":""}"${d===ALL?"":` style="--dc:${dayCol(d)}" aria-label="${dLab(d)} ${dShort(d)}"`}>${d===ALL?"總表":dLab(d)}</button>`).join("")}
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)select(+b.dataset.d)});
 $("panel").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)select(+b.dataset.go,true)});
-$("pop").addEventListener("click",e=>{if(e.target.closest(".popx")){$("pop").hidden=true;$("fnav").hidden=sel===ALL;return}
+$("pop").addEventListener("click",e=>{if(e.target.closest(".popx")){$("pop").hidden=true;return}
   const b=e.target.closest("[data-pd]");if(!b)return;const k=b.dataset.pk;select(+b.dataset.pd);
   const det=$("panel").querySelector(`details[data-spot="${k}"]`);if(det){det.open=true;det.scrollIntoView({block:"center"})}else $("panel").scrollIntoView({block:"start"})});
 $("zin").addEventListener("click",()=>zoomAt(.7,...ctr()));$("zout").addEventListener("click",()=>zoomAt(1.4,...ctr()));$("zfit").addEventListener("click",()=>zoomDay(sel));$("zcity").addEventListener("click",()=>{const a=aspect(),w=19,h=w*a;VB={x:P(-21.975,64)[0]-w/2,y:P(0,64.143)[1]-h/2,w,h};applyVB()});
-$("fprev").addEventListener("click",()=>{const i=days.findIndex(x=>x.d===sel);if(i>0)select(days[i-1].d,true)});$("fnext").addEventListener("click",()=>{const i=days.findIndex(x=>x.d===sel);if(i>=0&&i<days.length-1)select(days[i+1].d,true)});$("fall").addEventListener("click",()=>select(ALL,true));
 
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-scen]");if(b)PIN(b,()=>setScen(b.dataset.scen))});
 function mapHint(){const e=$("maphint1");if(e)e.textContent=(REAL||DT)?(drv==="raw"?"現在顯示導航時間（Google Maps 原始車程）；點擊景點查看詳情。":"現在顯示行程預算（導航時間加緩衝）；點擊景點查看詳情。"):"點擊景點查看詳情；車程為約數。"}
@@ -2332,7 +2328,6 @@ function view(v){
   if(v==="today"){try{TODAY.render()}catch(e){}}
   if(v==="prep"||v==="budget"){if(DT)renderPack();renderPrep();try{TIPMOVE()}catch(e){}}
   if(v==="links")try{renderTips()}catch(e){}
-  const fn=$("fnav");if(fn)fn.hidden=v!=="trip"||sel===ALL;
   window.scrollTo(0,0);store.set("iceland-tab",v);
   if(typeof navSync==="function")navSync();
 }
@@ -2951,7 +2946,7 @@ const TODAY={d:null,docMode:"date",
       else if(pre&&L.length){TODAY.d=L.includes(1)?1:L[0];PVN=`<p class="muted pvnote">旅程尚未開始（9月12日出發）。以下為第一日行程預覽，旅程開始後會自動顯示當日行程。</p>`}
       else{box.innerHTML=`<section class="tcard thero"><div class="tsub noen">旅程已完成</div><h2 class="tdate">冰島 2027 旅程已完成</h2><p class="muted">整段行程可在「行程」查看。</p></section>`;return}}
     const raw=days.find(x=>x.d===TODAY.d);if(!raw){box.innerHTML="";return}
-    const day=TODAY.dayOf(raw),i=L.indexOf(TODAY.d),ru=TODAY.routeUrl(day),E=DOCX.esc;
+    const day=TODAY.dayOf(raw),ru=TODAY.routeUrl(day),E=DOCX.esc;
     const dt=new Date(Date.UTC(2027,8,11+raw.d)),wd="日一二三四五六"[dt.getUTCDay()],td=(()=>{try{return todayDay()}catch(e){return null}})();
     const dd=DOCX.all().filter(x=>x.d===raw.d),docs=dd.length?`<section class="tcard"><div class="thd2 noen"><b>🎫 今日票券及文件</b></div>${dd.map(DOCX.item).join("")}</section>`:"";
     box.innerHTML=`<section class="tcard thero" data-d="${raw.d}"><div class="tsub noen">${td&&td.d===raw.d?"今日行程":"行程預覽"}</div><div class="tdrow"><h2 class="tdate">${dLab(raw.d)} · ${dFmt(raw.date)||`9月${dt.getUTCDate()}日（${wd}）`}</h2></div>${PVN}<div class="chips tchips noen" role="group" aria-label="選擇日子"${DT?"":" hidden"}>${L.map(d=>{const r=days.find(x=>x.d===d)||{};return `<button type="button" data-tday="${d}" aria-pressed="${d===raw.d}"${td&&td.d===d?' class="istoday"':""}>${dLab(d)}</button>`}).join("")}</div>
@@ -2960,7 +2955,7 @@ const TODAY={d:null,docMode:"date",
       ${(()=>{let t=[];try{t=remPick(raw,day)}catch(e){}return t.length?`<section class="tcard tnotes noen"><div class="thd2"><b>⚠️ 今日注意</b></div><ul>${t.map(x=>`<li>${x}</li>`).join("")}</ul></section>`:""})()}${docs}`;
     box.querySelectorAll("[data-tfull]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.tfull)});
     try{const tc=box.querySelector(".thero .tchips"),th=tc&&tc.closest(".thero");if(th)th.before(tc)}catch(e){}box.querySelectorAll("[data-tday]").forEach(b=>b.onclick=()=>{TODAY.d=+b.dataset.tday;TODAY.render()});{const c=box.querySelector('.tchips [aria-pressed="true"]'),w=c&&c.parentElement;if(c&&w&&w.offsetParent)w.scrollLeft=c.offsetLeft-(w.clientWidth-c.offsetWidth)/2}/* 只橫向捲日子列，唔郁成頁 */
-    box.querySelectorAll("[data-tgo]").forEach(b=>b.onclick=()=>{const v=b.dataset.tgo;if(v==="now"){TODAY.d=td.d}else{const j=i+(+v);if(j<0&&TODAY.prevHook){TODAY.prevHook();return}if(L[j]!=null)TODAY.d=L[j]}TODAY.render()});
+    box.querySelectorAll("[data-tgo]").forEach(b=>b.onclick=()=>{TODAY.d=td.d;TODAY.render()});
     box.querySelectorAll("[data-tfull]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.tfull);window.scrollTo(0,0)});
     try{if(window.BADGES){const tk=[...new Set((day.legs||[]).flatMap(l=>[l.a,l.b]))],qk=box.querySelector(".tquick");if(qk)BADGES.merge(qk,tk,(day.plan||[]).map(r=>r[1]).join(" "))}}catch(e){}
     TODAY.wx(raw,day)}

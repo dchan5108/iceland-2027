@@ -422,7 +422,7 @@ details.more p{margin:6px 0 0;max-width:80ch}
 .btot b{display:block;font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
 .btot small{color:var(--muted);font-size:13px}
 .bsrc{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.8}
-.bsrc a,.fnav #fall{color:var(--route)}
+.bsrc a{color:var(--route)}
 .mini{font-size:11px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--route);cursor:pointer}
 .bctl select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .spots details{border-top:1px dashed var(--line);padding:5px 0;font-size:13px}
@@ -514,7 +514,7 @@ details.sec[open]>summary::before{content:"▾ "}
 .eatbox ul{margin:2px 0 0;padding-left:1.2em}
 .eatm{font-weight:700;color:var(--meal);margin-top:4px}
 .eat ul{margin:2px 0 4px;padding-left:1.2em;display:grid;gap:2px}
-.print .tabs,.print .chips,.print .daynav,.print #changes,.print .links,.simple details.more,.print .fnav,.print .mapctl,.print .pop{display:none!important}
+.print .tabs,.print .chips,.print .daynav,.print #changes,.print .links,.simple details.more,.print .mapctl,.print .pop{display:none!important}
 .print .day{max-width:none;break-inside:auto;margin:0 0 14px}
 .print .day h3{break-after:avoid}
 .print .mapbox,.simple .mapbox{break-after:page}
@@ -568,11 +568,7 @@ details.sec[open]>summary::before{content:"▾ "}
 .spd{background:var(--bg);border-radius:12px;margin-top:8px}
 .eatbox{background:var(--bg);border-radius:12px;padding:8px 12px}
 .ovrow{background:var(--card);border-radius:12px;padding:10px 14px}
-.fnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;gap:4px;background:var(--card);border-radius:999px;box-shadow:0 4px 20px rgba(0,0,0,.18);padding:5px}
-.fnav[hidden],.pop[hidden]{display:none}
-.fnav button{border:0;background:transparent;color:var(--fg);font-size:14px;font-weight:500;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.fnav button:not(:disabled):hover{background:var(--bg)}
-.fnav button:disabled{opacity:.35;cursor:default}
+.pop[hidden]{display:none}
 #tips,.budget{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px}
 .btable .item{background:var(--card)}
 .print .day,.print .ovrow{box-shadow:none;border:1px solid var(--line)}
@@ -723,12 +719,11 @@ body,button,input,select,textarea,h1,h2,h3,h4,#map text{font-family:var(--sans)}
   
 .wrap{}
 #view-trip{display:grid;align-items:start}
-#view-trip>.chips,#view-trip>.fnav{grid-column:1/-1}
+#view-trip>.chips{grid-column:1/-1}
 #view-trip>.chips{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:6px;margin-block:0}
 .mapcol{position:sticky;scrollbar-width:thin}
 #panel{min-width:0}
 #panel .day{margin-top:0}
-#fnav{display:none!important}
 #view-trip.nomap{grid-template-columns:minmax(0,1fr)}
 #view-trip.nomap #panel{}
 }
@@ -765,7 +760,6 @@ body,button,input,select,textarea,h1,h2,h3,h4,#map text{font-family:var(--sans)}
 .bnav button[aria-selected="true"]::before{}
 }
 .wrap{padding-block:22px 150px}
-.fnav{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 .maptog{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
 .maptog svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 #view-trip.nomap .mapcol{display:none}
@@ -805,9 +799,6 @@ body,button,input,select,textarea,h1,h2,h3,h4,#map text{font-family:var(--sans)}
 .night .act{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px}
 .night .act label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-weight:600}
 .night .act input{width:17px;height:17px;accent-color:var(--route)}
-@media (min-width:760px){
-.fnav{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
-}
 @media (max-width:480px){
 .night{grid-template-columns:minmax(0,1fr)}
 .night .nd{grid-row:auto;text-align:left;display:flex;gap:8px;align-items:baseline}
@@ -827,7 +818,7 @@ body,button,input,select,textarea,h1,h2,h3,h4,#map text{font-family:var(--sans)}
 .pkprog{display:flex;align-items:center;gap:10px;font-size:13px;margin:0 0 12px}
 .pkprog .bar{flex:1;height:8px;margin:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 /* 14. 列印模式（#print、#simple） */
-html.pub details.more,.fnav,html.print .bnav{display:none!important}
+html.pub details.more,html.print .bnav{display:none!important}
 .pickroute{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .pickroute h3{margin:0 0 6px;font-size:14px;color:var(--ok)}
 .pickroute ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:13px}
@@ -1042,7 +1033,7 @@ a.sos{color:var(--warn)}
 .mvseg{display:inline-flex;flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
 #view-trip:not(.mvmap) .mapcol{}
 #view-trip.mvmap .mapcol,#view-trip.mvmap.nomap .mapcol{display:block}
-#view-trip.mvmap #panel,#view-trip.mvmap .fnav{}
+#view-trip.mvmap #panel{}
 #view-trip.mvmap .mapbox svg{height:calc(100dvh - 250px);min-height:320px;aspect-ratio:auto}
 .srow{top:env(safe-area-inset-top,0px);margin:0}
 .rmode button{padding:5px 10px;font-size:13px}
@@ -2246,7 +2237,7 @@ article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:
  
 #view-trip:not(.mvmap) .mapcol,body #view-trip > .srow.srow .maptog,.sched.rich > .a:not(.open) .tl-d,.sched.rich > .a:not(.open) .tl-more{display:none!important}
 #view-trip.mvmap .mapcol{display:block!important;position:static!important}
-#view-trip.mvmap #panel,#view-trip.mvmap .fnav,#view-trip .dsum2 .mapbtn,#view-trip.mvmap .mback{display:none!important}
+#view-trip.mvmap #panel,#view-trip .dsum2 .mapbtn,#view-trip.mvmap .mback{display:none!important}
 #view-trip.mvmap .mapbox svg#map{height:calc(100dvh - 290px)!important;min-height:300px}
 body #view-trip>.srow.srow{display:flex!important;position:fixed!important;left:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));top:auto!important;z-index:40;margin:0!important;padding:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;width:auto!important}
 body #view-trip>.srow.srow .mvseg{display:inline-flex!important;background:var(--card)!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important;border-radius:999px!important;padding:3px!important}
@@ -3053,8 +3044,8 @@ h1,.hero h1,.tdate,.pghead h1,.day>h3>span:first-child,.hcard h3,.tcard h2,.tcar
 /* 日照時間線：冰川藍→金 */
 .sunbar{background:linear-gradient(90deg,#2d3b4a,var(--gold) 18%,var(--glacier) 50%,var(--gold) 82%,#2d3b4a)!important}
 /* 導航列 */
-.bnav,.fnav{background:var(--nav)!important;border-color:var(--line)!important;-webkit-backdrop-filter:saturate(1.2) blur(14px);backdrop-filter:saturate(1.2) blur(14px)}
-.bnav [aria-current="page"],.bnav .on,.fnav [aria-current="page"],.fnav .on{color:var(--moss)!important}
+.bnav{background:var(--nav)!important;border-color:var(--line)!important;-webkit-backdrop-filter:saturate(1.2) blur(14px);backdrop-filter:saturate(1.2) blur(14px)}
+.bnav [aria-current="page"],.bnav .on{color:var(--moss)!important}
 @media (max-width:560px){
 #budget .btot{grid-template-columns:1fr 1fr}
 #budget .btable .item{min-width:10em}
