@@ -158,7 +158,7 @@ let OWNER=ROLE==="owner";let DT=ROLE==="owner"||ROLE==="admin";let REAL=DT||ROLE
 /* 來源標籤：只標 AI 原創建議（不代表重要性或批准）；未知來源不標 */
 let AIB=`<span class="ost ai" title="由 AI 原本提出">AI 建議</span>`,AIRX=Object.fromEntries(Object.entries(window.TRIP.AI||{}).map(([d,r])=>[d,new RegExp(r)]));
 const isAI=(d,t)=>{const r=AIRX[d];return !!r&&r.test(String(t).replace(/<[^>]*>/g,"").split(/[（｜]/)[0])};
-const MYFOOD=new RegExp(DATA.MYFOOD.join("|"),"i"),foodAI=n=>!MYFOOD.test(String(n))&&!/^(住處|自己煮|自備|超市)/.test(String(n));
+const MYFOOD=new RegExp([...Object.values(DATA.REST).flatMap(r=>r.my||[]),...DATA.MYKW].join("|"),"i")/* 「自己揀」餐廳：REST 嘅 my＋額外配對字 MYKW */,foodAI=n=>!MYFOOD.test(String(n))&&!/^(住處|自己煮|自備|超市)/.test(String(n));
 const OST=(added,ai)=>`${ai?AIB:""}${added?`<span class="ost on">已加入行程</span>`:""}`;
 try{["iceland-mode","iceland-dev","iceland-devnames","iceland-sync-user","iceland-sync-pass","iceland-sync-t"].forEach(k=>localStorage.removeItem(k))}catch(e){}
 /* view-only preview of the other versions, reachable only from the Dorcas & Tebe link; nothing is saved while previewing */
@@ -1178,7 +1178,7 @@ function mealOn(d,m,n,id){try{const M=MO[d];if(!M)return true;
   const ms=({早:["早餐","早午餐"],午:["午餐","早午餐"],晚:["晚餐"]})[m]||[];const ml=ms.find(x=>M[x]);if(!ml)return true;
   const c=mselGet(d,ml);if(c==="")return true;const o=M[ml].o.find(x=>oid(x)===c);if(!o)return false;if(id&&o.r)return o.r===id;/* 有餐廳 ID 就用 ID；冇 ID（私人資料）先用名配對 */
   const W=s=>new Set((String(s||"").toLowerCase().match(/[a-zà-ÿðþæö']{4,}/g)||[]).filter(w=>!/^(hotel|hótel|restaurant|café|cafe|country|bistro)$/.test(w))),A=W(n);return [...W(o.n)].some(w=>A.has(w))}catch(e){return true}}
-/* H0／D0／D1 Reykjavík 用餐：選項全部來自共用餐廳庫 DATA.RVK_EAT（按餐分類） */
+/* H0／D0／D1 Reykjavík 用餐：選項全部來自共用餐廳庫 DATA.RVK＋REST（按餐分類） */
 try{const L=DATA.RVK.map(id=>({id,m:REST[id].rvk.m,n:REST[id].n,t:REST[id].rvk.t})),ML=DATA.RVK_ML,SPK=new Set(["graik","roast","bbp","hlemd","zhu","fine"]),DEF={"-5":{早午餐:"sandholt",午餐:"sandholt",晚餐:"svarta"},1:{早餐:"graik"}};
  [-5,0,1].forEach(d=>{const M=MO[d]=MO[d]||{};ML[d].forEach(m=>{const o=L.filter(r=>r.m.includes(m)).map(r=>({[SPK.has(r.id)?"k":"id"]:r.id,n:r.n,s:r.t,q:r.n.replace(/^划算・/,"").split(/[（(]/)[0].trim()+", Reykjavík",r:r.id}));const x={def:(M[m]&&M[m].def)||(DEF[d]||{})[m]||"",o};M[m]=x;if(m==="午餐")M["早午餐"]={def:(DEF[d]||{})["早午餐"]||x.def,o}})})}catch(e){console.error(e)}
 function mselGet(d,m){let S={};try{S=JSON.parse(store.get("iceland-meal")||"{}")||{}}catch(e){}const v=S[d+"|"+m];return v==null?MO[d][m].def:v}
@@ -2000,35 +2000,6 @@ const SAVE=[
   ["停車","兩部車都在同一個停車 app 登記，避免漏繳被罰（罰款約停車費三至四倍）。"],
   ["Parka 月費","Parka 每次繳費另收約 89 ISK 手續費；開月費 490 ISK 就不用逐次給。一個月泊 6 次或以上就抵：今次經斯奈山冰川國家公園、冰河湖、斯卡夫塔山 Skaftafell、Reynisfjara、Skógafoss、Geysir 等都用 Parka，兩部車加上一定超過。出發前在 app 確認月費包不包括兩部車；用完記得取消續訂。"]]]
 ];
-/* food: [day, meal, main pick, alternatives]; hours are 9-month estimates, check before going */
-const FD=(n,a,h,m,b,r)=>({n,a,h,m,b,r});
-const MESS=FD("Messinn","Lækjargata 6b, Reykjavík","每日約 11:30–22:00（週末 12:00 起）","北極紅點鮭煎鍋（Arctic char pan）、冰島魚肉薯蓉 plokkfiskur","約 5,000–6,000 ISK／人","7 人一定要訂：官網網上訂位或打電話；19:00–20:00 最多人");
-const HOTJ=FD("Hof-1 酒店餐廳（Hof）","Hof, Öræfi（冰河湖以西，住處附近）","每日約 18:00–21:00（以酒店為準）","北極紅點鮭、冰島羊肉","約 7,000–9,000 ISK／人（估計）","7 人預先問；不是住客要確認有沒有位");
-const GFOOD=[
- [1,"午餐",FD("藍湖 Blue Café／Lava 餐廳","藍湖 Blue Lagoon 入面","跟藍湖開放時間","Blue Café：輕食、三文治；Lava：坐低食嘅餐廳","價錢偏貴，以餐牌為準","Lava 建議預約；Blue Café 不用"),[["KEF 機場","落機買定三文治"]]],
- [1,"晚餐",MESS,[["Hlemmur Mathöll 美食廣場","Laugavegur 107；約 10 個攤檔，不用訂，各自選"],["Grandi Mathöll 美食廣場","Grandagarður 16；舊港口，有海鮮攤"]]],
- [2,"午餐",FD("Hjá Góðu Fólki","Eyja- og Miklaholtshreppur（Ytri Tunga 附近，約 15 分鐘車程）","以 Google Maps 為準，出發前再看一次","魚湯、溫室蔬菜湯、深盤薄餅、自家蛋糕","約 3,000–4,500 ISK／人","7 人可以打 +354 892 5667 預先通知"),[["Hótel Búðir 餐廳","布迪爾黑教堂旁，下一站就到；午餐時間要確認"],["Hotel Snæfellsnes 咖啡餐廳","Vegamót 一帶（前稱 Rjúkandi）；湯、漢堡"]]],
- [2,"晚餐",FD("Hlaðan Veitingahús","Miðhraun 2, 342（Miðhraun - Lava Resort 酒店內）","晚餐時間要向酒店確認","冰島本地菜（餐牌以酒店為準）","約 6,000–8,000 ISK／人（估計）","訂房時一齊訂 7 人晚餐：+354 893 3333 或 info@lavaresort.is"),[["住處自己煮","4 房 apartment 如有廚房，可以在雷克雅維克或 Costco 預先買好材料"]]],
- [3,"午餐",FD("Settlement Center 移民中心餐廳","Brákarbraut 13–15, Borgarnes","開門時間出發前確認（10:30 食午餐可能太早）","湯、魚、自助午餐（以餐廳為準）","以餐牌為準","7 人建議先問"),[["Borgarnes N1 油站","快餐，最快"]]],
- [3,"晚餐",FD("Strikið","Skipagata 14（5 樓），Akureyri","約 11:30–22:00","海鮮湯、羊肉、北極紅點鮭；望峽灣","約 6,000–8,000 ISK／人","建議網上訂 18:00；吃完要在日落前回到住處"),[["Rub23","Kaupvangsstræti 6, Akureyri；壽司和燒烤"],["住處自己煮","阿克雷里 Akureyri Bónus／Krónan 買材料；Hjalteyri 本身選擇很少"]]],
- [4,"早午餐",FD("LYST（Café Lyst）","Eyrarlandsvegur 30, Akureyri（植物公園 Lystigarðurinn 內）","約 10:00 開（網上資料唔一致，有寫 08:00）；午餐 11:30–13:30","蛋類早餐、酸種麵包、牛油果多士、魚配蔬菜、檸檬蛋糕","以餐牌為準","午餐建議預先訂：lyst@lystak.is"),[["Akureyri 市區咖啡店","散步途中隨便揀"]]],
- [4,"晚餐",FD("Vogafjós 牛棚餐廳","Vogafjós Farm Resort，米湖 Mývatn 東岸（1 號公路旁）","全年開；晚餐時間要預先問","煙燻鱒魚、羊膝、自家芝士、地熱焗黑麥麵包","約 6,000–8,000 ISK／人","建議預約：+354 464 3800"),[["Daddi's Pizza","Vogar 營地；薄餅，較便宜"],["住處自己煮","米湖區只有小超市，阿克雷里先預先買好"]]],
- [5,"午餐",FD("Naustið","Ásgarðsvegur 1, Húsavík","星期三 12:00–15:00（Google Maps）","魚湯、烤魚串","以餐牌為準","不用訂；7 人可以先打電話"),[["Gamli Baukur","Hafnarstétt 9；港口木屋，本地魚和羊；星期三 11:30–15:00（Google Maps）"],["Fjallakaffi（J&J）","Möðrudalur 農場；羊肉湯、自家蛋糕"]]],
- [5,"晚餐",FD("Salt Café & Bistro","Egilsstaðir 鎮中心","出發前用 Google Maps 查","薄餅、咖喱","以餐牌為準","7 人建議先打電話"),[["Glóð（Hotel Valaskjálf）","薄餅、當日魚"],["住處自己煮","Egilsstaðir Bónus／Nettó 買材料"]]],
- [6,"午餐",FD("Hotel Aldan 餐廳","Norðurgata 2, Seyðisfjörður（藍色教堂附近）","9 月午餐時間要先確認","東部峽灣本地食材（餐牌以餐廳為準）","價錢未查到，到時以餐牌為準","7 人建議預先問：+354 472 1277／info@hotelaldan.is"),[["Seyðisfjörður 鎮上咖啡店","彩虹街一帶；9 月營業時間要確認"],["自備午餐","Egilsstaðir Bónus 預先買好"]]],
- [6,"晚餐",FD("Pakkhús","Krosseyjarvegur 3, Höfn","約 12:00–22:00","挪威海螯蝦（langoustine）：烤蝦尾、龍蝦湯","官方未列價錢（到場前可致電 +354 478-2280 查詢）","每日 12:00–22:00；不接受訂位，建議提早到場排隊"),[["Hafnarbúðin","Ránarslóð 2；港口快餐店，龍蝦包較便宜"],["Kaffi Hornið","Hafnarbraut 42；木屋餐廳，龍蝦和漢堡"]]],
- [7,"午餐",FD("Cafe Vatnajökull","赫本往 Skaftafell 1 號公路沿途（位置以 Google Maps 為準）","出發前用 Google Maps 查 9 月時間","午餐輕食（以餐牌為準）","以餐牌為準","不用訂；12:00–13:00 食完去 13:40 報到"),[["Freysnes 油站餐廳","Skaftafell 以東約 5 km；湯、主菜，快"],["斯卡夫塔山遊客中心 Glacier Café","湯、三文治"]]],
- [7,"晚餐",FD("Hótel Jökulsárlón 酒店餐廳（Gunna á Leiti）","Hótel Jökulsárlón（住處）","晚餐時間要向酒店確認","冰島本地菜（以餐牌為準）","以餐牌為準","7 人預先同酒店講"),[["住處附近","附近選擇好少，食酒店最方便"]]],
- [8,"午餐",FD("Gunna á Leiti（Hótel Jökulsárlón 酒店餐廳）","Hótel Jökulsárlón","午餐時間要向酒店確認","以餐牌為準","以餐牌為準","7 人預先同酒店講；13:45 要出發"),[["The Café（冰河湖）","冰河湖停車場；海鮮湯、三文治，最快"]]],
- [8,"晚餐",FD("Smiðjan Brugghús","Sunnubraut 15, Vík","以官網為準","厚漢堡、黑啤醬豬肋骨、自家釀啤酒","約 4,000–5,500 ISK／人","訂位方式要確認；7 人 18:30 前去"),[["Suður Vík","Suðurvíkurvegur 1；每日 12:00–21:00，有薄餅；7 人建議預約"],["Halldórs Kaffi","Víkurbraut 28；每日 12:00–21:00"]]],
- [9,"午餐",FD("Mia's Country Grill","斯科加爾瀑布 Skógafoss 停車場旁（餐車）","約 12:00–16:00","炸魚薯條","約 3,000–3,500 ISK／人","不用訂；室外座位"),[["Hótel Skógafoss Bistro","瀑布旁；非住客都可以吃"]]],
- [9,"晚餐",FD("住處自己煮","Brún（Laugarás）","—","—","—","—"),[["Restaurant Mika","Skólabraut 4, Reykholt（住處開車約 10 分鐘）；12:00–16:00、17:00–21:00；薄餅、海螯蝦、手工朱古力"]]],
- [10,"午餐",FD("Friðheimar 番茄溫室","Reykholt（間歇泉 Geysir 以南約 20 分鐘）","每日 12:00–16:00","番茄湯任添配自家麵包、番茄啤酒","約 3,000–4,500 ISK／人（網上舊資料湯約 2,600 ISK）","一定要訂：+354 486 8894 或官網"),[["Geysir Center 餐廳","間歇泉對面；湯、漢堡，最方便"]]],
- [10,"晚餐",FD("Hlemmur Mathöll 美食廣場","Laugavegur 107, Reykjavík","以官網為準","約 10 個攤檔，各自選","約 3,000–4,500 ISK／人","不用訂"),[["Grandi Mathöll 美食廣場","Grandagarður 16；舊港口，有海鮮攤"]]],
- [11,"晚餐",MESS,[["Hlemmur Mathöll 美食廣場","Laugavegur 107"],["Sægreifinn","Geirsgata 8；龍蝦湯"]]],
- [12,"早餐",FD("Brauð & Co","Frakkastígur 16, Reykjavík","約 08:00 前後開","肉桂卷、酸種麵包","約 800–1,200 ISK／人","不用訂"),[["Sandholt","Laugavegur 36；麵包店兼早餐"]]],
- [12,"午餐",FD("Bæjarins Beztu Pylsur","Tryggvagata 1, Reykjavík","每日 09:00 開","全配料羊肉熱狗（eina með öllu）","約 800–1,000 ISK／人","不用訂"),[["Sægreifinn","Geirsgata 8；龍蝦湯約 2,500–3,000 ISK"]]]
-];
 /* bookings: [name, when, how, lead time, note] */
 const BOOK=DATA.BOOK;
 /* accommodation ideas per night: [night, area, status, why, cheaper options, convenient options] */
@@ -2198,14 +2169,9 @@ function bkDays(){const all=taskAll().map(t=>({t,st:tStat(t).s})),imp=x=>TIMP.te
   const g=new Map(),pre=[];L.forEach(x=>{const d=x.t.day;if(d==null)pre.push(x);else{if(!g.has(d))g.set(d,[]);g.get(d).push(x)}});
   return grp("出發前",pre)+[...g.keys()].sort((a,b)=>a-b).map(d=>{const day=days.find(x=>x.d===d);return grp(`<span class="bkd">D${d}</span>${day?day.date:""}`,g.get(d),dayCol(d))}).join("")}
 let FLIGHTS="";
-let FOODH="";
 function renderGuide(){
   
   
-  FOODH=GFOOD.map(([d,meal,m,alts])=>{const day=days.find(x=>x.d===d);return `<article class="gfood" style="--dc:${dayCol(d)}"><div class="gfh"><span class="gfd">D${d}</span><span>${day?day.date:""}・${meal}</span></div>
-   <div class="gfn">${m.n}</div><dl class="gfdl"><dt>地址</dt><dd>${m.a}</dd><dt>營業時間</dt><dd>${m.h}</dd><dt>必點</dt><dd>${m.m}</dd><dt>預算</dt><dd>${m.b}</dd><dt>訂位</dt><dd>${m.r}</dd></dl>
-   ${m.a!=="—"&&m.a!=="住處"?`<a class="plink" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.n+" "+m.a)}" target="_blank" rel="noopener">Google Maps ↗</a>`:""}
-   <div class="gfalt"><b>替代方案（店休或客滿）</b><ul>${alts.map(([n,t])=>`<li><b>${n}</b>${t?"："+t:""}</li>`).join("")}</ul></div></article>`}).join("");
   const FL=(PRIV.FL||[]);
   const TB=(PRIV.TB||{});
   const flights=DT?`<section id="g-fly"><h3 class="bkh">機票</h3><div class="gtw" tabindex="0" role="region" aria-label="表格（可左右捲動）"><table class="gt flt"><thead><tr><th>航段</th><th>Dorcas</th><th>Tebe</th></tr></thead><tbody>${FL.map(([seg,dt,no,tm,nt,bk])=>`<tr><td class="gn">${seg}</td><td>${bk?`<span class="st ${bk==="已訂"?"ok":"todo"}">${bk}</span><br>`:""}<b>${dt}・${no}</b><br>${tm}<br><small>${nt}</small></td><td>${TB[seg]||"—"}</td></tr>`).join("")}</tbody></table></div>

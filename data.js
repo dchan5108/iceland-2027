@@ -292,11 +292,6 @@ PACK:[
  ["藥物和日用",[["個人藥物","放手提行李"],["暈浪藥","長途車程"],["潤唇膏、潤膚霜","天氣好乾"],["膠布、止痛藥",""]]],
  ["車上",[["保冷袋","每部車一個"],["水瓶","水喉水可以直接喝"],["零食",""],["垃圾袋、濕紙巾",""]]]]
 };
-/* 由 REST＋DINE 生成舊資料（RVK_EAT、MYFOOD），保持現有功能相容；功能逐個改用 ID 之後會刪 */
-(()=>{const D=window.DATA,R=D.REST,N=(id,n)=>n!=null?n:R[id].n;
- D.RVK_EAT=D.RVK.map(id=>({id,m:R[id].rvk.m,n:R[id].n,t:R[id].rvk.t}));
- D.MYFOOD=[...Object.values(R).flatMap(r=>r.my||[]),...D.MYKW];
-})();
 /* Reykjavík 市中心共用餐廳庫：H0、D0、D1 共用（改一次，三日一齊更新）；餐廳資料喺 REST（rvk 欄），次序喺 RVK */
 (()=>{const D=window.DATA;
  /* 每日引用：預設全部共用；要某日唔顯示某間，喺 RVK_DAY 寫返想要嘅 id */
