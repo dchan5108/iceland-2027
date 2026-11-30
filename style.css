@@ -2803,19 +2803,15 @@ article.day>h3 .optbtn span{display:none}
 #todayIn{gap:var(--gap-card)}
 .dsum2.dsB,.dlinks,#bookp > section,#prep section.tcard,#prep .hcard,#panel .dsum2.dsB{border-radius:12px!important;padding:var(--pad-card)!important}
 #prep>*+*,#budget>*+*{margin-top:var(--gap-card)}
-#prep .fcd{margin-bottom:0}
 #budget{padding-inline:0!important;margin-inline:0!important}
 .thd2+*{margin-top:0}
 .tbtns{gap:8px;align-items:center}
-#prep .fcd,#prepHero .fcd,#prepHero,.thero .tbtns{margin-bottom:0!important}
-#prepHero+*{margin-top:var(--gap-card)!important}
-#prepHero{margin-bottom:14px!important}
+.thero .tbtns{margin-bottom:0!important}
 #pp-book,#bookp{margin-top:0!important;padding-top:0!important}
 /* ===== 卡片外觀規則 =====
    主卡（頁面上的卡片）：卡片底色、1px 實線邊、無陰影、圓角 20px、內距 18px
    次級（卡片內的項目／列）：1px 實線邊、無陰影、圓角 12px
    浮動控制（地圖上的切換、黏頂日子條）：保留輕陰影，因為浮在內容上面 */
-#prepHero .fcd{box-shadow:none!important}
 #budget .bsec{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:12px!important;padding:var(--pad-card)!important}
 #budget li{box-shadow:none!important;border-radius:12px!important;border:0!important;background:var(--bg)!important}
 #mroute{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:0 4px 14px rgba(20,40,58,.10)!important;backdrop-filter:none!important;padding:14px 16px!important}
@@ -2896,7 +2892,7 @@ article.day>h3 .optbtn span{display:none}
 .sched.rich .drvtog{display:inline-flex;align-items:center;gap:3px;margin:4px 0 0;padding:2px 9px;border:0;border-radius:999px;background:var(--fill);color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .sched.rich .drvtog::after{content:"▾";font-size:10px;transition:transform .15s}
 .sched.rich .drvtog[aria-expanded="true"]::after{transform:rotate(180deg)}
-.sched.rich .drvdet{border-radius:12px;background:var(--fill)}
+.sched.rich ul.drvdet{border-radius:12px;background:var(--fill)}
 .sched.rich .drvdet li{line-height:1.45}
 .sched.rich .drvdet li span{color:var(--muted);min-width:0}
 .sched.rich .drvdet li.dn{color:var(--muted)}
@@ -2926,9 +2922,8 @@ article.day>h3 .optbtn span{display:none}
 .spd .sph{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
 .spd .sptop>p,.spd .spintro>p{margin:0}
 .spd .sptop ul.spw{margin:0;padding-left:18px}
-.spd .drvdet.in{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
-.spd .drvdet.in li{display:flex;justify-content:space-between;gap:8px}
-.spd .drvdet.in li.dn,.spd .drvdet.in li.dw{display:block}
+.spd .drvdet.in .dn{display:block;color:var(--muted)}
+.spd .drvdet.in .alrt{display:flex;width:fit-content;margin:2px 0 0}
 /* 5 地圖：揀咗某日時收起其他日子嘅文字；縮到好遠時當日只留編號同住宿名 */
 .spd .sptop[hidden],#map text.lbl.dim,#view-trip .dsum2 .navbtn.fabmin span,.tmenu #mem-out:empty,.tmenu #vis-out:empty{display:none}
 .spd .sptop .sph2{margin-top:6px}
@@ -3366,7 +3361,7 @@ body:not(#_) .sched.rich .a.drv>.drvgo>svg,body:not(#_) .sched.rich .depm>svg{fl
 body:not(#_) .sched.rich .a.drv .drvt,body:not(#_) .sched.rich .depm{flex:1 1 auto;min-width:0}
 body:not(#_) .sched.rich .a.drv>.drvgo>.drvpill,body:not(#_) .sched.rich .a .depgo.depline>.drvpill{position:static!important;transform:none!important;margin-left:auto}
 body:not(#_) .sched.rich .drvtog,body:not(#_) .sched.rich .stlink,body:not(#_) .sched.rich .plink,body:not(#_) .recpick{font-size:var(--fs-xs);font-weight:600}
-body:not(#_) .sched.rich .drvdet{font-size:var(--fs-sub);margin:var(--s1) 0 0}
+body:not(#_) .sched.rich ul.drvdet{font-size:var(--fs-sub);margin:var(--s1) 0 0}
   /* 今日行程：同一套規則 */
   
 body:not(#_) .tlist li{display:grid!important;grid-template-columns:var(--tcol) minmax(0,1fr) auto!important;column-gap:var(--s3)!important;align-items:start;padding-block:var(--s2)!important}

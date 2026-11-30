@@ -2731,8 +2731,7 @@ DOCX.prep=()=>{const box=$("prep-docs");if(!box)return;try{DOCX.taskMark()}catch
   box.innerHTML=`<details class="tcard pdocs"${DOCX.popen?" open":""}><summary class="noen"><b>🎫 票券及文件</b><span class="pdn">${left.length} 張</span></summary>${left.map(DOCX.item).join("")}</details>`;
   box.querySelector("details").addEventListener("toggle",e=>{DOCX.popen=e.target.open});
   box.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{DOCX.mode=b.dataset.dm;DOCX.prep()})};
-renderPrep=(f=>function(){const r=f.apply(this,arguments);try{DOCX.prep()}catch(e){}try{prepHero()}catch(e){}return r})(renderPrep);
-/* 準備頁頂部：出發倒數 */
+renderPrep=(f=>function(){const r=f.apply(this,arguments);try{DOCX.prep()}catch(e){}return r})(renderPrep);
 /* 冰島日期（Atlantic/Reykjavik）→ 當日 00:00 UTC 毫秒 */
 const isDay=t=>{try{return Date.parse(new Intl.DateTimeFormat("en-CA",{timeZone:"Atlantic/Reykjavik",year:"numeric",month:"2-digit",day:"2-digit"}).format(t))}catch(e){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}};
 /* 冰島時間（上午 04:55:00），每秒更新 */
@@ -2754,7 +2753,6 @@ function bpassHTML(){const now=nowIS(),t=new Date(now),H=t.getUTCHours(),hh=`<sm
  const tick=()=>{const n=new Date();let ms;try{const f=new Intl.DateTimeFormat("en-GB",{timeZone:"Atlantic/Reykjavik",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(n),g=k=>+f.find(x=>x.type===k).value;ms=(86400-(g("hour")*3600+g("minute")*60+g("second")))*1000-n.getMilliseconds()+500}catch(e){ms=864e5-(n%864e5)+500}
    setTimeout(()=>{re();tick()},Math.max(1000,ms))};tick();
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)re()})}
-function prepHero(){const box=$("prepHero");if(box)box.innerHTML=bpassHTML()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-docs]");if(!b)return;e.preventDefault();e.stopPropagation();DOCX.open(b.dataset.docs.split(","))},true);
 const SPTOP={
  head(top){if(!top)return;top.querySelectorAll(":scope>.sph").forEach(x=>x.remove());const d=top.querySelector(":scope>.drvdet"),n=[...top.children].find(x=>!x.classList.contains("drvdet"));
@@ -2839,14 +2837,15 @@ const DRVF={
       m.querySelectorAll(".alrt.rushA").forEach(x=>{al=al||x;x.remove()});if(!m.textContent.trim())m.remove();if(!host)host=a.querySelector(".tl-h")});
     if(isDep){prevDrv=true;pd[cr]=true}if(!isDep&&hadDrv)return;   /* 上一行已經有出發／開車行：到達行唔再重複 */
     if(!host||(!sp&&!/約/.test(txt)))return;
-    const E=DOCX.esc,fm=DRV.fm.bind(DRV),L=[];
-    if(sp&&(DT||REAL)){L.push(`<li title="${E(sp.title||"")}"><span>車程</span><b>約 ${fm(+sp.dataset.m)}${+sp.dataset.b>+sp.dataset.m?`（預留 ${fm(+sp.dataset.b)}）`:""}</b></li>`)}
-    else{const m=String(txt).match(/約\s?\d+(?:\.\d+)?(?:\s?[–-]\s?\d+(?:\.\d+)?)?\s?(?:(?:個)?小時(?:\s?\d+\s?分(?:鐘)?)?|分(?:鐘)?)/);if(m)L.push(`<li><span>車程</span><b>${E(m[0].trim())}</b></li>`)}
-    if(al&&(DT||REAL))L.push(`<li class="dw">${al.outerHTML.replace(" hidden=\"\"","")}</li>`);
+    const E=DOCX.esc,fm=DRV.fm.bind(DRV),L=[];let v="",vt="";
+    if(sp&&(DT||REAL)){v=`約 ${fm(+sp.dataset.m)}${+sp.dataset.b>+sp.dataset.m?`（預留 ${fm(+sp.dataset.b)}）`:""}`;vt=sp.title||"";L.push(`<li title="${E(vt)}"><span>車程</span><b>${v}</b></li>`)}
+    else{const m=String(txt).match(/約\s?\d+(?:\.\d+)?(?:\s?[–-]\s?\d+(?:\.\d+)?)?\s?(?:(?:個)?小時(?:\s?\d+\s?分(?:鐘)?)?|分(?:鐘)?)/);if(m){v=E(m[0].trim());L.push(`<li><span>車程</span><b>${v}</b></li>`)}}
+    const aw=al&&(DT||REAL)?al.outerHTML.replace(" hidden=\"\"",""):"";
+    if(aw)L.push(`<li class="dw">${aw}</li>`);
     if(notes)L.push(`<li class="dn">${E(notes)}</li>`);
     if(!L.length)return;
-    /* 車程詳情同「詳情」合併：有目的地詳情就放入去；冇先保留「車程詳情」掣 */
-    const tgt=isDep?this.destEl(a,kids,ix):a;if(SPTOP.put(tgt,`<ul class="drvdet in noen">${L.join("")}</ul>`))return;
+    /* 車程詳情同「詳情」合併：有目的地詳情就放入去，用詳情同一款 dt／dd 欄位；冇先保留「車程詳情」掣 */
+    const tgt=isDep?this.destEl(a,kids,ix):a;if(SPTOP.put(tgt,`<dl class="drvdet in noen"><dt>車程</dt><dd${vt?` title="${E(vt)}"`:""}>${v}${aw}${notes?`<span class="dn">${E(notes)}</span>`:""}</dd></dl>`))return;
     host.insertAdjacentHTML("afterend",`<button type="button" class="drvtog noen" aria-expanded="false">車程詳情</button><ul class="drvdet noen" hidden>${L.join("")}</ul>`)})})}};
 /* 浮動「導航」掣：畫面已經見到某一行嘅導航掣時，縮細做圖示，唔好遮住 */
 (()=>{let tk=0;const upd=()=>{tk=0;const fab=document.querySelector("#view-trip .dsum2 .navbtn");if(!fab)return;const H=innerHeight-80;let vis=false;
