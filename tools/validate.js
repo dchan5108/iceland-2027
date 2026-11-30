@@ -33,15 +33,22 @@ T.days.forEach(d=>{const walk=(o,where)=>{if(Array.isArray(o))o.forEach((x,i)=>w
 const optIds=new Set(T.days.flatMap(d=>(d.opt||[]).map(o=>o.id)));
 (T.AIOPT||[]).forEach(id=>{if(!optIds.has(id))add('S1','WARN',`S1:aiopt:${id}`,`AI 可選行程標籤「${id}」搵唔到對應可選行程（可能係舊資料）`)});
 for(const [nm,o] of [['AI',T.AI],['DLY',T.DLY],['WHY',T.WHY]])for(const k of Object.keys(o||{}))if(!dayIds.has(+k))add('S1','FAIL',`S1:${nm}:${k}`,`TRIP.${nm} 有 D${k}，但冇呢日`);
-(D.MEALS||[]).forEach(([d,m,n])=>{if(!dayIds.has(d))add('S1','FAIL',`S1:meals:${d}:${m}`,`MEALS 標記 D${d}${m}「${n}」冇呢日`)});
-const rv=(D.RVK_EAT||[]).map(x=>x.id),rvd=rv.filter((x,i)=>rv.indexOf(x)!==i);if(rvd.length)add('S1','FAIL','S1:rvkdup',`RVK_EAT ID 重複：${rvd.join(',')}`);
+// 餐廳：DINE 引用嘅餐廳 ID 要喺 REST；DINE 日子要存在；共用庫 RVK 要有 rvk 資料
+const RS=D.REST||{};for(const [d,x] of Object.entries(D.DINE||{})){if(!dayIds.has(+d))add('S1','FAIL',`S1:dineday:${d}`,`DINE 有 D${d}，但冇呢日`);
+  (x.map||[]).forEach(([m,id])=>{if(!RS[id])add('S1','FAIL',`S1:dinemap:${d}:${m}`,`DINE D${d} 地圖標記用咗唔存在嘅餐廳 "${id}"`);else if(!RS[id].ll)add('S1','FAIL',`S1:dinell:${d}:${id}`,`DINE D${d} 地圖標記「${id}」冇座標`)});
+  (x.eat||[]).forEach(([m,id])=>{if(id&&!RS[id])add('S1','FAIL',`S1:dineeat:${d}:${id}`,`DINE D${d} 推薦用咗唔存在嘅餐廳 "${id}"`)});
+  for(const [ml,o] of Object.entries(x.mo||{}))(o.o||[]).forEach(p=>{if(!RS[p.r])add('S1','FAIL',`S1:dinemo:${d}:${p.id}`,`DINE D${d}${ml} 選項「${p.id}」用咗唔存在嘅餐廳 "${p.r}"`)})}
+{const used=new Set(D.RVK||[]);for(const x of Object.values(D.DINE||{})){(x.map||[]).forEach(e=>used.add(e[1]));(x.eat||[]).forEach(e=>e[1]&&used.add(e[1]));for(const o of Object.values(x.mo||{}))(o.o||[]).forEach(p=>used.add(p.r))}
+  for(const id of used){const r=RS[id];if(r&&!r.type&&!r.ll)add('S2','FAIL',`S2:restll:${id}`,`餐廳「${r.n}」有用喺行程／推薦／揀選，但冇座標（自己煮、待訂除外）`)}
+  const un=Object.keys(RS).filter(id=>!used.has(id)&&!RS[id].type&&!RS[id].ll);if(un.length)add('S2','WARN','S2:restll:unused',`${un.length} 間只有必點資料、冇用喺行程嘅餐廳冇座標：${un.join(',')}`)}
+const rv=D.RVK||[],rvd=rv.filter((x,i)=>rv.indexOf(x)!==i);if(rvd.length)add('S1','FAIL','S1:rvkdup',`RVK ID 重複：${rvd.join(',')}`);rv.forEach(id=>{if(!RS[id]||!RS[id].rvk)add('S1','FAIL',`S1:rvk:${id}`,`RVK 共用庫「${id}」喺 REST 冇 rvk 資料`)});
 const QK=Object.keys(D.Q||{}),PQK=Object.keys(D.PQ||{}),SK=Object.keys(D.SPKW||{});
 // pts 座標重複
 const seen={};for(const [k,v] of Object.entries(pts)){const key=(+v[1]).toFixed(4)+','+(+v[2]).toFixed(4);if(seen[key])add('S1','WARN',`S1:ptdup:${seen[key]}:${k}`,`地點 ${seen[key]} 同 ${k} 座標完全一樣`);else seen[key]=k}
 
 // S2 座標
 for(const [k,v] of Object.entries(pts)){const lon=+v[1],lat=+v[2];if(!(lon>-25&&lon<-13&&lat>63&&lat<67))add('S2','FAIL',`S2:coord:${k}`,`地點 ${k}「${fmt(v[0])}」座標 ${lon},${lat} 唔喺冰島範圍`)}
-(D.MEALS||[]).forEach(([d,m,n,lon,lat])=>{if(!(lon>-25&&lon<-13&&lat>63&&lat<67))add('S2','FAIL',`S2:mealcoord:${d}:${m}`,`MEALS D${d}${m}「${n}」座標唔喺冰島範圍`)});
+for(const [id,r] of Object.entries(RS))if(r.ll){const [lon,lat]=r.ll;if(!(lon>-25&&lon<-13&&lat>63&&lat<67))add('S2','FAIL',`S2:restcoord:${id}`,`餐廳「${r.n}」座標唔喺冰島範圍`)}
 [...QK,...PQK].forEach(k=>{if(!pts[k]&&!SK.includes(k))add('S2','WARN',`S2:q:${k}`,`導航查詢 "${k}" 冇對應地點（可能係餐廳或已刪地點）`)});
 
 // S4 版本（靜態）
@@ -82,7 +89,7 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
   const A=await open('owner');
   const own=await A.p.evaluate(()=>{const {MO,pts,days,SP,viewOpt,rowStops,autoTime}=window.__VAL;const out={mo:[],stops:[],warn:[],sp:[],meal:[]};
     for(const [d,M] of Object.entries(MO))for(const [ml,o] of Object.entries(M)){const ids=(o.o||[]).map(x=>x.k||x.id||x.n);const dup=ids.filter((x,i)=>ids.indexOf(x)!==i);if(dup.length)out.mo.push(`D${d}${ml} 選項 ID 重複：${[...new Set(dup)].join(',')}`);if(o.def&&!ids.includes(o.def)&&o.def!=='')out.mo.push(`D${d}${ml} 預設 "${o.def}" 唔喺選項`)}
-    (DATA.MEALS||[]).forEach(([d,m,n])=>{try{if(true){const M=MO[d];const ms=({早:['早餐','早午餐'],午:['午餐','早午餐'],晚:['晚餐']})[m]||[];const ml=ms.find(x=>M&&M[x]);if(ml){const W=s=>new Set((String(s).toLowerCase().match(/[a-zà-ÿðþæö']{4,}/g)||[]).filter(w=>!/^(hotel|hótel|restaurant|café|cafe|country|bistro)$/.test(w)));const A=W(n);if(!M[ml].o.some(o=>[...W(o.n)].some(w=>A.has(w))))out.meal.push(`地圖餐廳標記 D${d}${m}「${n}」對唔到任何 ${ml} 選項`)}}}catch(e){}});
+    for(const [d,x] of Object.entries(DATA.DINE||{}))(x.map||[]).forEach(([m,id])=>{try{const M=MO[d];const ms=({早:['早餐','早午餐'],午:['午餐','早午餐'],晚:['晚餐']})[m]||[];const ml=ms.find(x=>M&&M[x]);if(ml&&!M[ml].o.some(o=>o.r===id))out.meal.push(`地圖餐廳標記 D${d}${m}「${id}」唔係任何 ${ml} 選項`)}catch(e){}});
     days.filter(d=>!d.dt&&d.d>=1).forEach(raw=>{try{const x=viewOpt(raw),day=x?{...raw,plan:x.plan}:raw;const ks=rowStops(day,day.plan).filter(Boolean);
       ks.forEach(k=>{if(!pts[k])out.stops.push(`D${raw.d} 時間表用咗唔存在嘅地點 "${k}"`);else if(!SP[k]&&pts[k][3]==='spot')out.sp.push(`D${raw.d} 地點 ${k}「${String(pts[k][0]).slice(0,18)}」冇景點詳情`)});
       const r=autoTime(day);if(r&&r.rtWarn&&r.rtWarn.length)r.rtWarn.forEach(w=>out.warn.push(`D${raw.d}｜${String(w).replace(/<[^>]*>/g,'').slice(0,70)}`))}catch(e){out.warn.push(`D${raw.d} 自動計時出錯：${e.message}`)}});

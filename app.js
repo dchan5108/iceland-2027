@@ -100,11 +100,15 @@ const WU=31680,mY=lat=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1
 const P=(lon,lat)=>[(lon+180)/360*WU-MX0,mY(lat)-MY0];
 /* Reykjavík city layer: only visible when zoomed right in (button 市區) */
 const CITY=DATA.CITY;
-/* meal stops shown on the map for the selected day: [day, 早/午/晚, name, lon, lat, google search] */
+/* 餐廳資料（REST：每間餐廳一份；DINE：每日用餐安排，只引用餐廳 ID） */
+const REST=DATA.REST,DINE=DATA.DINE;
+/* meal stops shown on the map for the selected day: [day, 早/午/晚, name, lon, lat, google search, 餐廳 ID]；由 DINE.map＋REST（座標、導航）生成 */
 const MEALC="#e8a317";
-const MEALS=DATA.MEALS;
+const MEALS=Object.keys(DINE).map(Number).sort((a,b)=>a-b).flatMap(d=>(DINE[d].map||[]).filter(([,id])=>REST[id]&&REST[id].ll).map(([m,id,n,q])=>{const R=REST[id];return [d,m,n!=null?n:R.n,R.ll[0],R.ll[1],q!=null?q:R.q,id]}));/* 搵唔到餐廳或冇座標就唔畫（validate.js 會報錯） */
 if(PRIV.MEALS&&!MEALS.some(m=>m[0]<=0))MEALS.unshift(...PRIV.MEALS);
-const mealUrl=q=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(/^-?\d+\.\d+,-?\d+\.\d+$/.test(q)?q:q+", Iceland")}`;
+const mealUrl=q=>/^https?:/.test(q)?q:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(/^-?\d+\.\d+,-?\d+\.\d+$/.test(q)?q:q+", Iceland")}`;
+/* Google Maps 連結：直接連結（https）照用，其他當搜尋字 */
+const gmHref=q=>/^https?:/.test(q)?q:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 const CITYDT=DATA.CITYDT;
 const coast=DATA.coast;
 /* name, lon, lat, type, main label side, changed, inset label side (inset points get no label on the main map) */
@@ -156,7 +160,7 @@ let OWNER=ROLE==="owner";let DT=ROLE==="owner"||ROLE==="admin";let REAL=DT||ROLE
 /* 來源標籤：只標 AI 原創建議（不代表重要性或批准）；未知來源不標 */
 let AIB=`<span class="ost ai" title="由 AI 原本提出">AI 建議</span>`,AIRX=Object.fromEntries(Object.entries(window.TRIP.AI||{}).map(([d,r])=>[d,new RegExp(r)]));
 const isAI=(d,t)=>{const r=AIRX[d];return !!r&&r.test(String(t).replace(/<[^>]*>/g,"").split(/[（｜]/)[0])};
-const MYFOOD=/Fjallakaffi|Grái Kötturinn|灰貓|Pakkhús|Mia's|Café Lyst|Cafe Vatnajökull|Settlement Center|小龍蝦|langoustine|humar|Friðheimar|番茄|書店酒吧|Hús máls og menningar|bookshop/i,foodAI=n=>!MYFOOD.test(String(n))&&!/^(住處|自己煮|自備|超市)/.test(String(n));
+const MYFOOD=new RegExp([...Object.values(DATA.REST).flatMap(r=>r.my||[]),...DATA.MYKW].join("|"),"i")/* 「自己揀」餐廳：REST 嘅 my＋額外配對字 MYKW */,foodAI=n=>!MYFOOD.test(String(n))&&!/^(住處|自己煮|自備|超市)/.test(String(n));
 const OST=(added,ai)=>`${ai?AIB:""}${added?`<span class="ost on">已加入行程</span>`:""}`;
 try{["iceland-mode","iceland-dev","iceland-devnames","iceland-sync-user","iceland-sync-pass","iceland-sync-t"].forEach(k=>localStorage.removeItem(k))}catch(e){}
 /* view-only preview of the other versions, reachable only from the Dorcas & Tebe link; nothing is saved while previewing */
@@ -676,11 +680,16 @@ function drawMap(){
   }
   D.forEach(day=>{const sq=stopsOf(day).filter(k=>!k.startsWith("via:"));sq.forEach((k,i)=>{if(!pts[k]||(i===sq.length-1&&k===sq[0]&&i>0))return;const [x,y]=P(pts[k][1],pts[k][2]);
     const g=el("g",{class:"numb","data-nd":day.d,"data-x":x,"data-y":y});el("circle",{fill:dayCol(day.d),stroke:"#fff","stroke-width":1.5,"vector-effect":"non-scaling-stroke"},null,g);el("text",{"text-anchor":"middle",fill:"#fff","font-weight":700,"font-family":"var(--sans)"},String(i+1),g)})});
-  MEALS.forEach(([d,m,n,lon,lat,q])=>{if(!days.some(x=>x.d===d)||!mealOn(d,m,n))return;const [x,y]=P(lon,lat);
+  const drawMeal=(d,m,n,lon,lat,q)=>{const [x,y]=P(lon,lat);
     const g=el("g",{class:"meal","data-md":d,"data-x":x,"data-y":y,style:"cursor:pointer"});el("title",{},`${m}餐：${addEn(n)}（按開 Google Maps）`,g);
     el("circle",{fill:MEALC,stroke:"#fff","stroke-width":1.6,"vector-effect":"non-scaling-stroke"},null,g);el("text",{"text-anchor":"middle",fill:"#fff","font-weight":700,"font-family":"var(--sans)"},m,g);
     el("text",{class:"mln","text-anchor":"start",fill:"#a36d00","font-weight":600,"paint-order":"stroke",stroke:"var(--land)","stroke-linejoin":"round","font-family":"var(--sans)"},addEn(n),g);
-    g.addEventListener("click",ev=>{ev.stopPropagation();window.open(mealUrl(q),"_blank","noopener")})});
+    g.addEventListener("click",ev=>{ev.stopPropagation();window.open(mealUrl(q),"_blank","noopener")})};
+  MEALS.forEach(([d,m,n,lon,lat,q,id])=>{if(!days.some(x=>x.d===d)||!mealOn(d,m,n,id))return;drawMeal(d,m,n,lon,lat,q)});
+  /* 揀咗唔同餐廳：有座標就喺地圖顯示揀咗嗰間（導航跟揀餐廳嘅導航） */
+  {const ML1={早餐:"早",早午餐:"午",午餐:"午",晚餐:"晚"};Object.keys(MO).forEach(k=>{const d=+k;if(!days.some(x=>x.d===d))return;const seen=new Set();
+    Object.keys(MO[k]).forEach(ml=>{try{const c=mselGet(d,ml);if(c==="")return;const o=MO[k][ml].o.find(x=>oid(x)===c),R=o&&REST[o.r];if(!R||!R.ll||!ML1[ml]||seen.has(o.r))return;
+      if(MEALS.some(x=>x[0]===d&&x[6]===o.r&&mealOn(d,x[1],x[2],x[6])))return;seen.add(o.r);drawMeal(d,ML1[ml],R.n,R.ll[0],R.ll[1],o.q||R.q)}catch(e){}})})}
   [...CITY,...(DT?CITYDT:[])].forEach(([n,lon,lat])=>{const [x,y]=P(lon,lat);el("circle",{cx:x,cy:y,class:"pt city","data-r":3,fill:"var(--fg)",stroke:"var(--land)","stroke-width":1,"vector-effect":"non-scaling-stroke"});
     el("text",{class:"ctl","data-x":x,"data-y":y,fill:"var(--fg)","font-weight":600,"paint-order":"stroke",stroke:"var(--land)","stroke-linejoin":"round","font-family":"var(--sans)"},n)});
   pills.forEach(([x,y,t,d])=>{const g=el("g",{class:"pill","data-day":d,"data-x":x,"data-y":y,"data-n":[...t].reduce((n,c)=>n+(/[\u3400-\u9fff]/.test(c)?1.7:1),0)});
@@ -932,11 +941,15 @@ function applyOpt(){
 applyOpt();
 applyTxt();
 /* restaurant suggestions per day: [meal, name, note]; weekday checked against the 2027 date */
-const EAT=DATA.EAT;
+/* 每日推薦餐廳：[餐, 顯示名, 簡介, 餐廳 ID]，由 DINE＋REST 生成；H0、D0、D1 用 Reykjavík 共用庫（RVK） */
+const EAT={},MUSTX={};
+for(const d in DINE){const e=DINE[d].eat;if(e)EAT[d]=e.map(([m,id,n,t,must])=>{const nm=id&&n==null?(REST[id]||{}).n:n;if(must!=null)MUSTX[nm]=must;return [m,nm,t,id||null]})}
+{const ML=DATA.RVK_ML,RD=DATA.RVK_DAY||{};[-5,0,1].forEach(d=>{EAT[d]=DATA.RVK.filter(id=>!RD[d]||RD[d].includes(id)).flatMap(id=>REST[id].rvk.m.map(m=>[m,REST[id].n,REST[id].rvk.t,id])).filter(e=>ML[d].includes(e[0]))})}
 if(PRIV.EAT)for(const k in PRIV.EAT)if(!EAT[k])EAT[k]=PRIV.EAT[k];
 /* must-order dishes shown under each restaurant */
-const MUST=DATA.MUST;
-const mustTxt=n=>MUST[n]?`<br><span class="must">必點：${MUST[n]}</span>`:"";
+/* 必點：有餐廳 ID 就用 REST；冇 ID（私人資料、自由文字）就用名對返 REST 嘅 n／mk */
+const MUST={};for(const id in REST)if(REST[id].must!=null)(REST[id].mk||[REST[id].n]).forEach(k=>{MUST[k]=REST[id].must});Object.assign(MUST,MUSTX);
+const mustTxt=(n,id)=>{const v=(id&&REST[id]&&REST[id].must)||MUST[n];return v?`<br><span class="must">必點：${v}</span>`:""};
 
 
 const AURORA={4:[["Lagarfljót 湖邊（Egilsstaðir 市外）","Lagarfljót Egilsstaðir Iceland","離住宿（Egilsstaðir）約 5–10 分鐘（估計）"]],
@@ -1073,10 +1086,10 @@ function richRows(day){
   plan.forEach((r,i)=>{if(r[2]!=="m"||att[i].eat.length)return;const p=String(r[1]);const hit=(EAT[day.d]||[]).filter(e=>{const b=ebase(e),w=b.split(/\s+/)[0];return w.length>3&&/[A-Za-z]/.test(w)&&p.includes(w)});if(hit.length)att[i].eat=hit});
   const left=meals.filter(e=>!done.has(e[0])&&!(day.rec||[]).some(o=>o.meal===e[0]));
   const PINI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-  const eatQ=n=>{n=String(n).replace(/^划算・/,"");const base=n.split(/[（(]/)[0].trim(),tw=(n.match(/[（(]([^）)]*)[）)]/)||[])[1]||"";if(/或|自己煮|簡單午餐|^不/.test(n)||!/[A-Za-zÀ-ÿðþæÐÞÆ]/.test(base))return null;
-    const ml=MEALS.find(m=>String(m[2]).split(" ")[0]===base.split(" ")[0]&&m[5]);if(ml)return /^https?:/.test(ml[5])?ml[5]:ml[5]+", Iceland";const lat=base.replace(/[\u3400-\u9fff]+/g,"").trim(),te=(ENN.find(([c])=>tw.includes(c))||[])[1]||(/[A-Za-z]/.test(tw)?tw:"");return `${lat}${te?" "+te:""}, Iceland`};
-  const eatA=n=>{const q=eatQ(n),b=foodAI(n)?AIB:"";return (q?`<a class="gml" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${n}</a>`:n)+b};
-  const eatList=xs=>`<div class="eatbox"><div class="eatm">推薦食肆（選一間就得）</div><ul>${xs.map(([m,n,t])=>`<li><b>${eatA(n)}</b>：${t}${mustTxt(n)}</li>`).join("")}</ul></div>`;
+  const eatQ=(n,id)=>{if(id&&REST[id]&&/^https?:/.test(REST[id].q||""))return REST[id].q;/* REST 有直接 Google Maps 連結就用連結 */n=String(n).replace(/^划算・/,"");const base=n.split(/[（(]/)[0].trim(),tw=(n.match(/[（(]([^）)]*)[）)]/)||[])[1]||"";if(/或|自己煮|簡單午餐|^不/.test(n)||!/[A-Za-zÀ-ÿðþæÐÞÆ]/.test(base))return null;
+    const ml=id?MEALS.find(m=>m[6]===id&&m[5]):MEALS.find(m=>String(m[2]).split(" ")[0]===base.split(" ")[0]&&m[5]);if(ml)return /^https?:/.test(ml[5])?ml[5]:ml[5]+", Iceland";const lat=base.replace(/[\u3400-\u9fff]+/g,"").trim(),te=(ENN.find(([c])=>tw.includes(c))||[])[1]||(/[A-Za-z]/.test(tw)?tw:"");return `${lat}${te?" "+te:""}, Iceland`};
+  const eatA=(n,id)=>{const q=eatQ(n,id),b=foodAI(n)?AIB:"";return (q?`<a class="gml" href="${gmHref(q)}" target="_blank" rel="noopener">${n}</a>`:n)+b};
+  const eatList=xs=>`<div class="eatbox"><div class="eatm">推薦食肆（選一間就得）</div><ul>${xs.map(([m,n,t,id])=>`<li><b>${eatA(n,id)}</b>：${t}${mustTxt(n,id)}</li>`).join("")}</ul></div>`;
   /* 時間軸每行：名稱＋停留／車程＋一行簡介；其餘資料收在「詳情」 */
   const dep=depI(plan),LG=(day.legs||[]).filter(l=>!l.c2&&!l.hide),usedL=new Set(),PD={v:null};
   /* 開車行的目的地：之後第一個有地點的站；按這一行就導航去那裡 */
@@ -1102,10 +1115,10 @@ function richRows(day){
     {const dm=x=>{const m=String(x).match(/(\d+)\s*(?:個)?小時\s*(?:(\d+)\s*分)?|(\d+)\s*分鐘/);return m?(m[1]?+m[1]*60+(+m[2]||0):+m[3]):null},mm=new Set(meta.map(dm).filter(v=>v!=null));
       if(sp.intro&&mm.size){sp.intro=String(sp.intro).replace(/(?:車程)?約\s*\d+\s*(?:個)?小時(?:\s*\d+\s*分(?:鐘)?)?|(?:車程)?約\s*\d+\s*分鐘/g,m=>mm.has(dm(m))?"":m).replace(/([；，、])\s*[；，、]+/g,"$1").replace(/（\s*）/g,"").replace(/^[\s；，、。:：]+|[\s；，、。:：]+$/g,"")}}
     if(/天黑/.test(plain)&&sp.intro)sp.intro=String(sp.intro).replace(/[，,；]?\s*最後一段會天黑/,"");
-    const gk=x.sp[0]&&!meal?x.sp[0]:null,named=meal?x.eat.filter(e=>{const w=ebase(e).split(/\s+/)[0];return w.length>3&&plain.includes(w)}):[],gq=gk?enc(qn(gk)):named[0]&&eatQ(named[0][1])?encodeURIComponent(eatQ(named[0][1])):null,head=`<div class="tl-h">${sn}${tag}<span class="tl-n">${sp.name}</span>${isAI(day.d,plain)||(meal&&!MYFOOD.test(plain)&&x.eat.some(e=>foodAI(e[1])&&plain.includes(String(e[1]).split(/[（(]/)[0].trim())))?AIB:""}${gq?`<a class="gpin" href="https://www.google.com/maps/search/?api=1&query=${gq}" target="_blank" rel="noopener" aria-label="在 Google Maps 看" title="Google Maps">${PINI}</a>`:""}${bk&&!/還車|取車|起飛|下機|抵達|Flybus|集合|入住|退房/.test(plain)?`<span class="bkb">預約</span>`:""}${al}</div>${meta.length?`<div class="tl-m">${meta.join(" · ")}</div>`:""}${sp.intro?`<div class="tl-d">${sp.intro}</div>`:""}`;
+    const gk=x.sp[0]&&!meal?x.sp[0]:null,named=meal?x.eat.filter(e=>{const w=ebase(e).split(/\s+/)[0];return w.length>3&&plain.includes(w)}):[],gq=gk?enc(qn(gk)):named[0]&&eatQ(named[0][1],named[0][3])?eatQ(named[0][1],named[0][3]):null,head=`<div class="tl-h">${sn}${tag}<span class="tl-n">${sp.name}</span>${isAI(day.d,plain)||(meal&&!MYFOOD.test(plain)&&x.eat.some(e=>foodAI(e[1])&&plain.includes(String(e[1]).split(/[（(]/)[0].trim())))?AIB:""}${gq?`<a class="gpin" href="${gk?`https://www.google.com/maps/search/?api=1&query=${gq}`:gmHref(gq)}" target="_blank" rel="noopener" aria-label="在 Google Maps 看" title="Google Maps">${PINI}</a>`:""}${bk&&!/還車|取車|起飛|下機|抵達|Flybus|集合|入住|退房/.test(plain)?`<span class="bkb">預約</span>`:""}${al}</div>${meta.length?`<div class="tl-m">${meta.join(" · ")}</div>`:""}${sp.intro?`<div class="tl-d">${sp.intro}</div>`:""}`;
     const full=[sp.intro,sp.more].filter(Boolean).join("；"),longI=sp.intro&&sp.intro.length>22;
-    const det=`${(longI||sp.more)?`<p class="tl-more">${full}</p>`:""}${sp.html}${x.eat.length&&!(meal&&x.sp.length)?eatList(x.eat):""}${(()=>{const h=(()=>{const g={};x.sp.forEach(k=>{const q=qn(k)||k,h=spDetail(k);if(!g[q]||h.length>g[q].length)g[q]=h});return Object.values(g).join("")})(),m=meal&&x.sp.length?x.eat.filter(e=>plain.includes(String(e[1]).split(/[（(：]/)[0].trim())).map(e=>mustTxt(e[1])).find(Boolean):"";return m?h.replace(/(<div class="spd"[^>]*>)/,`$1<p>${m.replace(/^<br>/,"")}</p>`):h})()}`;
-    const inner0=!pri&&!((f==="pk"||meal)&&x.sp.length)?`${head}${sp.more&&!sp.html?`<div class="tl-d">${sp.more}</div>`:""}${sp.html&&f==="pk"?sp.html:""}${(()=>{const ns=x.eat.map(e=>e[1]).filter(n=>!/^不/.test(n)).filter(n=>{const b=String(n).split(/[（(]/)[0].trim(),w=b.split(/\s+/)[0];return !plain.includes(b)&&!(w.length>3&&plain.includes(w))});return ns.length?`<div class="tl-d eatl">推薦：${ns.map(eatA).join("／")}</div>`:""})()}${stayIn?stayDetH(day.d):""}${(DT||REAL)&&stayIn&&!/放行李/.test(plain)?`<button type="button" class="stlink" data-gostay="${day.d}">住宿預訂 ›</button>`:""}${named.length?`<details class="dsx"><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary><div class="spd">${named.map(([m,n,t])=>`<div class="spt">${n}</div><p>${t}${mustTxt(n)}</p>`).join("")}</div></details>`:""}`:det.replace(/\s+/g,"")?`${head}<details class="dsx"${x.sp[0]?` data-spot="${x.sp[0]}"`:""}><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary>${det}</details>`:head,inner=pri?`<div class="tl-card">${inner0}</div>`:inner0;
+    const det=`${(longI||sp.more)?`<p class="tl-more">${full}</p>`:""}${sp.html}${x.eat.length&&!(meal&&x.sp.length)?eatList(x.eat):""}${(()=>{const h=(()=>{const g={};x.sp.forEach(k=>{const q=qn(k)||k,h=spDetail(k);if(!g[q]||h.length>g[q].length)g[q]=h});return Object.values(g).join("")})(),m=meal&&x.sp.length?x.eat.filter(e=>plain.includes(String(e[1]).split(/[（(：]/)[0].trim())).map(e=>mustTxt(e[1],e[3])).find(Boolean):"";return m?h.replace(/(<div class="spd"[^>]*>)/,`$1<p>${m.replace(/^<br>/,"")}</p>`):h})()}`;
+    const inner0=!pri&&!((f==="pk"||meal)&&x.sp.length)?`${head}${sp.more&&!sp.html?`<div class="tl-d">${sp.more}</div>`:""}${sp.html&&f==="pk"?sp.html:""}${(()=>{const ns=x.eat.filter(([,n])=>!/^不/.test(n)).filter(([,n])=>{const b=String(n).split(/[（(]/)[0].trim(),w=b.split(/\s+/)[0];return !plain.includes(b)&&!(w.length>3&&plain.includes(w))});return ns.length?`<div class="tl-d eatl">推薦：${ns.map(e=>eatA(e[1],e[3])).join("／")}</div>`:""})()}${stayIn?stayDetH(day.d):""}${(DT||REAL)&&stayIn&&!/放行李/.test(plain)?`<button type="button" class="stlink" data-gostay="${day.d}">住宿預訂 ›</button>`:""}${named.length?`<details class="dsx"><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary><div class="spd">${named.map(([m,n,t,id])=>`<div class="spt">${n}</div><p>${t}${mustTxt(n,id)}</p>`).join("")}</div></details>`:""}`:det.replace(/\s+/g,"")?`${head}<details class="dsx"${x.sp[0]?` data-spot="${x.sp[0]}"`:""}><summary class="dsm" title="詳情"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></svg><span class="vh">詳情</span></summary>${det}</details>`:head,inner=pri?`<div class="tl-card">${inner0}</div>`:inner0;
     const ck=cfKey(day.d,t,a),fix=isConf(day.d,a,f),on=fix||!!CF[ck]||!!SHCF[ck],btn="";
     const est=!firm&&/\d{1,2}:\d{2}/.test(String(t))?`<small class="est">預計</small>`:"";
     const m1=String(t).match(/(\d{1,2}):(\d{2})/),pd=m1?(+m1[1]<12?0:+m1[1]<18?1:2):null;let sep="";if(pd!=null&&pd!==PD.v){PD.v=pd;sep=`<div class="tod tod${pd}" aria-hidden="true">${["早上","下午","晚上"][pd]}</div>`}
@@ -1162,25 +1175,19 @@ const cPicked=raw=>((RECP[raw.d]||[]).find(x=>x.startsWith("c:"))||"").slice(2);
    早上退潮 → 獨木舟照舊；中午退潮 → 先蝙蝠山，獨木舟改下晝；太遲／太早 → 用一般時間 */
 const CHOICE_FN={tide6:(raw,day)=>tideD6(raw,day)};
 /* 午餐／晚餐揀餐廳：撳時間表入面餐嗰行（尾有 ▾）彈出選擇；揀咗有詳情（SPKW）同導航；再撳已揀就取消。n＝行入面顯示嘅名，s＝一句簡介，q＝導航 */
-const MO={
- 2:{午餐:{def:"hjag",o:[{k:"hjag",n:"Hjá Góðu Fólki",s:"農場小餐廳；暫停營業中，出發前確認",q:"https://maps.app.goo.gl/MsmUnSDgggchUMQKA"}]},晚餐:{def:"hlad",o:[{k:"hlad",n:"Hlaðan（Miðhraun 酒店餐廳）",s:"住處餐廳，舊穀倉改建",q:"Miðhraun Lava Resort, Snæfellsnes"}]}},
- 3:{午餐:{def:"borg",o:[{k:"borg",n:"Settlement Center 移民中心",s:"博物館餐廳，有自助午餐",q:"Settlement Center Borgarnes"},{k:"dirtyb",n:"Dirty Burger and Ribs（博爾加內斯）",s:"漢堡、豬肋骨",q:"Brúartorg 6, Borgarnes"}]},晚餐:{def:"",o:[{k:"strik",n:"Strikið",s:"5 樓望峽灣，海鮮",q:"Strikið, Skipagata 14, Akureyri"},{k:"rub",n:"Rub23",s:"壽司、海鮮配香料",q:"Rub23, Kaupvangsstræti 6, Akureyri"},{k:"",n:"自己煮",s:"Akureyri 有 Bónus、Krónan",q:""}]}},
- 4:{早午餐:{def:"lyst",o:[{k:"lyst",n:"Café Lyst（植物公園內）",s:"植物公園入面嘅咖啡店",q:"LYST Akureyri botanical garden"},{k:"ketil",n:"Ketilkaffi（後備）",s:"美術館入面，精品咖啡、早午餐",q:"Ketilkaffi, Kaupvangsstræti 8, Akureyri"}]},晚餐:{def:"h4",o:[{k:"",id:"h4",n:"酒店餐廳（米湖住處，待訂）",s:"訂房時問清楚有冇餐廳",q:""}]}},
- 5:{午餐:{def:"fjkaf",o:[{k:"fjkaf",n:"Fjallakaffi（Möðrudalur 農場）",s:"高原農場咖啡店",q:"Fjallakaffi Möðrudalur"}]}},
- 6:{午餐:{def:"aldan",o:[{k:"aldan",n:"Hotel Aldan 餐廳（Seyðisfjörður）",s:"東部峽灣本地食材",q:"Hotel Aldan Seyðisfjörður"},{k:"",id:"eg6",n:"Egilsstaðir 簡單午餐",s:"超市（Bónus、Nettó）或油站",q:"Bónus Egilsstaðir"}]},晚餐:{def:"pakk",o:[{k:"pakk",n:"Pakkhús（赫本）",s:"港口小龍蝦餐廳",q:"Pakkhús Höfn"},{k:"hafn",n:"Hafnarbúðin（赫本）",s:"港口小快餐店，龍蝦包",q:"Hafnarbúðin, Ránarslóð 12, Höfn"}]}},
- 7:{晚餐:{def:"gunna",o:[{k:"gunna",n:"Gunna á Leiti（Hótel Jökulsárlón 酒店餐廳）",s:"住處餐廳，食完唔使再揸車",q:"Hótel Jökulsárlón"}]}},
- 8:{午餐:{def:"frost",o:[{k:"frost",n:"Frost 餐廳（Fjallsárlón 湖邊）",s:"自助形式，望冰川",q:"Frost Restaurant Fjallsárlón"}]}},
- 9:{午餐:{def:"mias",o:[{k:"mias",n:"Mia's Country Grill（Skógar）",s:"紅色餐車炸魚薯條",q:"Mia's Country Van Skógar"}]}},
- 10:{午餐:{def:"fridh",o:[{k:"fridh",n:"Friðheimar 番茄農場（12:00，要提前訂位）",s:"溫室入面食番茄湯",q:"Friðheimar"}]}}};
+/* 揀餐廳選項：由 DINE（每日安排）＋REST（餐廳資料）生成。選項 id（k／id／名）用嚟儲存揀選狀態，唔可以改；r＝餐廳 ID */
+const MO={};for(const d in DINE){const mo=DINE[d].mo;if(!mo)continue;const M=MO[d]={};
+  for(const ml in mo){const s=mo[ml];M[ml]={def:s.def,o:s.o.map(o=>{const R=REST[o.r]||{},n=o.n!=null?o.n:R.n,q=o.q!=null?o.q:(R.q||"");
+    return o.k?{k:o.id,n,s:o.s,q,r:o.r}:o.id===n?{k:"",n,s:o.s,q,r:o.r}:{k:"",id:o.id,n,s:o.s,q,r:o.r}})}}}
 const oid=o=>o.k||o.id||o.n;
 /* 地圖餐廳標記跟返揀咗嘅餐廳：揀咗另一間（或者取消）就唔顯示原本個標記 */
-function mealOn(d,m,n){try{const M=MO[d];if(!M)return true;
+function mealOn(d,m,n,id){try{const M=MO[d];if(!M)return true;
   const ms=({早:["早餐","早午餐"],午:["午餐","早午餐"],晚:["晚餐"]})[m]||[];const ml=ms.find(x=>M[x]);if(!ml)return true;
-  const c=mselGet(d,ml);if(c==="")return true;const o=M[ml].o.find(x=>oid(x)===c);if(!o)return false;
+  const c=mselGet(d,ml);if(c==="")return true;const o=M[ml].o.find(x=>oid(x)===c);if(!o)return false;if(id&&o.r)return o.r===id;/* 有餐廳 ID 就用 ID；冇 ID（私人資料）先用名配對 */
   const W=s=>new Set((String(s||"").toLowerCase().match(/[a-zà-ÿðþæö']{4,}/g)||[]).filter(w=>!/^(hotel|hótel|restaurant|café|cafe|country|bistro)$/.test(w))),A=W(n);return [...W(o.n)].some(w=>A.has(w))}catch(e){return true}}
-/* H0／D0／D1 Reykjavík 用餐：選項全部來自共用餐廳庫 DATA.RVK_EAT（按餐分類） */
-try{const L=DATA.RVK_EAT,ML=DATA.RVK_ML,SPK=new Set(["graik","roast","bbp","hlemd","zhu","fine"]),DEF={"-5":{早午餐:"sandholt",午餐:"sandholt",晚餐:"svarta"},1:{早餐:"graik"}};
- [-5,0,1].forEach(d=>{const M=MO[d]=MO[d]||{};ML[d].forEach(m=>{const o=L.filter(r=>r.m.includes(m)).map(r=>({[SPK.has(r.id)?"k":"id"]:r.id,n:r.n,s:r.t,q:r.n.replace(/^划算・/,"").split(/[（(]/)[0].trim()+", Reykjavík"}));const x={def:(M[m]&&M[m].def)||(DEF[d]||{})[m]||"",o};M[m]=x;if(m==="午餐")M["早午餐"]={def:(DEF[d]||{})["早午餐"]||x.def,o}})})}catch(e){console.error(e)}
+/* H0／D0／D1 Reykjavík 用餐：選項全部來自共用餐廳庫 DATA.RVK＋REST（按餐分類） */
+try{const L=DATA.RVK.map(id=>({id,m:REST[id].rvk.m,n:REST[id].n,t:REST[id].rvk.t})),ML=DATA.RVK_ML,SPK=new Set(["graik","roast","bbp","hlemd","zhu","fine"]),DEF={"-5":{早午餐:"sandholt",午餐:"sandholt",晚餐:"svarta"},1:{早餐:"graik"}};
+ [-5,0,1].forEach(d=>{const M=MO[d]=MO[d]||{};ML[d].forEach(m=>{const o=L.filter(r=>r.m.includes(m)).map(r=>({[SPK.has(r.id)?"k":"id"]:r.id,n:r.n,s:r.t,q:/^https?:/.test(REST[r.id].q||"")?REST[r.id].q:r.n.replace(/^划算・/,"").split(/[（(]/)[0].trim()+", Reykjavík",r:r.id}));/* REST 有直接 Google Maps 連結就用連結 */const x={def:(M[m]&&M[m].def)||(DEF[d]||{})[m]||"",o};M[m]=x;if(m==="午餐")M["早午餐"]={def:(DEF[d]||{})["早午餐"]||x.def,o}})})}catch(e){console.error(e)}
 function mselGet(d,m){let S={};try{S=JSON.parse(store.get("iceland-meal")||"{}")||{}}catch(e){}const v=S[d+"|"+m];return v==null?MO[d][m].def:v}
 function MSEL(d){try{const M=d&&MO[d.d];if(!M||!d.plan)return d;
   const plan=d.plan.map(r=>{const p=String(r[1]),mt=/^(早午餐|早餐|午餐|晚餐)/.exec(p);if(r[2]!=="m"||!mt||!M[mt[1]])return r;const c=mselGet(d.d,mt[1]),o=M[mt[1]].o.find(x=>oid(x)===c);return [r[0],o?`${mt[1]}：${o.n} ▾`:`${mt[1]}（可選） ▾`,r[2]]});
@@ -1583,7 +1590,7 @@ function card(raw){
   const pickH=(window.__PK=window.__PK||{})[raw.d]=`${DT&&raw.choice&&(!raw.choice.onlyView||viewId(raw)===raw.choice.onlyView)?`<div class="sub2">${raw.choice.label}</div><p class="rhint">${cPicked(raw)?` <button type="button" class="mini" data-cclear="${raw.d}">清除</button>`:""}</p><ul class="opick">${raw.choice.opts.map(o=>`<li><label><input type="radio" name="cp${raw.d}" data-cpick="${raw.d}|${o.id}"${cPicked(raw)===o.id?" checked":""}><span>${o.t}</span></label></li>`).join("")}</ul>`:""}
     ${(()=>{if(!DT&&!REAL)return "";const xv=raw.v?raw.v[scen]:null,os=((xv&&xv.plan)?xv.plan:(raw.real?raw.real.plan:raw.plan)).filter(r=>r[2]==="o");if(!os.length)return "";const pk=oPicked(raw);
       return `<div class="sub2">可選行程</div><p class="rhint">${pk.length?` <button type="button" class="mini" data-recclear="${raw.d}">全部清除</button>`:""}</p><ul class="opick">${os.map(r=>{const on=pk.includes(oKey(r[1])),ai=isAI(raw.d,r[1]),sg=String(r[1]).split("｜");return `<li><label><input type="checkbox" data-recpick="${raw.d}|${oKey(r[1])}"${on?" checked":""}><span>${sg[0]} ${OST(on,ai)}</span><small>${r[0]}</small></label>${sg.length>1?`<details class="odet"><summary>詳情</summary><ul>${sg.slice(1).map(t=>`<li>${t}</li>`).join("")}</ul></details>`:""}</li>`}).join("")}</ul>`})()}
-    ${(raw.rec||[]).length?`<div class="sub2">推薦行程（${raw.recT}）</div>${raw.recHint?`<p class="rhint">${raw.recHint}${ieB("rec",raw.d,"hint",raw.recHint)}</p>`:""}${(DT||REAL)?`<p class="rhint">${recPicked(raw).length?` <button type="button" class="mini" data-recclear="${raw.d}">全部清除</button>`:""}</p>`:""}<div class="spots opts rec">${raw.rec.map((o,i,a)=>`${grpHead(a,i)}${(DT||REAL)&&o.id?`<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|${o.id}"${recPicked(raw).includes(o.id)?" checked":""}><span class="vh">選</span></label>`:""}<details${o.k?` data-spot="${o.k}"`:""}><summary>${o.t}${ieB("opt",o.id,"t",o.t)}<span class="add">${o.add||""}</span>${ieB("opt",o.id,"add",o.add)}</summary>${o.meal?`<ul class="reat">${(EAT[raw.d]||[]).filter(e=>e[0]===o.meal).map(([m,n,t])=>`<li><b>${n}</b>：${t}${mustTxt(n)}</li>`).join("")}</ul>`:""}${o.k&&SP[o.k]?spDetail(o.k):o.d?`<p>${o.d}${ieB("opt",o.id,"d",o.d)}</p>`:""}</details>`).join("")}</div>`:""}
+    ${(raw.rec||[]).length?`<div class="sub2">推薦行程（${raw.recT}）</div>${raw.recHint?`<p class="rhint">${raw.recHint}${ieB("rec",raw.d,"hint",raw.recHint)}</p>`:""}${(DT||REAL)?`<p class="rhint">${recPicked(raw).length?` <button type="button" class="mini" data-recclear="${raw.d}">全部清除</button>`:""}</p>`:""}<div class="spots opts rec">${raw.rec.map((o,i,a)=>`${grpHead(a,i)}${(DT||REAL)&&o.id?`<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|${o.id}"${recPicked(raw).includes(o.id)?" checked":""}><span class="vh">選</span></label>`:""}<details${o.k?` data-spot="${o.k}"`:""}><summary>${o.t}${ieB("opt",o.id,"t",o.t)}<span class="add">${o.add||""}</span>${ieB("opt",o.id,"add",o.add)}</summary>${o.meal?`<ul class="reat">${(EAT[raw.d]||[]).filter(e=>e[0]===o.meal).map(([m,n,t,id])=>`<li><b>${n}</b>：${t}${mustTxt(n,id)}</li>`).join("")}</ul>`:""}${o.k&&SP[o.k]?spDetail(o.k):o.d?`<p>${o.d}${ieB("opt",o.id,"d",o.d)}</p>`:""}</details>`).join("")}</div>`:""}
     ${(raw.opt||[]).some(o=>!o.sun&&(!o.dt||DT)&&(!o.vw||o.vw.includes(viewId(raw))))?`<div class="sub2">推薦可選（時間夠先去）</div>${(DT||REAL)?`<p class="rhint">${optPicked(raw).length?` <button type="button" class="mini" data-recclear="${raw.d}">全部清除</button>`:""}</p>`:""}<div class="spots opts">${raw.opt.filter(o=>!o.sun&&(!o.dt||DT)&&(!o.nodt||!DT)&&(!o.vw||o.vw.includes(viewId(raw)))).map((o,i,a)=>`${grpHead(a,i)}${(DT||REAL)&&o.id?`<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|${o.id}"${optPicked(raw).includes(o.id)?" checked":""}><span class="vh">選</span></label>`:""}<details${o.k?` data-spot="${o.k}"`:""}><summary>${o.t}${ieB("opt",o.id,"t",o.t)}<span class="add">${o.add||""}</span>${ieB("opt",o.id,"add",o.add)}${OST((DT||REAL)&&optPicked(raw).includes(o.id),(window.TRIP.AIOPT||[]).includes(o.id))}</summary><p>${o.d}</p>${o.k&&SP[o.k]?spDetail(o.k):o.k?`<a href="https://www.google.com/maps/search/?api=1&query=${enc(qn(o.k))}" target="_blank" rel="noopener">在 Google Maps 打開</a>`:""}</details>`).join("")}${wpickH(raw)}</div>`:""}`;
   const infoH=`${nvBanner(raw)}${wxH}${(()=>{if(!REAL)return "";const all=[...new Set(day.legs.flatMap(l=>[l.a,l.b]))].filter(k=>WC[k]),ks=all.filter(k=>WC[k].startsWith("有"));return all.length?`<div class="dnote wc"><div class="dnh">廁所</div><p>${ks.length?ks.map(k=>nm(k)).join("、"):"景點沒有廁所，用午餐地點或油站"}</p></div>`:""})()}${notes?`<div class="dnote"><div class="dnh">當日注意事項</div><ul>${notes}</ul></div>`:""}${auroraHTML(day)}${AT.warnH(day)}`;
   const legsH=`<div class="links">${du?`<a href="${du}" target="_blank" rel="noopener">整日導航</a>`:""}<a href="https://en.vedur.is/weather/forecasts/areas/" target="_blank" rel="noopener">天氣</a><a href="https://umferdin.is/en" target="_blank" rel="noopener">路況</a><a href="https://safetravel.is/" target="_blank" rel="noopener">安全警告</a></div>${legs&&day.legs.every(l=>l.walk||l.ride)?`<div class="sub2">路段（徒步路線＋團體巴士，不用自己開車）</div>${legs}`:legs&&day.bus?`<div class="sub2">巴士路線（約數）</div>${legs}`:legs?`<div class="sub2">${drv==="raw"?"車程（導航時間）":(REAL?"車程（行程預算）":"車程")}</div>${legs}`:""}`;
@@ -2000,35 +2007,6 @@ const SAVE=[
   ["停車","兩部車都在同一個停車 app 登記，避免漏繳被罰（罰款約停車費三至四倍）。"],
   ["Parka 月費","Parka 每次繳費另收約 89 ISK 手續費；開月費 490 ISK 就不用逐次給。一個月泊 6 次或以上就抵：今次經斯奈山冰川國家公園、冰河湖、斯卡夫塔山 Skaftafell、Reynisfjara、Skógafoss、Geysir 等都用 Parka，兩部車加上一定超過。出發前在 app 確認月費包不包括兩部車；用完記得取消續訂。"]]]
 ];
-/* food: [day, meal, main pick, alternatives]; hours are 9-month estimates, check before going */
-const FD=(n,a,h,m,b,r)=>({n,a,h,m,b,r});
-const MESS=FD("Messinn","Lækjargata 6b, Reykjavík","每日約 11:30–22:00（週末 12:00 起）","北極紅點鮭煎鍋（Arctic char pan）、冰島魚肉薯蓉 plokkfiskur","約 5,000–6,000 ISK／人","7 人一定要訂：官網網上訂位或打電話；19:00–20:00 最多人");
-const HOTJ=FD("Hof-1 酒店餐廳（Hof）","Hof, Öræfi（冰河湖以西，住處附近）","每日約 18:00–21:00（以酒店為準）","北極紅點鮭、冰島羊肉","約 7,000–9,000 ISK／人（估計）","7 人預先問；不是住客要確認有沒有位");
-const GFOOD=[
- [1,"午餐",FD("藍湖 Blue Café／Lava 餐廳","藍湖 Blue Lagoon 入面","跟藍湖開放時間","Blue Café：輕食、三文治；Lava：坐低食嘅餐廳","價錢偏貴，以餐牌為準","Lava 建議預約；Blue Café 不用"),[["KEF 機場","落機買定三文治"]]],
- [1,"晚餐",MESS,[["Hlemmur Mathöll 美食廣場","Laugavegur 107；約 10 個攤檔，不用訂，各自選"],["Grandi Mathöll 美食廣場","Grandagarður 16；舊港口，有海鮮攤"]]],
- [2,"午餐",FD("Hjá Góðu Fólki","Eyja- og Miklaholtshreppur（Ytri Tunga 附近，約 15 分鐘車程）","以 Google Maps 為準，出發前再看一次","魚湯、溫室蔬菜湯、深盤薄餅、自家蛋糕","約 3,000–4,500 ISK／人","7 人可以打 +354 892 5667 預先通知"),[["Hótel Búðir 餐廳","布迪爾黑教堂旁，下一站就到；午餐時間要確認"],["Hotel Snæfellsnes 咖啡餐廳","Vegamót 一帶（前稱 Rjúkandi）；湯、漢堡"]]],
- [2,"晚餐",FD("Hlaðan Veitingahús","Miðhraun 2, 342（Miðhraun - Lava Resort 酒店內）","晚餐時間要向酒店確認","冰島本地菜（餐牌以酒店為準）","約 6,000–8,000 ISK／人（估計）","訂房時一齊訂 7 人晚餐：+354 893 3333 或 info@lavaresort.is"),[["住處自己煮","4 房 apartment 如有廚房，可以在雷克雅維克或 Costco 預先買好材料"]]],
- [3,"午餐",FD("Settlement Center 移民中心餐廳","Brákarbraut 13–15, Borgarnes","開門時間出發前確認（10:30 食午餐可能太早）","湯、魚、自助午餐（以餐廳為準）","以餐牌為準","7 人建議先問"),[["Borgarnes N1 油站","快餐，最快"]]],
- [3,"晚餐",FD("Strikið","Skipagata 14（5 樓），Akureyri","約 11:30–22:00","海鮮湯、羊肉、北極紅點鮭；望峽灣","約 6,000–8,000 ISK／人","建議網上訂 18:00；吃完要在日落前回到住處"),[["Rub23","Kaupvangsstræti 6, Akureyri；壽司和燒烤"],["住處自己煮","阿克雷里 Akureyri Bónus／Krónan 買材料；Hjalteyri 本身選擇很少"]]],
- [4,"早午餐",FD("LYST（Café Lyst）","Eyrarlandsvegur 30, Akureyri（植物公園 Lystigarðurinn 內）","約 10:00 開（網上資料唔一致，有寫 08:00）；午餐 11:30–13:30","蛋類早餐、酸種麵包、牛油果多士、魚配蔬菜、檸檬蛋糕","以餐牌為準","午餐建議預先訂：lyst@lystak.is"),[["Akureyri 市區咖啡店","散步途中隨便揀"]]],
- [4,"晚餐",FD("Vogafjós 牛棚餐廳","Vogafjós Farm Resort，米湖 Mývatn 東岸（1 號公路旁）","全年開；晚餐時間要預先問","煙燻鱒魚、羊膝、自家芝士、地熱焗黑麥麵包","約 6,000–8,000 ISK／人","建議預約：+354 464 3800"),[["Daddi's Pizza","Vogar 營地；薄餅，較便宜"],["住處自己煮","米湖區只有小超市，阿克雷里先預先買好"]]],
- [5,"午餐",FD("Naustið","Ásgarðsvegur 1, Húsavík","星期三 12:00–15:00（Google Maps）","魚湯、烤魚串","以餐牌為準","不用訂；7 人可以先打電話"),[["Gamli Baukur","Hafnarstétt 9；港口木屋，本地魚和羊；星期三 11:30–15:00（Google Maps）"],["Fjallakaffi（J&J）","Möðrudalur 農場；羊肉湯、自家蛋糕"]]],
- [5,"晚餐",FD("Salt Café & Bistro","Egilsstaðir 鎮中心","出發前用 Google Maps 查","薄餅、咖喱","以餐牌為準","7 人建議先打電話"),[["Glóð（Hotel Valaskjálf）","薄餅、當日魚"],["住處自己煮","Egilsstaðir Bónus／Nettó 買材料"]]],
- [6,"午餐",FD("Hotel Aldan 餐廳","Norðurgata 2, Seyðisfjörður（藍色教堂附近）","9 月午餐時間要先確認","東部峽灣本地食材（餐牌以餐廳為準）","價錢未查到，到時以餐牌為準","7 人建議預先問：+354 472 1277／info@hotelaldan.is"),[["Seyðisfjörður 鎮上咖啡店","彩虹街一帶；9 月營業時間要確認"],["自備午餐","Egilsstaðir Bónus 預先買好"]]],
- [6,"晚餐",FD("Pakkhús","Krosseyjarvegur 3, Höfn","約 12:00–22:00","挪威海螯蝦（langoustine）：烤蝦尾、龍蝦湯","官方未列價錢（到場前可致電 +354 478-2280 查詢）","每日 12:00–22:00；不接受訂位，建議提早到場排隊"),[["Hafnarbúðin","Ránarslóð 2；港口快餐店，龍蝦包較便宜"],["Kaffi Hornið","Hafnarbraut 42；木屋餐廳，龍蝦和漢堡"]]],
- [7,"午餐",FD("Cafe Vatnajökull","赫本往 Skaftafell 1 號公路沿途（位置以 Google Maps 為準）","出發前用 Google Maps 查 9 月時間","午餐輕食（以餐牌為準）","以餐牌為準","不用訂；12:00–13:00 食完去 13:40 報到"),[["Freysnes 油站餐廳","Skaftafell 以東約 5 km；湯、主菜，快"],["斯卡夫塔山遊客中心 Glacier Café","湯、三文治"]]],
- [7,"晚餐",FD("Hótel Jökulsárlón 酒店餐廳（Gunna á Leiti）","Hótel Jökulsárlón（住處）","晚餐時間要向酒店確認","冰島本地菜（以餐牌為準）","以餐牌為準","7 人預先同酒店講"),[["住處附近","附近選擇好少，食酒店最方便"]]],
- [8,"午餐",FD("Gunna á Leiti（Hótel Jökulsárlón 酒店餐廳）","Hótel Jökulsárlón","午餐時間要向酒店確認","以餐牌為準","以餐牌為準","7 人預先同酒店講；13:45 要出發"),[["The Café（冰河湖）","冰河湖停車場；海鮮湯、三文治，最快"]]],
- [8,"晚餐",FD("Smiðjan Brugghús","Sunnubraut 15, Vík","以官網為準","厚漢堡、黑啤醬豬肋骨、自家釀啤酒","約 4,000–5,500 ISK／人","訂位方式要確認；7 人 18:30 前去"),[["Suður Vík","Suðurvíkurvegur 1；每日 12:00–21:00，有薄餅；7 人建議預約"],["Halldórs Kaffi","Víkurbraut 28；每日 12:00–21:00"]]],
- [9,"午餐",FD("Mia's Country Grill","斯科加爾瀑布 Skógafoss 停車場旁（餐車）","約 12:00–16:00","炸魚薯條","約 3,000–3,500 ISK／人","不用訂；室外座位"),[["Hótel Skógafoss Bistro","瀑布旁；非住客都可以吃"]]],
- [9,"晚餐",FD("住處自己煮","Brún（Laugarás）","—","—","—","—"),[["Restaurant Mika","Skólabraut 4, Reykholt（住處開車約 10 分鐘）；12:00–16:00、17:00–21:00；薄餅、海螯蝦、手工朱古力"]]],
- [10,"午餐",FD("Friðheimar 番茄溫室","Reykholt（間歇泉 Geysir 以南約 20 分鐘）","每日 12:00–16:00","番茄湯任添配自家麵包、番茄啤酒","約 3,000–4,500 ISK／人（網上舊資料湯約 2,600 ISK）","一定要訂：+354 486 8894 或官網"),[["Geysir Center 餐廳","間歇泉對面；湯、漢堡，最方便"]]],
- [10,"晚餐",FD("Hlemmur Mathöll 美食廣場","Laugavegur 107, Reykjavík","以官網為準","約 10 個攤檔，各自選","約 3,000–4,500 ISK／人","不用訂"),[["Grandi Mathöll 美食廣場","Grandagarður 16；舊港口，有海鮮攤"]]],
- [11,"晚餐",MESS,[["Hlemmur Mathöll 美食廣場","Laugavegur 107"],["Sægreifinn","Geirsgata 8；龍蝦湯"]]],
- [12,"早餐",FD("Brauð & Co","Frakkastígur 16, Reykjavík","約 08:00 前後開","肉桂卷、酸種麵包","約 800–1,200 ISK／人","不用訂"),[["Sandholt","Laugavegur 36；麵包店兼早餐"]]],
- [12,"午餐",FD("Bæjarins Beztu Pylsur","Tryggvagata 1, Reykjavík","每日 09:00 開","全配料羊肉熱狗（eina með öllu）","約 800–1,000 ISK／人","不用訂"),[["Sægreifinn","Geirsgata 8；龍蝦湯約 2,500–3,000 ISK"]]]
-];
 /* bookings: [name, when, how, lead time, note] */
 const BOOK=DATA.BOOK;
 /* accommodation ideas per night: [night, area, status, why, cheaper options, convenient options] */
@@ -2198,14 +2176,9 @@ function bkDays(){const all=taskAll().map(t=>({t,st:tStat(t).s})),imp=x=>TIMP.te
   const g=new Map(),pre=[];L.forEach(x=>{const d=x.t.day;if(d==null)pre.push(x);else{if(!g.has(d))g.set(d,[]);g.get(d).push(x)}});
   return grp("出發前",pre)+[...g.keys()].sort((a,b)=>a-b).map(d=>{const day=days.find(x=>x.d===d);return grp(`<span class="bkd">D${d}</span>${day?day.date:""}`,g.get(d),dayCol(d))}).join("")}
 let FLIGHTS="";
-let FOODH="";
 function renderGuide(){
   
   
-  FOODH=GFOOD.map(([d,meal,m,alts])=>{const day=days.find(x=>x.d===d);return `<article class="gfood" style="--dc:${dayCol(d)}"><div class="gfh"><span class="gfd">D${d}</span><span>${day?day.date:""}・${meal}</span></div>
-   <div class="gfn">${m.n}</div><dl class="gfdl"><dt>地址</dt><dd>${m.a}</dd><dt>營業時間</dt><dd>${m.h}</dd><dt>必點</dt><dd>${m.m}</dd><dt>預算</dt><dd>${m.b}</dd><dt>訂位</dt><dd>${m.r}</dd></dl>
-   ${m.a!=="—"&&m.a!=="住處"?`<a class="plink" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.n+" "+m.a)}" target="_blank" rel="noopener">Google Maps ↗</a>`:""}
-   <div class="gfalt"><b>替代方案（店休或客滿）</b><ul>${alts.map(([n,t])=>`<li><b>${n}</b>${t?"："+t:""}</li>`).join("")}</ul></div></article>`}).join("");
   const FL=(PRIV.FL||[]);
   const TB=(PRIV.TB||{});
   const flights=DT?`<section id="g-fly"><h3 class="bkh">機票</h3><div class="gtw" tabindex="0" role="region" aria-label="表格（可左右捲動）"><table class="gt flt"><thead><tr><th>航段</th><th>Dorcas</th><th>Tebe</th></tr></thead><tbody>${FL.map(([seg,dt,no,tm,nt,bk])=>`<tr><td class="gn">${seg}</td><td>${bk?`<span class="st ${bk==="已訂"?"ok":"todo"}">${bk}</span><br>`:""}<b>${dt}・${no}</b><br>${tm}<br><small>${nt}</small></td><td>${TB[seg]||"—"}</td></tr>`).join("")}</tbody></table></div>
