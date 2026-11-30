@@ -31,7 +31,7 @@ const pts={lmlg:["Landmannalaugar（H1 起點，海拔約 600 米）",-19.0600,6
  gull:["黃金瀑布",-20.12,64.33,"spot","r"],
  geys:["間歇泉",-20.30,64.31,"spot","t"], wreck:["Sólheimasandur 飛機殘骸",-19.3647,63.4591,"spot","r"], dc3:["Eyvindarholt DC-3 飛機殘骸",-19.9336202,63.6487968,"spot","r"], vikk:["Víkurkirkja 紅屋頂教堂",-19.0028366,63.4205562,"spot","l"], silf:["Silfra 浮潛",-21.12,64.26,"spot","t",1],
  costco:["Costco",-21.93,64.07,"spot","r",1], fuelk:["機場附近油站",-22.53,63.99,"spot","r"], skyl:["Sky Lagoon",-21.95,64.11,"spot",null,1], raufar:["Raufarhólshellir 熔岩隧道",-21.40,63.94,"spot","r"], hvera:["Hveragerði 小鎮",-21.19,64.00,"spot","r"],
- djup:["Djúpalónssandur 黑沙灘",-23.900,64.753,"spot",null,1], grjo:["Grjótagjá 溫泉洞",-16.8835,65.6262,"opt"], stud:["Stuðlagil 玄武岩峽谷",-15.31,65.16,"opt"], brynja:["Brynja 冰淇淋店",-18.0885,65.6788,"opt"],
+ djup:["Djúpalónssandur 黑沙灘",-23.900,64.753,"spot",null,1], grjo:["Grjótagjá 溫泉洞",-16.8835,65.6262,"opt"], stud:["Stuðlagil 玄武岩峽谷",-15.31,65.16,"opt"], brynja:["Brynja 冰淇淋店",-18.0868539,65.6722718,"opt"],
  fjall:["Fjallsárlón 小冰河湖",-16.37,64.01,"spot","l"], hofsk:["Hofskirkja 草皮教堂",-16.70,63.90,"opt"], skool:["Skool Beans 校巴咖啡店",-18.9813,63.4203,"opt"], svart:["Svartifoss 黑瀑布",-16.975,64.028,"opt"], stjo:["Stjórnarfoss 瀑布",-18.05,63.80,"opt"], hvamm:["Hvammsvík 溫泉",-21.53,64.36,"spot","r"], hverf:["Hverfjall 火山口",-16.87,65.605,"opt"], geosea:["GeoSea 海水溫泉",-17.335,66.056,"spot","r"], thingv:["Þingvellir 國家公園",-21.13,64.256,"spot","t"], almg:["大裂谷 Almannagjá",-21.126,64.259,"opt"], oxar:["Öxarárfoss 瀑布",-21.118,64.266,"opt"]
 };
 const N={skyl:"Sky Lagoon",borg:"博爾加內斯",hver:"Hverir 地熱區",rvk:"雷克雅維克",seyd:"藍色教堂",hjok:"冰河湖",skal:"Skálakot 馬場",solh:"Sólheimajökull 冰川",vik:"維克",skaf:"斯卡夫塔山",husa:"胡薩維克",hofn:"赫本",jok:"冰河湖",silf:"Silfra"};
