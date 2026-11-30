@@ -292,12 +292,8 @@ PACK:[
  ["藥物和日用",[["個人藥物","放手提行李"],["暈浪藥","長途車程"],["潤唇膏、潤膚霜","天氣好乾"],["膠布、止痛藥",""]]],
  ["車上",[["保冷袋","每部車一個"],["水瓶","水喉水可以直接喝"],["零食",""],["垃圾袋、濕紙巾",""]]]]
 };
-/* 由 REST＋DINE 生成舊資料（MEALS、RVK_EAT、MYFOOD），保持現有功能相容；功能逐個改用 ID 之後會刪 */
+/* 由 REST＋DINE 生成舊資料（RVK_EAT、MYFOOD），保持現有功能相容；功能逐個改用 ID 之後會刪 */
 (()=>{const D=window.DATA,R=D.REST,N=(id,n)=>n!=null?n:R[id].n;
- D.MEALS=[];
- Object.keys(D.DINE).map(Number).sort((a,b)=>a-b).forEach(d=>{const x=D.DINE[d];
-  (x.map||[]).forEach(([m,id,n,q])=>{const r=R[id];D.MEALS.push([d,m,N(id,n),r.ll[0],r.ll[1],q!=null?q:r.q])});
-});
  D.RVK_EAT=D.RVK.map(id=>({id,m:R[id].rvk.m,n:R[id].n,t:R[id].rvk.t}));
  D.MYFOOD=[...Object.values(R).flatMap(r=>r.my||[]),...D.MYKW];
 })();
