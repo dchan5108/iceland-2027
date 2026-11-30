@@ -38,6 +38,9 @@ const RS=D.REST||{};for(const [d,x] of Object.entries(D.DINE||{})){if(!dayIds.ha
   (x.map||[]).forEach(([m,id])=>{if(!RS[id])add('S1','FAIL',`S1:dinemap:${d}:${m}`,`DINE D${d} 地圖標記用咗唔存在嘅餐廳 "${id}"`);else if(!RS[id].ll)add('S1','FAIL',`S1:dinell:${d}:${id}`,`DINE D${d} 地圖標記「${id}」冇座標`)});
   (x.eat||[]).forEach(([m,id])=>{if(id&&!RS[id])add('S1','FAIL',`S1:dineeat:${d}:${id}`,`DINE D${d} 推薦用咗唔存在嘅餐廳 "${id}"`)});
   for(const [ml,o] of Object.entries(x.mo||{}))(o.o||[]).forEach(p=>{if(!RS[p.r])add('S1','FAIL',`S1:dinemo:${d}:${p.id}`,`DINE D${d}${ml} 選項「${p.id}」用咗唔存在嘅餐廳 "${p.r}"`)})}
+{const used=new Set(D.RVK||[]);for(const x of Object.values(D.DINE||{})){(x.map||[]).forEach(e=>used.add(e[1]));(x.eat||[]).forEach(e=>e[1]&&used.add(e[1]));for(const o of Object.values(x.mo||{}))(o.o||[]).forEach(p=>used.add(p.r))}
+  for(const id of used){const r=RS[id];if(r&&!r.type&&!r.ll)add('S2','FAIL',`S2:restll:${id}`,`餐廳「${r.n}」有用喺行程／推薦／揀選，但冇座標（自己煮、待訂除外）`)}
+  const un=Object.keys(RS).filter(id=>!used.has(id)&&!RS[id].type&&!RS[id].ll);if(un.length)add('S2','WARN','S2:restll:unused',`${un.length} 間只有必點資料、冇用喺行程嘅餐廳冇座標：${un.join(',')}`)}
 const rv=D.RVK||[],rvd=rv.filter((x,i)=>rv.indexOf(x)!==i);if(rvd.length)add('S1','FAIL','S1:rvkdup',`RVK ID 重複：${rvd.join(',')}`);rv.forEach(id=>{if(!RS[id]||!RS[id].rvk)add('S1','FAIL',`S1:rvk:${id}`,`RVK 共用庫「${id}」喺 REST 冇 rvk 資料`)});
 const QK=Object.keys(D.Q||{}),PQK=Object.keys(D.PQ||{}),SK=Object.keys(D.SPKW||{});
 // pts 座標重複
