@@ -76,7 +76,7 @@ function simEnd(){try{localStorage.removeItem("iceland-sim");Object.keys(session
 
 
     
-    <div class="srow"><div class="srch"><input id="srq" type="search" placeholder="搜景點、餐廳或行程（例如 Dettifoss）" aria-label="搜尋行程" autocomplete="off"><div id="srres" class="srres" hidden></div></div><div class="mvseg" role="group" aria-label="顯示行程或地圖"><button type="button" id="mv-list" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>行程</button><button type="button" id="mv-map" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>地圖</button></div><button type="button" class="maptog" id="maptog" aria-expanded="true" aria-controls="mapcol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>收起地圖</span></button></div>
+    <div class="srow"><div class="mvseg" role="group" aria-label="顯示行程或地圖"><button type="button" id="mv-list" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>行程</button><button type="button" id="mv-map" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>地圖</button></div><button type="button" class="maptog" id="maptog" aria-expanded="true" aria-controls="mapcol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>收起地圖</span></button></div>
     <div class="chips" id="chips" role="group" aria-label="選擇日子"></div>
     <div class="mapcol" id="mapcol">
     <div class="mapbox"><svg id="map" viewBox="0 10 1000 690" tabindex="0" role="img" aria-label="2027 冰島路線圖，可以拖動和縮放"></svg>
@@ -100,7 +100,6 @@ function simEnd(){try{localStorage.removeItem("iceland-sim");Object.keys(session
     </div>
 
     <div id="panel" aria-live="polite"></div>
-    <nav class="fnav" id="fnav" aria-label="日子導航" hidden><button type="button" id="fprev">‹ 前一日</button><button type="button" id="fall">全部日子</button><button type="button" id="fnext">後一日 ›</button></nav>
   </div>
 
   <section id="home" class="pg" role="tabpanel" aria-labelledby="tab-trip" hidden><div class="pghead"><h2>行程</h2></div><div class="tseg noen" role="group" aria-label="行程檢視"><button type="button" data-tsub="home">旅程總覽</button><button type="button" data-tsub="trip">詳細時間表</button></div><div id="homeL"><div id="homeMap"></div><div id="homeTop"></div></div></section>
