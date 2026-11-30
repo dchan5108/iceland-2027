@@ -100,6 +100,8 @@ const WU=31680,mY=lat=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1
 const P=(lon,lat)=>[(lon+180)/360*WU-MX0,mY(lat)-MY0];
 /* Reykjavík city layer: only visible when zoomed right in (button 市區) */
 const CITY=DATA.CITY;
+/* 餐廳資料（REST：每間餐廳一份；DINE：每日用餐安排，只引用餐廳 ID） */
+const REST=DATA.REST,DINE=DATA.DINE;
 /* meal stops shown on the map for the selected day: [day, 早/午/晚, name, lon, lat, google search] */
 const MEALC="#e8a317";
 const MEALS=DATA.MEALS;
@@ -1162,8 +1164,10 @@ const cPicked=raw=>((RECP[raw.d]||[]).find(x=>x.startsWith("c:"))||"").slice(2);
    早上退潮 → 獨木舟照舊；中午退潮 → 先蝙蝠山，獨木舟改下晝；太遲／太早 → 用一般時間 */
 const CHOICE_FN={tide6:(raw,day)=>tideD6(raw,day)};
 /* 午餐／晚餐揀餐廳：撳時間表入面餐嗰行（尾有 ▾）彈出選擇；揀咗有詳情（SPKW）同導航；再撳已揀就取消。n＝行入面顯示嘅名，s＝一句簡介，q＝導航 */
-/* 揀餐廳選項：由 data.js 嘅 REST＋DINE 生成 */
-const MO=DATA.MO;
+/* 揀餐廳選項：由 DINE（每日安排）＋REST（餐廳資料）生成。選項 id（k／id／名）用嚟儲存揀選狀態，唔可以改；r＝餐廳 ID */
+const MO={};for(const d in DINE){const mo=DINE[d].mo;if(!mo)continue;const M=MO[d]={};
+  for(const ml in mo){const s=mo[ml];M[ml]={def:s.def,o:s.o.map(o=>{const R=REST[o.r],n=o.n!=null?o.n:R.n,q=o.q!=null?o.q:(R.q||"");
+    return o.k?{k:o.id,n,s:o.s,q,r:o.r}:o.id===n?{k:"",n,s:o.s,q,r:o.r}:{k:"",id:o.id,n,s:o.s,q,r:o.r}})}}}
 const oid=o=>o.k||o.id||o.n;
 /* 地圖餐廳標記跟返揀咗嘅餐廳：揀咗另一間（或者取消）就唔顯示原本個標記 */
 function mealOn(d,m,n){try{const M=MO[d];if(!M)return true;
@@ -1171,8 +1175,8 @@ function mealOn(d,m,n){try{const M=MO[d];if(!M)return true;
   const c=mselGet(d,ml);if(c==="")return true;const o=M[ml].o.find(x=>oid(x)===c);if(!o)return false;
   const W=s=>new Set((String(s||"").toLowerCase().match(/[a-zà-ÿðþæö']{4,}/g)||[]).filter(w=>!/^(hotel|hótel|restaurant|café|cafe|country|bistro)$/.test(w))),A=W(n);return [...W(o.n)].some(w=>A.has(w))}catch(e){return true}}
 /* H0／D0／D1 Reykjavík 用餐：選項全部來自共用餐廳庫 DATA.RVK_EAT（按餐分類） */
-try{const L=DATA.RVK_EAT,ML=DATA.RVK_ML,SPK=new Set(["graik","roast","bbp","hlemd","zhu","fine"]),DEF={"-5":{早午餐:"sandholt",午餐:"sandholt",晚餐:"svarta"},1:{早餐:"graik"}};
- [-5,0,1].forEach(d=>{const M=MO[d]=MO[d]||{};ML[d].forEach(m=>{const o=L.filter(r=>r.m.includes(m)).map(r=>({[SPK.has(r.id)?"k":"id"]:r.id,n:r.n,s:r.t,q:r.n.replace(/^划算・/,"").split(/[（(]/)[0].trim()+", Reykjavík"}));const x={def:(M[m]&&M[m].def)||(DEF[d]||{})[m]||"",o};M[m]=x;if(m==="午餐")M["早午餐"]={def:(DEF[d]||{})["早午餐"]||x.def,o}})})}catch(e){console.error(e)}
+try{const L=DATA.RVK.map(id=>({id,m:REST[id].rvk.m,n:REST[id].n,t:REST[id].rvk.t})),ML=DATA.RVK_ML,SPK=new Set(["graik","roast","bbp","hlemd","zhu","fine"]),DEF={"-5":{早午餐:"sandholt",午餐:"sandholt",晚餐:"svarta"},1:{早餐:"graik"}};
+ [-5,0,1].forEach(d=>{const M=MO[d]=MO[d]||{};ML[d].forEach(m=>{const o=L.filter(r=>r.m.includes(m)).map(r=>({[SPK.has(r.id)?"k":"id"]:r.id,n:r.n,s:r.t,q:r.n.replace(/^划算・/,"").split(/[（(]/)[0].trim()+", Reykjavík",r:r.id}));const x={def:(M[m]&&M[m].def)||(DEF[d]||{})[m]||"",o};M[m]=x;if(m==="午餐")M["早午餐"]={def:(DEF[d]||{})["早午餐"]||x.def,o}})})}catch(e){console.error(e)}
 function mselGet(d,m){let S={};try{S=JSON.parse(store.get("iceland-meal")||"{}")||{}}catch(e){}const v=S[d+"|"+m];return v==null?MO[d][m].def:v}
 function MSEL(d){try{const M=d&&MO[d.d];if(!M||!d.plan)return d;
   const plan=d.plan.map(r=>{const p=String(r[1]),mt=/^(早午餐|早餐|午餐|晚餐)/.exec(p);if(r[2]!=="m"||!mt||!M[mt[1]])return r;const c=mselGet(d.d,mt[1]),o=M[mt[1]].o.find(x=>oid(x)===c);return [r[0],o?`${mt[1]}：${o.n} ▾`:`${mt[1]}（可選） ▾`,r[2]]});

@@ -292,14 +292,14 @@ PACK:[
  ["藥物和日用",[["個人藥物","放手提行李"],["暈浪藥","長途車程"],["潤唇膏、潤膚霜","天氣好乾"],["膠布、止痛藥",""]]],
  ["車上",[["保冷袋","每部車一個"],["水瓶","水喉水可以直接喝"],["零食",""],["垃圾袋、濕紙巾",""]]]]
 };
-/* 由 REST＋DINE 生成舊資料（MEALS、EAT、MUST、RVK_EAT、MO、MYFOOD），保持現有功能相容；功能逐個改用 ID 之後會刪 */
+/* 由 REST＋DINE 生成舊資料（MEALS、EAT、MUST、RVK_EAT、MYFOOD），保持現有功能相容；功能逐個改用 ID 之後會刪 */
 (()=>{const D=window.DATA,R=D.REST,N=(id,n)=>n!=null?n:R[id].n;
  D.MUST={};for(const id in R)if(R[id].must!=null)(R[id].mk||[R[id].n]).forEach(k=>{D.MUST[k]=R[id].must});
- D.MEALS=[];D.EAT={};D.MO={};
+ D.MEALS=[];D.EAT={};
  Object.keys(D.DINE).map(Number).sort((a,b)=>a-b).forEach(d=>{const x=D.DINE[d];
   (x.map||[]).forEach(([m,id,n,q])=>{const r=R[id];D.MEALS.push([d,m,N(id,n),r.ll[0],r.ll[1],q!=null?q:r.q])});
   if(x.eat)D.EAT[d]=x.eat.map(([m,id,n,t,must])=>{const nm=id?N(id,n):n;if(must!=null)D.MUST[nm]=must;return [m,nm,t]});
-  if(x.mo){const M=D.MO[d]={};for(const ml in x.mo){const s=x.mo[ml];M[ml]={def:s.def,o:s.o.map(o=>{const n=N(o.r,o.n),q=o.q!=null?o.q:(R[o.r].q||"");return o.k?{k:o.id,n,s:o.s,q}:o.id===n?{k:"",n,s:o.s,q}:{k:"",id:o.id,n,s:o.s,q}})}}}});
+});
  D.RVK_EAT=D.RVK.map(id=>({id,m:R[id].rvk.m,n:R[id].n,t:R[id].rvk.t}));
  D.MYFOOD=[...Object.values(R).flatMap(r=>r.my||[]),...D.MYKW];
 })();
