@@ -850,7 +850,6 @@ html.pub details.more,.fnav,html.print .bnav{display:none!important}
 .hero .sub.meta .mdate{color:var(--fg);font-weight:600}
 .hero .sub.meta{margin:4px 0 10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .srow{display:flex;gap:8px;align-items:center;margin:6px 0}
-.srow .srch{flex:1 1 auto;min-width:0;margin:0}
 .srow .maptog{flex:0 0 auto;font-size:13px;padding:7px 10px;white-space:nowrap}
 #view-trip>.srow{grid-column:1/-1}
 .maphint1{margin:6px 2px 0;color:var(--muted)}
@@ -862,11 +861,6 @@ html.pub details.more,.fnav,html.print .bnav{display:none!important}
 .scenbox small{flex-basis:100%;color:var(--muted);font-size:11px}
 .daynav.dtop{margin:0 0 10px}
 html.pub details.more.mapmore,.simple details.more.mapmore{display:block!important}
-.srch{position:relative;margin:8px 0}
-.srch input{width:100%;box-sizing:border-box;padding:9px 12px;font:inherit;color:inherit}
-.srres{position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;color:#222;border:1px solid #ccc;border-radius:12px;max-height:50vh;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.srres button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
-.srres button:hover{background:rgba(0,0,0,.06)}
 .sched .hit{outline:2px solid #e8a33d;border-radius:4px}
 .sub3{font-weight:700;margin:8px 0 2px;color:var(--muted);font-size:13px}
 .grp{font-size:12px;color:var(--meal);margin:6px 0 2px}
@@ -915,9 +909,7 @@ body{line-height:1.6;-webkit-font-smoothing:antialiased}
 .chips button:hover{border-color:var(--route)}
 .chips button[aria-pressed="true"]{background:var(--route);border-color:var(--route);color:#fff;box-shadow:0 2px 8px rgba(58,118,144,.28)}
 /* 6. 按鈕和輸入 */
-.mini,.daynav button,.maptog,.seg,.er input,.er select,.srch input,.eadd input{border-radius:var(--r-s)}
-.srch input{padding:10px 14px;box-shadow:var(--shadow)}
-.srch input:focus{outline:2px solid var(--route);outline-offset:1px}
+.mini,.daynav button,.maptog,.seg,.er input,.er select,.eadd input{border-radius:var(--r-s)}
 .maptog{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
 .daynav button{border-color:var(--line)}
 .mapctl button{box-shadow:var(--shadow)}
@@ -1053,7 +1045,6 @@ a.sos{color:var(--warn)}
 #view-trip.mvmap #panel,#view-trip.mvmap .fnav{}
 #view-trip.mvmap .mapbox svg{height:calc(100dvh - 250px);min-height:320px;aspect-ratio:auto}
 .srow{top:env(safe-area-inset-top,0px);margin:0}
-.srow .srch{flex:1;min-width:0;margin:0}
 .rmode button{padding:5px 10px;font-size:13px}
 }
 @media screen and (min-width:820px){
@@ -1466,8 +1457,6 @@ body{background:var(--bg)!important;font-size:16px;-webkit-font-smoothing:antial
 .tod{font-size:12px;border-color:var(--line)}
 .bkb,.alrt{background:var(--fill);color:var(--muted);border:0!important;font-weight:600}
 .alrt.drvA,.alrt.bookA{background:var(--al-drvbg);color:var(--meal)}
-/* 搜尋欄 */
-.srch input{background:var(--fill)!important;border:0!important;border-radius:12px!important}
 /* 底部分頁列：磨砂、小分隔線、已選＝強調色 */
 .bnav{background:var(--nav)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:0!important;border-top:.5px solid var(--line)!important;box-shadow:none!important;border-radius:0!important}
 .bnav button{background:none!important;color:var(--muted)!important}
@@ -1597,7 +1586,7 @@ html.dt .hero h1{padding-right:52px}
 .hero.compact .tools{top:4px!important}
 .hero h1{padding-right:100px}
 html:not(.dt) .hero h1{padding-right:52px}
-.srch,.mtab{display:none!important}
+.mtab{display:none!important}
 .bnav .mlab{display:none;font-style:normal}
 /* 地圖：選中景點 */
 #map .selring{fill:rgba(63,111,133,.14);stroke:var(--route);stroke-width:3}
@@ -1909,7 +1898,6 @@ html,body{overflow-x:clip!important;overflow-y:visible!important}
 .bnav button[aria-selected="true"]{color:var(--route)!important}
 .bnav button span{font-size:12px;font-weight:500}
 .srow{display:flex!important;justify-content:flex-start;padding-block:4px}
-.srow .srch{display:none!important}
 }
 @media screen and (max-width:819px){
 /* ==== maptop ==== */
@@ -2256,7 +2244,7 @@ article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:
  
  /* 小字：按一行才展開 */
  
-#view-trip:not(.mvmap) .mapcol,body #view-trip > .srow.srow .srch,body #view-trip > .srow.srow .maptog,.sched.rich > .a:not(.open) .tl-d,.sched.rich > .a:not(.open) .tl-more{display:none!important}
+#view-trip:not(.mvmap) .mapcol,body #view-trip > .srow.srow .maptog,.sched.rich > .a:not(.open) .tl-d,.sched.rich > .a:not(.open) .tl-more{display:none!important}
 #view-trip.mvmap .mapcol{display:block!important;position:static!important}
 #view-trip.mvmap #panel,#view-trip.mvmap .fnav,#view-trip .dsum2 .mapbtn,#view-trip.mvmap .mback{display:none!important}
 #view-trip.mvmap .mapbox svg#map{height:calc(100dvh - 290px)!important;min-height:300px}
