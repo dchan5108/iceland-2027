@@ -2,20 +2,6 @@
 window.DATA={
 /* 地圖：市區景點 */
 CITY:[["哈爾格林姆大教堂",-21.9266,64.1417],["Harpa 音樂廳",-21.9326,64.1504],["Sun Voyager",-21.9223,64.1476],["Bæjarins Beztu 熱狗",-21.9405,64.1484],["Grótta 燈塔",-22.0222,64.1647],["BSÍ 巴士站",-21.9365,64.1374],["Hlemmur 美食廣場",-21.9150,64.1430],["Grandi 美食廣場",-21.9515,64.1555],["Messinn",-21.9372,64.1463],["Perlan",-21.919,64.129],["Laugardalslaug",-21.878,64.146],["Nauthólsvík",-21.931,64.122],["Zero Car 取車（Fiskislóð 22）",-21.946386999999998,64.15536731173869]],
-/* 地圖：餐廳位置 */
-MEALS:[[1,"早","Grái Kötturinn 灰貓餐廳",-21.9333,64.1468,"Grái Kötturinn Reykjavík"],
- [1,"午","Stormur Bistro（Hvammsvík）",-21.53,64.36,"Hvammsvík Hot Springs"],
- [2,"午","Hjá Góðu Fólki",-22.74126,64.84925,"https://maps.app.goo.gl/MsmUnSDgggchUMQKA"],
- [2,"晚","Hlaðan Veitingahús（Miðhraun）",-22.667,64.861,"Miðhraun Lava Resort"],
- [3,"午","Settlement Center 移民中心",-21.925,64.536,"Settlement Center Borgarnes"],
- [4,"午","Café Lyst（阿克雷里）",-18.0907,65.6788,"LYST Akureyri"],
- [5,"午","Fjallakaffi（Möðrudalur）",-15.88,65.37,"Fjallakaffi Möðrudalur"],
- [6,"午","Hotel Aldan 餐廳（Seyðisfjörður）",-14.009,65.260,"Hotel Aldan Seyðisfjörður"],
- [6,"晚","Pakkhús 小龍蝦",-15.209,64.252,"Pakkhús Höfn"],
- [7,"晚","Hótel Jökulsárlón 餐廳",-16.074,64.122,"Hótel Jökulsárlón"],
- [8,"午","Frost（Fjallsárlón）",-16.37,64.01,"Frost Fjallsárlón"],
- [9,"午","Mia's Country Grill（Skógar）",-19.50,63.527,"Mia's Country Grill Skógar"],
- [10,"午","Friðheimar 番茄溫室",-20.4454,64.1780,"Friðheimar"]],
 /* 地圖：市區景點（管理者） */
 CITYDT:[["Grái Kötturinn",-21.9333,64.1468],["書店酒吧",-21.9285,64.1454]],
 /* 地圖：海岸線 */
@@ -129,26 +115,126 @@ SUNRISE:{
 },
 /* 地點：景點資料欄位 */
 SPF:[["park","停車"],["wc","廁所"],["stay","建議停留"],["hours","營業時間"],["closed","休館日"],["ticket","門票／收費"],["book","預約"],["when","建議時段"],["photo","最佳拍照"],["dress","服裝／規定"],["bag","行李"],["alt","替代景點"]],
-/* 餐廳建議 */
-EAT:{2:[["午餐", "Hjá Góðu Fólki", "Ytri Tunga 附近小咖啡店，魚湯、溫室菜湯、深盤薄餅；+354 892 5667"], ["晚餐", "Hlaðan Veitingahús（Miðhraun 酒店餐廳）", "住處餐廳，不用再開車"]],
- 3:[["午餐", "Dirty Burger and Ribs（博爾加內斯）", "漢堡、豬肋骨；博爾加內斯分店的地址和營業時間要先確認"], ["午餐", "Settlement Center 餐廳（博爾加內斯）", "Brákarbraut 13–15；每日 11:30–21:00，有自助午餐"], ["晚餐", "阿克雷里市區：Strikið 或 Rub 23", "Strikið：Skipagata 14（5 樓），海鮮、望峽灣；Rub 23：Kaupvangsstræti 6，壽司和燒烤；住市區，可以步行去"], ["晚餐", "自己煮", "阿克雷里有 Bónus、Krónan，營業時間出發前看清楚"], ["甜品", "Brynja 冰淇淋店（可選）", "Aðalstræti 3；星期一至五 14:00–23:00，星期六、日 12:00–23:00（網上資料）"]],
- 4:[["晚餐", "酒店餐廳（米湖住處）", "住宿待訂；訂房時問清楚有冇餐廳"]],
- 5:[["午餐", "Fjallakaffi（Möðrudalur 農場）", "去 Egilsstaðir 途中"]],
- 6:[["午餐", "Hotel Aldan 餐廳（Seyðisfjörður）", "Norðurgata 2，鎮中心；用東部峽灣本地食材；9 月午餐時間要先確認；預先問：+354 472 1277／info@hotelaldan.is"], ["午餐", "Egilsstaðir 簡單午餐", "鎮上超市（Bónus、Nettó）買三文治和補給，或者油站餐廳；營業時間出發前核實"], ["晚餐", "Pakkhús（赫本）", "Krosseyjarvegur 3，港口旁；每日 12:00–22:00；不接受訂位，建議提早到場排隊；電話 +354 478-2280；官方網站未列價錢，到場前可致電查詢（Krosseyjarvegur 3, by the harbour）"], ["晚餐", "Hafnarbúðin（赫本）", "港口小小快餐店，龍蝦包較便宜；營業時間要確認"]],
- 7:[["晚餐", "Hótel Jökulsárlón 餐廳", "住處餐廳，吃完不用再開車"]],
- 8:[],
- 9:[["午餐", "Mia's Country Grill（Skógar）", "炸魚薯條餐車，每日 12:00–16:00，室外座位"]],
- 10:[["午餐", "Friðheimar 番茄溫室餐廳", "在溫室入面吃任添番茄湯；廚房每日 11:30–16:00，一定要預約；離間歇泉約 20 分鐘"], ["午餐", "不吃番茄的人", "Friðheimar 幾乎每樣東西都有番茄（連甜品和啤酒都有），訂位時講明有人不吃番茄，問有沒有其他選擇；或者去附近 Reykholt 的 Mika 餐廳（Skólabraut 4，約 1 公里；薄餅、海螯蝦、手工朱古力），吃完再會合"]],
- 11:[],
- 12:[]},
-/* 必食 */
-MUST:{"Sandholt":"酸種麵包、牛角包、早餐盤","Svarta Kaffið":"麵包碗湯","Noodle Station":"牛肉湯麵","Hlemmur Mathöll 美食廣場":"冰島魚肉薯蓉 plokkfiskur、各攤招牌菜","Sægreifinn（Sea Baron）":"龍蝦湯、烤魚串","Sægreifinn":"龍蝦湯、烤魚串","Messinn":"冰島燉魚 Plokkfiskur、北極紅點鮭、龍蝦湯","Grandi Mathöll 美食廣場":"海鮮攤的挪威海螯蝦",
- "Hjá Góðu Fólki":"魚湯、深盤薄餅、自家蛋糕","Dirty Burger and Ribs（博爾加內斯）":"漢堡、豬肋骨","Settlement Center 餐廳（博爾加內斯）":"自助午餐、冰島羊肉湯","阿克雷里市區：Strikið 或 Rub 23":"Strikið 海鮮湯、羊肉；Rub 23 壽司","Naustið（胡薩維克）":"魚湯、烤魚串","Gamli Baukur（胡薩維克）":"海鮮湯、羊肉",
- "Vogafjós Cowshed Café（米湖）":"煙燻鱒魚、羊膝、地熱焗黑麥麵包","Daddi's Pizza（米湖）":"薄餅","Fjallakaffi（Möðrudalur 農場）":"冰島羊肉湯 kjötsúpa、炸麵包 kleinur","Askur Pizzeria（埃伊爾斯塔濟）":"自選配料薄餅",
- "Salt Café & Bistro（埃伊爾斯塔濟）":"薄餅、咖喱","Glóð（Hotel Valaskjálf）":"薄餅、當日魚","Café Sumarlína（Fáskrúðsfjörður）":"湯、當日魚","Langabúð（Djúpivogur）":"自家蛋糕","Pakkhús（赫本）":"挪威海螯蝦：烤蝦尾、龍蝦湯",
- "Hafnarbúðin（赫本）":"龍蝦包","The Café（冰河湖）":"海鮮湯","Freysnes 油站餐廳（斯卡夫塔山）":"當日湯","Suður Vík（維克）":"薄餅、羊肉","Smiðjan Brugghús（維克）":"厚漢堡、黑啤醬豬肋骨、自家啤酒","Halldórs Kaffi（維克）":"湯、漢堡",
- "Mia's Country Grill（Skógar）":"炸魚薯條","Tryggvaskáli（塞爾福斯）":"當日魚、冰島羊肉","Kaffi Krús（塞爾福斯）":"漢堡、自家蛋糕","Friðheimar 番茄溫室餐廳":"番茄湯任添配自家麵包、番茄啤酒","Geysir 遊客中心":"冰島羊肉湯",
- "Brauð & Co":"肉桂卷","Bæjarins Beztu 熱狗":"全配料熱狗（eina með öllu）"},
+/* 餐廳資料庫（單一資料來源）：每間餐廳一個穩定 ID；有景點詳情嘅沿用 SP 嘅 key。
+   n＝名；type＝self（自己煮／自理）、tbd（待訂）；ll＝[經度,緯度]（只放已有座標）；q＝導航；must＝必點；
+   mk＝必點用嘅顯示名（唔同於 n 先寫）；my＝「自己揀、唔係 AI 建議」嘅配對字；rvk＝Reykjavík 共用庫 {m:適合邊餐,t:簡介} */
+REST:{
+ hjag:{n:"Hjá Góðu Fólki",ll:[-22.74126,64.84925],q:"https://maps.app.goo.gl/MsmUnSDgggchUMQKA",must:"魚湯、深盤薄餅、自家蛋糕"},
+ hlad:{n:"Hlaðan Veitingahús（Miðhraun 酒店餐廳）",ll:[-22.667,64.861],q:"Miðhraun Lava Resort, Snæfellsnes"},
+ borg:{n:"Settlement Center 餐廳（博爾加內斯）",ll:[-21.925,64.536],q:"Settlement Center Borgarnes",must:"自助午餐、冰島羊肉湯",my:["Settlement Center"]},
+ dirtyb:{n:"Dirty Burger and Ribs（博爾加內斯）",q:"Brúartorg 6, Borgarnes",must:"漢堡、豬肋骨"},
+ strik:{n:"Strikið",q:"Strikið, Skipagata 14, Akureyri"},
+ rub:{n:"Rub23",q:"Rub23, Kaupvangsstræti 6, Akureyri"},
+ cook:{n:"自己煮",type:"self"},
+ lyst:{n:"Café Lyst",ll:[-18.0907,65.6788],q:"LYST Akureyri botanical garden",my:["Café Lyst"]},
+ ketil:{n:"Ketilkaffi",q:"Ketilkaffi, Kaupvangsstræti 8, Akureyri"},
+ h4:{n:"酒店餐廳（米湖住處）",type:"tbd"},
+ fjkaf:{n:"Fjallakaffi（Möðrudalur 農場）",ll:[-15.88,65.37],q:"Fjallakaffi Möðrudalur",must:"冰島羊肉湯 kjötsúpa、炸麵包 kleinur",my:["Fjallakaffi"]},
+ aldan:{n:"Hotel Aldan 餐廳（Seyðisfjörður）",ll:[-14.009,65.26],q:"Hotel Aldan Seyðisfjörður"},
+ eg6:{n:"Egilsstaðir 簡單午餐",type:"self",q:"Bónus Egilsstaðir"},
+ pakk:{n:"Pakkhús（赫本）",ll:[-15.209,64.252],q:"Pakkhús Höfn",must:"挪威海螯蝦：烤蝦尾、龍蝦湯",my:["Pakkhús"]},
+ hafn:{n:"Hafnarbúðin（赫本）",q:"Hafnarbúðin, Ránarslóð 12, Höfn",must:"龍蝦包"},
+ gunna:{n:"Gunna á Leiti（Hótel Jökulsárlón 酒店餐廳）",ll:[-16.074,64.122],q:"Hótel Jökulsárlón"},
+ frost:{n:"Frost 餐廳（Fjallsárlón）",ll:[-16.37,64.01],q:"Frost Restaurant Fjallsárlón"},
+ mias:{n:"Mia's Country Grill（Skógar）",ll:[-19.5,63.527],q:"Mia's Country Van Skógar",must:"炸魚薯條",my:["Mia's"]},
+ fridh:{n:"Friðheimar 番茄溫室餐廳",ll:[-20.4454,64.178],q:"Friðheimar",must:"番茄湯任添配自家麵包、番茄啤酒",my:["Friðheimar"]},
+ graik:{n:"Grái Kötturinn 灰貓餐廳",ll:[-21.9333,64.1468],q:"Grái Kötturinn Reykjavík",my:["Grái Kötturinn","灰貓"],rvk:{"m":["早餐"],"t":"Hverfisgata 16；地下室小咖啡店，份量大嘅冰島式早餐，位少"}},
+ sandholt:{n:"Sandholt",must:"酸種麵包、牛角包、早餐盤",rvk:{"m":["早餐","午餐"],"t":"Laugavegur 36；麵包店，早餐或早午餐"}},
+ braud:{n:"Brauð & Co 烘焙店",must:"肉桂卷",mk:["Brauð & Co","Brauð & Co 烘焙店"],rvk:{"m":["早餐"],"t":"號稱全冰島最好吃的麵包店"}},
+ roast:{n:"Reykjavik Roasters",rvk:{"m":["早餐"],"t":"Kárastígur 1；咖啡站，flat white 或手沖 V60"}},
+ svarta:{n:"Svarta Kaffið",must:"麵包碗湯",rvk:{"m":["午餐","晚餐"],"t":"花少同款麵包碗湯"}},
+ noodle:{n:"Noodle Station",must:"牛肉湯麵",rvk:{"m":["午餐","晚餐"],"t":"主打平價泰式拉麵"}},
+ bbp:{n:"Bæjarins Beztu 熱狗",must:"全配料熱狗（eina með öllu）",rvk:{"m":["午餐","晚餐"],"t":"Tryggvagata 1；Harpa 附近，企喺度食，好快"}},
+ messinn:{n:"Messinn",must:"冰島燉魚 Plokkfiskur、北極紅點鮭、龍蝦湯",rvk:{"m":["午餐","晚餐"],"t":"小紅書推薦：冰島燉魚 Plokkfiskur（熱辣辣魚肉鋪滿薯蓉，配黑麥麵包）、北極紅點鮭（冰島特色，味似三文魚，魚皮煎得香脆）、龍蝦湯"}},
+ zhu:{n:"朱老闆中菜館",rvk:{"m":["晚餐"],"t":"華人老闆中菜館；營業時間同訂位出發前核實"}},
+ fine:{n:"Fine Restaurant 飯（川菜）",rvk:{"m":["晚餐"],"t":"Rauðarárstígur 33，近 Hlemmur；自家包餃子、手拉麵，推介牛肉麵、辣子雞、水煮魚（出發前核實營業時間）"}},
+ brynja:{n:"Brynja 冰淇淋店"},
+ storm:{n:"Stormur Bistro（Hvammsvík）",ll:[-21.53,64.36],q:"Hvammsvík Hot Springs"},
+ hlemd:{n:"Hlemmur Mathöll 美食廣場",must:"冰島魚肉薯蓉 plokkfiskur、各攤招牌菜"},
+ saegr:{n:"Sægreifinn",must:"龍蝦湯、烤魚串",mk:["Sægreifinn（Sea Baron）","Sægreifinn"]},
+ grandi:{n:"Grandi Mathöll 美食廣場",must:"海鮮攤的挪威海螯蝦"},
+ naust:{n:"Naustið（胡薩維克）",must:"魚湯、烤魚串"},
+ gamli:{n:"Gamli Baukur（胡薩維克）",must:"海鮮湯、羊肉"},
+ vogaf:{n:"Vogafjós Cowshed Café（米湖）",must:"煙燻鱒魚、羊膝、地熱焗黑麥麵包"},
+ daddi:{n:"Daddi's Pizza（米湖）",must:"薄餅"},
+ askur:{n:"Askur Pizzeria（埃伊爾斯塔濟）",must:"自選配料薄餅"},
+ salt:{n:"Salt Café & Bistro（埃伊爾斯塔濟）",must:"薄餅、咖喱"},
+ glod:{n:"Glóð（Hotel Valaskjálf）",must:"薄餅、當日魚"},
+ sumarl:{n:"Café Sumarlína（Fáskrúðsfjörður）",must:"湯、當日魚"},
+ langab:{n:"Langabúð（Djúpivogur）",must:"自家蛋糕"},
+ jcafe:{n:"The Café（冰河湖）",must:"海鮮湯"},
+ freys:{n:"Freysnes 油站餐廳（斯卡夫塔山）",must:"當日湯"},
+ sudurv:{n:"Suður Vík（維克）",must:"薄餅、羊肉"},
+ smidj:{n:"Smiðjan Brugghús（維克）",must:"厚漢堡、黑啤醬豬肋骨、自家啤酒"},
+ halld:{n:"Halldórs Kaffi（維克）",must:"湯、漢堡"},
+ trygg:{n:"Tryggvaskáli（塞爾福斯）",must:"當日魚、冰島羊肉"},
+ krus:{n:"Kaffi Krús（塞爾福斯）",must:"漢堡、自家蛋糕"},
+ geysc:{n:"Geysir 遊客中心",must:"冰島羊肉湯"},
+ lamb:{n:"Lamb Street Food",must:"羊肉卷",mk:["划算・Lamb Street Food 羊肉街頭小吃","Lamb Street Food"]},
+ cvat:{n:"Cafe Vatnajökull",my:["Cafe Vatnajökull"]}},
+/* 行程用餐安排：每日只放餐廳 ID 同當日資料，唔放餐廳本身資料。
+   map＝地圖標記 [餐, ID, 顯示名?, 導航?]；eat＝推薦 [餐, ID 或 null, 顯示名?, 簡介, 必點?]（null＝唔係單一餐廳）；
+   mo＝揀餐廳選項 {餐:{def:預設選項 ID, o:[{id:選項 ID（儲存揀選狀態用，唔可以改）, r:餐廳 ID, k:1＝有景點詳情, n?, s:簡介, q?}]}}
+   顯示名／導航留空＝用 REST 嘅 n／q */
+DINE:{
+ 1:{map:[["早","graik"],["午","storm"]]},
+ 2:{map:[["午","hjag"],["晚","hlad","Hlaðan Veitingahús（Miðhraun）","Miðhraun Lava Resort"]],
+   eat:[["午餐","hjag",null,"Ytri Tunga 附近小咖啡店，魚湯、溫室菜湯、深盤薄餅；+354 892 5667"],["晚餐","hlad",null,"住處餐廳，不用再開車"]],
+   mo:{"午餐":{"def":"hjag","o":[{"id":"hjag","r":"hjag","k":1,"s":"農場小餐廳；暫停營業中，出發前確認"}]},"晚餐":{"def":"hlad","o":[{"id":"hlad","r":"hlad","k":1,"n":"Hlaðan（Miðhraun 酒店餐廳）","s":"住處餐廳，舊穀倉改建"}]}}},
+ 3:{map:[["午","borg","Settlement Center 移民中心"]],
+   eat:[["午餐","dirtyb",null,"漢堡、豬肋骨；博爾加內斯分店的地址和營業時間要先確認"],["午餐","borg",null,"Brákarbraut 13–15；每日 11:30–21:00，有自助午餐"],["晚餐",null,"阿克雷里市區：Strikið 或 Rub 23","Strikið：Skipagata 14（5 樓），海鮮、望峽灣；Rub 23：Kaupvangsstræti 6，壽司和燒烤；住市區，可以步行去","Strikið 海鮮湯、羊肉；Rub 23 壽司"],["晚餐","cook",null,"阿克雷里有 Bónus、Krónan，營業時間出發前看清楚"],["甜品","brynja","Brynja 冰淇淋店（可選）","Aðalstræti 3；星期一至五 14:00–23:00，星期六、日 12:00–23:00（網上資料）"]],
+   mo:{"午餐":{"def":"borg","o":[{"id":"borg","r":"borg","k":1,"n":"Settlement Center 移民中心","s":"博物館餐廳，有自助午餐"},{"id":"dirtyb","r":"dirtyb","k":1,"s":"漢堡、豬肋骨"}]},"晚餐":{"def":"","o":[{"id":"strik","r":"strik","k":1,"s":"5 樓望峽灣，海鮮"},{"id":"rub","r":"rub","k":1,"s":"壽司、海鮮配香料"},{"id":"自己煮","r":"cook","s":"Akureyri 有 Bónus、Krónan"}]}}},
+ 4:{map:[["午","lyst","Café Lyst（阿克雷里）","LYST Akureyri"]],
+   eat:[["晚餐","h4",null,"住宿待訂；訂房時問清楚有冇餐廳"]],
+   mo:{"早午餐":{"def":"lyst","o":[{"id":"lyst","r":"lyst","k":1,"n":"Café Lyst（植物公園內）","s":"植物公園入面嘅咖啡店"},{"id":"ketil","r":"ketil","k":1,"n":"Ketilkaffi（後備）","s":"美術館入面，精品咖啡、早午餐"}]},"晚餐":{"def":"h4","o":[{"id":"h4","r":"h4","n":"酒店餐廳（米湖住處，待訂）","s":"訂房時問清楚有冇餐廳"}]}}},
+ 5:{map:[["午","fjkaf","Fjallakaffi（Möðrudalur）"]],
+   eat:[["午餐","fjkaf",null,"去 Egilsstaðir 途中"]],
+   mo:{"午餐":{"def":"fjkaf","o":[{"id":"fjkaf","r":"fjkaf","k":1,"s":"高原農場咖啡店"}]}}},
+ 6:{map:[["午","aldan"],["晚","pakk","Pakkhús 小龍蝦"]],
+   eat:[["午餐","aldan",null,"Norðurgata 2，鎮中心；用東部峽灣本地食材；9 月午餐時間要先確認；預先問：+354 472 1277／info@hotelaldan.is"],["午餐","eg6",null,"鎮上超市（Bónus、Nettó）買三文治和補給，或者油站餐廳；營業時間出發前核實"],["晚餐","pakk",null,"Krosseyjarvegur 3，港口旁；每日 12:00–22:00；不接受訂位，建議提早到場排隊；電話 +354 478-2280；官方網站未列價錢，到場前可致電查詢（Krosseyjarvegur 3, by the harbour）"],["晚餐","hafn",null,"港口小小快餐店，龍蝦包較便宜；營業時間要確認"]],
+   mo:{"午餐":{"def":"aldan","o":[{"id":"aldan","r":"aldan","k":1,"s":"東部峽灣本地食材"},{"id":"eg6","r":"eg6","s":"超市（Bónus、Nettó）或油站"}]},"晚餐":{"def":"pakk","o":[{"id":"pakk","r":"pakk","k":1,"s":"港口小龍蝦餐廳"},{"id":"hafn","r":"hafn","k":1,"s":"港口小快餐店，龍蝦包"}]}}},
+ 7:{map:[["晚","gunna","Hótel Jökulsárlón 餐廳"]],
+   eat:[["晚餐","gunna","Hótel Jökulsárlón 餐廳","住處餐廳，吃完不用再開車"]],
+   mo:{"晚餐":{"def":"gunna","o":[{"id":"gunna","r":"gunna","k":1,"s":"住處餐廳，食完唔使再揸車"}]}}},
+ 8:{map:[["午","frost","Frost（Fjallsárlón）","Frost Fjallsárlón"]],
+   eat:[],
+   mo:{"午餐":{"def":"frost","o":[{"id":"frost","r":"frost","k":1,"n":"Frost 餐廳（Fjallsárlón 湖邊）","s":"自助形式，望冰川"}]}}},
+ 9:{map:[["午","mias",null,"Mia's Country Grill Skógar"]],
+   eat:[["午餐","mias",null,"炸魚薯條餐車，每日 12:00–16:00，室外座位"]],
+   mo:{"午餐":{"def":"mias","o":[{"id":"mias","r":"mias","k":1,"s":"紅色餐車炸魚薯條"}]}}},
+ 10:{map:[["午","fridh","Friðheimar 番茄溫室"]],
+   eat:[["午餐","fridh",null,"在溫室入面吃任添番茄湯；廚房每日 11:30–16:00，一定要預約；離間歇泉約 20 分鐘"],["午餐",null,"不吃番茄的人","Friðheimar 幾乎每樣東西都有番茄（連甜品和啤酒都有），訂位時講明有人不吃番茄，問有沒有其他選擇；或者去附近 Reykholt 的 Mika 餐廳（Skólabraut 4，約 1 公里；薄餅、海螯蝦、手工朱古力），吃完再會合"]],
+   mo:{"午餐":{"def":"fridh","o":[{"id":"fridh","r":"fridh","k":1,"n":"Friðheimar 番茄農場（12:00，要提前訂位）","s":"溫室入面食番茄湯"}]}}},
+ 11:{eat:[]},
+ 12:{eat:[]}},
+/* Reykjavík 共用餐廳庫（H0、D0、D1）：次序＝顯示次序 */
+RVK:["graik","sandholt","braud","roast","svarta","noodle","bbp","messinn","zhu","fine"],
+/* MYFOOD 額外配對字（唔係單一餐廳） */
+MYKW:["小龍蝦","langoustine","humar","番茄","書店酒吧","Hús máls og menningar","bookshop"],
+/* 未核實資料（來自舊 GFOOD，冇功能使用）：地址、營業時間、價錢、訂位都未核實，唔可以當正確資料 */
+UNV:[
+ {"id":null,"n":"藍湖 Blue Café／Lava 餐廳","a":"藍湖 Blue Lagoon 入面","h":"跟藍湖開放時間","m":"Blue Café：輕食、三文治；Lava：坐低食嘅餐廳","b":"價錢偏貴，以餐牌為準","r":"Lava 建議預約；Blue Café 不用","alt":[["KEF 機場","落機買定三文治"]]},
+ {"id":"messinn","n":"Messinn","a":"Lækjargata 6b, Reykjavík","h":"每日約 11:30–22:00（週末 12:00 起）","m":"北極紅點鮭煎鍋（Arctic char pan）、冰島魚肉薯蓉 plokkfiskur","b":"約 5,000–6,000 ISK／人","r":"7 人一定要訂：官網網上訂位或打電話；19:00–20:00 最多人","alt":[["Hlemmur Mathöll 美食廣場","Laugavegur 107；約 10 個攤檔，不用訂，各自選"],["Grandi Mathöll 美食廣場","Grandagarður 16；舊港口，有海鮮攤"]]},
+ {"id":"hjag","n":"Hjá Góðu Fólki","a":"Eyja- og Miklaholtshreppur（Ytri Tunga 附近，約 15 分鐘車程）","h":"以 Google Maps 為準，出發前再看一次","m":"魚湯、溫室蔬菜湯、深盤薄餅、自家蛋糕","b":"約 3,000–4,500 ISK／人","r":"7 人可以打 +354 892 5667 預先通知","alt":[["Hótel Búðir 餐廳","布迪爾黑教堂旁，下一站就到；午餐時間要確認"],["Hotel Snæfellsnes 咖啡餐廳","Vegamót 一帶（前稱 Rjúkandi）；湯、漢堡"]]},
+ {"id":"hlad","n":"Hlaðan Veitingahús","a":"Miðhraun 2, 342（Miðhraun - Lava Resort 酒店內）","h":"晚餐時間要向酒店確認","m":"冰島本地菜（餐牌以酒店為準）","b":"約 6,000–8,000 ISK／人（估計）","r":"訂房時一齊訂 7 人晚餐：+354 893 3333 或 info@lavaresort.is","alt":[["住處自己煮","4 房 apartment 如有廚房，可以在雷克雅維克或 Costco 預先買好材料"]]},
+ {"id":"borg","n":"Settlement Center 移民中心餐廳","a":"Brákarbraut 13–15, Borgarnes","h":"開門時間出發前確認（10:30 食午餐可能太早）","m":"湯、魚、自助午餐（以餐廳為準）","b":"以餐牌為準","r":"7 人建議先問","alt":[["Borgarnes N1 油站","快餐，最快"]]},
+ {"id":"strik","n":"Strikið","a":"Skipagata 14（5 樓），Akureyri","h":"約 11:30–22:00","m":"海鮮湯、羊肉、北極紅點鮭；望峽灣","b":"約 6,000–8,000 ISK／人","r":"建議網上訂 18:00；吃完要在日落前回到住處","alt":[["Rub23","Kaupvangsstræti 6, Akureyri；壽司和燒烤"],["住處自己煮","阿克雷里 Akureyri Bónus／Krónan 買材料；Hjalteyri 本身選擇很少"]]},
+ {"id":"lyst","n":"LYST（Café Lyst）","a":"Eyrarlandsvegur 30, Akureyri（植物公園 Lystigarðurinn 內）","h":"約 10:00 開（網上資料唔一致，有寫 08:00）；午餐 11:30–13:30","m":"蛋類早餐、酸種麵包、牛油果多士、魚配蔬菜、檸檬蛋糕","b":"以餐牌為準","r":"午餐建議預先訂：lyst@lystak.is","alt":[["Akureyri 市區咖啡店","散步途中隨便揀"]]},
+ {"id":"vogaf","n":"Vogafjós 牛棚餐廳","a":"Vogafjós Farm Resort，米湖 Mývatn 東岸（1 號公路旁）","h":"全年開；晚餐時間要預先問","m":"煙燻鱒魚、羊膝、自家芝士、地熱焗黑麥麵包","b":"約 6,000–8,000 ISK／人","r":"建議預約：+354 464 3800","alt":[["Daddi's Pizza","Vogar 營地；薄餅，較便宜"],["住處自己煮","米湖區只有小超市，阿克雷里先預先買好"]]},
+ {"id":"naust","n":"Naustið","a":"Ásgarðsvegur 1, Húsavík","h":"星期三 12:00–15:00（Google Maps）","m":"魚湯、烤魚串","b":"以餐牌為準","r":"不用訂；7 人可以先打電話","alt":[["Gamli Baukur","Hafnarstétt 9；港口木屋，本地魚和羊；星期三 11:30–15:00（Google Maps）"],["Fjallakaffi（J&J）","Möðrudalur 農場；羊肉湯、自家蛋糕"]]},
+ {"id":"salt","n":"Salt Café & Bistro","a":"Egilsstaðir 鎮中心","h":"出發前用 Google Maps 查","m":"薄餅、咖喱","b":"以餐牌為準","r":"7 人建議先打電話","alt":[["Glóð（Hotel Valaskjálf）","薄餅、當日魚"],["住處自己煮","Egilsstaðir Bónus／Nettó 買材料"]]},
+ {"id":"aldan","n":"Hotel Aldan 餐廳","a":"Norðurgata 2, Seyðisfjörður（藍色教堂附近）","h":"9 月午餐時間要先確認","m":"東部峽灣本地食材（餐牌以餐廳為準）","b":"價錢未查到，到時以餐牌為準","r":"7 人建議預先問：+354 472 1277／info@hotelaldan.is","alt":[["Seyðisfjörður 鎮上咖啡店","彩虹街一帶；9 月營業時間要確認"],["自備午餐","Egilsstaðir Bónus 預先買好"]]},
+ {"id":"pakk","n":"Pakkhús","a":"Krosseyjarvegur 3, Höfn","h":"約 12:00–22:00","m":"挪威海螯蝦（langoustine）：烤蝦尾、龍蝦湯","b":"官方未列價錢（到場前可致電 +354 478-2280 查詢）","r":"每日 12:00–22:00；不接受訂位，建議提早到場排隊","alt":[["Hafnarbúðin","Ránarslóð 2；港口快餐店，龍蝦包較便宜"],["Kaffi Hornið","Hafnarbraut 42；木屋餐廳，龍蝦和漢堡"]]},
+ {"id":"cvat","n":"Cafe Vatnajökull","a":"赫本往 Skaftafell 1 號公路沿途（位置以 Google Maps 為準）","h":"出發前用 Google Maps 查 9 月時間","m":"午餐輕食（以餐牌為準）","b":"以餐牌為準","r":"不用訂；12:00–13:00 食完去 13:40 報到","alt":[["Freysnes 油站餐廳","Skaftafell 以東約 5 km；湯、主菜，快"],["斯卡夫塔山遊客中心 Glacier Café","湯、三文治"]]},
+ {"id":"gunna","n":"Hótel Jökulsárlón 酒店餐廳（Gunna á Leiti）","a":"Hótel Jökulsárlón（住處）","h":"晚餐時間要向酒店確認","m":"冰島本地菜（以餐牌為準）","b":"以餐牌為準","r":"7 人預先同酒店講","alt":[["住處附近","附近選擇好少，食酒店最方便"]]},
+ {"id":"gunna","n":"Gunna á Leiti（Hótel Jökulsárlón 酒店餐廳）","a":"Hótel Jökulsárlón","h":"午餐時間要向酒店確認","m":"以餐牌為準","b":"以餐牌為準","r":"7 人預先同酒店講；13:45 要出發","alt":[["The Café（冰河湖）","冰河湖停車場；海鮮湯、三文治，最快"]]},
+ {"id":"smidj","n":"Smiðjan Brugghús","a":"Sunnubraut 15, Vík","h":"以官網為準","m":"厚漢堡、黑啤醬豬肋骨、自家釀啤酒","b":"約 4,000–5,500 ISK／人","r":"訂位方式要確認；7 人 18:30 前去","alt":[["Suður Vík","Suðurvíkurvegur 1；每日 12:00–21:00，有薄餅；7 人建議預約"],["Halldórs Kaffi","Víkurbraut 28；每日 12:00–21:00"]]},
+ {"id":"mias","n":"Mia's Country Grill","a":"斯科加爾瀑布 Skógafoss 停車場旁（餐車）","h":"約 12:00–16:00","m":"炸魚薯條","b":"約 3,000–3,500 ISK／人","r":"不用訂；室外座位","alt":[["Hótel Skógafoss Bistro","瀑布旁；非住客都可以吃"]]},
+ {"id":"fridh","n":"Friðheimar 番茄溫室","a":"Reykholt（間歇泉 Geysir 以南約 20 分鐘）","h":"每日 12:00–16:00","m":"番茄湯任添配自家麵包、番茄啤酒","b":"約 3,000–4,500 ISK／人（網上舊資料湯約 2,600 ISK）","r":"一定要訂：+354 486 8894 或官網","alt":[["Geysir Center 餐廳","間歇泉對面；湯、漢堡，最方便"]]},
+ {"id":"hlemd","n":"Hlemmur Mathöll 美食廣場","a":"Laugavegur 107, Reykjavík","h":"以官網為準","m":"約 10 個攤檔，各自選","b":"約 3,000–4,500 ISK／人","r":"不用訂","alt":[["Grandi Mathöll 美食廣場","Grandagarður 16；舊港口，有海鮮攤"]]},
+ {"id":"messinn","n":"Messinn","a":"Lækjargata 6b, Reykjavík","h":"每日約 11:30–22:00（週末 12:00 起）","m":"北極紅點鮭煎鍋（Arctic char pan）、冰島魚肉薯蓉 plokkfiskur","b":"約 5,000–6,000 ISK／人","r":"7 人一定要訂：官網網上訂位或打電話；19:00–20:00 最多人","alt":[["Hlemmur Mathöll 美食廣場","Laugavegur 107"],["Sægreifinn","Geirsgata 8；龍蝦湯"]]},
+ {"id":"braud","n":"Brauð & Co","a":"Frakkastígur 16, Reykjavík","h":"約 08:00 前後開","m":"肉桂卷、酸種麵包","b":"約 800–1,200 ISK／人","r":"不用訂","alt":[["Sandholt","Laugavegur 36；麵包店兼早餐"]]},
+ {"id":"bbp","n":"Bæjarins Beztu Pylsur","a":"Tryggvagata 1, Reykjavík","h":"每日 09:00 開","m":"全配料羊肉熱狗（eina með öllu）","b":"約 800–1,000 ISK／人","r":"不用訂","alt":[["Sægreifinn","Geirsgata 8；龍蝦湯約 2,500–3,000 ISK"]]}],
 /* 準備：出發前檢查 */
 PRECHK:[
  ["旅遊保險","包醫療、行程取消、租車自負額"],
@@ -206,23 +292,23 @@ PACK:[
  ["藥物和日用",[["個人藥物","放手提行李"],["暈浪藥","長途車程"],["潤唇膏、潤膚霜","天氣好乾"],["膠布、止痛藥",""]]],
  ["車上",[["保冷袋","每部車一個"],["水瓶","水喉水可以直接喝"],["零食",""],["垃圾袋、濕紙巾",""]]]]
 };
-/* Reykjavík 市中心共用餐廳庫：H0、D0、D1 共用（改一次，三日一齊更新）。m＝適合邊餐；n＝名（同 MUST 對應）；t＝簡介 */
-(()=>{const D=window.DATA;D.RVK_EAT=[
- {id:"graik",m:["早餐"],n:"Grái Kötturinn 灰貓餐廳",t:"Hverfisgata 16；地下室小咖啡店，份量大嘅冰島式早餐，位少"},
- {id:"sandholt",m:["早餐","午餐"],n:"Sandholt",t:"Laugavegur 36；麵包店，早餐或早午餐"},
- {id:"braud",m:["早餐"],n:"Brauð & Co 烘焙店",t:"號稱全冰島最好吃的麵包店"},
- {id:"roast",m:["早餐"],n:"Reykjavik Roasters",t:"Kárastígur 1；咖啡站，flat white 或手沖 V60"},
- {id:"svarta",m:["午餐","晚餐"],n:"Svarta Kaffið",t:"花少同款麵包碗湯"},
- {id:"noodle",m:["午餐","晚餐"],n:"Noodle Station",t:"主打平價泰式拉麵"},
- {id:"bbp",m:["午餐","晚餐"],n:"Bæjarins Beztu 熱狗",t:"Tryggvagata 1；Harpa 附近，企喺度食，好快"},
- {id:"messinn",m:["午餐","晚餐"],n:"Messinn",t:"小紅書推薦：冰島燉魚 Plokkfiskur（熱辣辣魚肉鋪滿薯蓉，配黑麥麵包）、北極紅點鮭（冰島特色，味似三文魚，魚皮煎得香脆）、龍蝦湯"},
- {id:"zhu",m:["晚餐"],n:"朱老闆中菜館",t:"華人老闆中菜館；營業時間同訂位出發前核實"},
- {id:"fine",m:["晚餐"],n:"Fine Restaurant 飯（川菜）",t:"Rauðarárstígur 33，近 Hlemmur；自家包餃子、手拉麵，推介牛肉麵、辣子雞、水煮魚（出發前核實營業時間）"}];
+/* 由 REST＋DINE 生成舊資料（MEALS、EAT、MUST、RVK_EAT、MO、MYFOOD），保持現有功能相容；功能逐個改用 ID 之後會刪 */
+(()=>{const D=window.DATA,R=D.REST,N=(id,n)=>n!=null?n:R[id].n;
+ D.MUST={};for(const id in R)if(R[id].must!=null)(R[id].mk||[R[id].n]).forEach(k=>{D.MUST[k]=R[id].must});
+ D.MEALS=[];D.EAT={};D.MO={};
+ Object.keys(D.DINE).map(Number).sort((a,b)=>a-b).forEach(d=>{const x=D.DINE[d];
+  (x.map||[]).forEach(([m,id,n,q])=>{const r=R[id];D.MEALS.push([d,m,N(id,n),r.ll[0],r.ll[1],q!=null?q:r.q])});
+  if(x.eat)D.EAT[d]=x.eat.map(([m,id,n,t,must])=>{const nm=id?N(id,n):n;if(must!=null)D.MUST[nm]=must;return [m,nm,t]});
+  if(x.mo){const M=D.MO[d]={};for(const ml in x.mo){const s=x.mo[ml];M[ml]={def:s.def,o:s.o.map(o=>{const n=N(o.r,o.n),q=o.q!=null?o.q:(R[o.r].q||"");return o.k?{k:o.id,n,s:o.s,q}:o.id===n?{k:"",n,s:o.s,q}:{k:"",id:o.id,n,s:o.s,q}})}}}});
+ D.RVK_EAT=D.RVK.map(id=>({id,m:R[id].rvk.m,n:R[id].n,t:R[id].rvk.t}));
+ D.MYFOOD=[...Object.values(R).flatMap(r=>r.my||[]),...D.MYKW];
+})();
+/* Reykjavík 市中心共用餐廳庫：H0、D0、D1 共用（改一次，三日一齊更新）；餐廳資料喺 REST（rvk 欄），次序喺 RVK */
+(()=>{const D=window.DATA;
  /* 每日引用：預設全部共用；要某日唔顯示某間，喺 RVK_DAY 寫返想要嘅 id */
  D.RVK_DAY=D.RVK_DAY||{};const L=ids=>D.RVK_EAT.filter(r=>!ids||ids.includes(r.id)).flatMap(r=>r.m.map(m=>[m,r.n,r.t]));
  /* 每日只配返有嘅餐：D1 午餐喺 Hvammsvík，唔用市中心餐廳 */
  const ML={"-5":["早餐","午餐","晚餐"],0:["早餐","午餐","晚餐"],1:["早餐","晚餐"]};
  D.RVK_ML=ML;
  [-5,0,1].forEach(d=>{D.EAT[d]=L(D.RVK_DAY[d]).filter(e=>ML[d].includes(e[0]))});
- Object.assign(D.MUST,{"划算・Lamb Street Food 羊肉街頭小吃":"羊肉卷","Lamb Street Food":"羊肉卷","Brauð & Co 烘焙店":"肉桂卷"});
 })();

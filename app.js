@@ -156,7 +156,7 @@ let OWNER=ROLE==="owner";let DT=ROLE==="owner"||ROLE==="admin";let REAL=DT||ROLE
 /* 來源標籤：只標 AI 原創建議（不代表重要性或批准）；未知來源不標 */
 let AIB=`<span class="ost ai" title="由 AI 原本提出">AI 建議</span>`,AIRX=Object.fromEntries(Object.entries(window.TRIP.AI||{}).map(([d,r])=>[d,new RegExp(r)]));
 const isAI=(d,t)=>{const r=AIRX[d];return !!r&&r.test(String(t).replace(/<[^>]*>/g,"").split(/[（｜]/)[0])};
-const MYFOOD=/Fjallakaffi|Grái Kötturinn|灰貓|Pakkhús|Mia's|Café Lyst|Cafe Vatnajökull|Settlement Center|小龍蝦|langoustine|humar|Friðheimar|番茄|書店酒吧|Hús máls og menningar|bookshop/i,foodAI=n=>!MYFOOD.test(String(n))&&!/^(住處|自己煮|自備|超市)/.test(String(n));
+const MYFOOD=new RegExp(DATA.MYFOOD.join("|"),"i"),foodAI=n=>!MYFOOD.test(String(n))&&!/^(住處|自己煮|自備|超市)/.test(String(n));
 const OST=(added,ai)=>`${ai?AIB:""}${added?`<span class="ost on">已加入行程</span>`:""}`;
 try{["iceland-mode","iceland-dev","iceland-devnames","iceland-sync-user","iceland-sync-pass","iceland-sync-t"].forEach(k=>localStorage.removeItem(k))}catch(e){}
 /* view-only preview of the other versions, reachable only from the Dorcas & Tebe link; nothing is saved while previewing */
@@ -1162,16 +1162,8 @@ const cPicked=raw=>((RECP[raw.d]||[]).find(x=>x.startsWith("c:"))||"").slice(2);
    早上退潮 → 獨木舟照舊；中午退潮 → 先蝙蝠山，獨木舟改下晝；太遲／太早 → 用一般時間 */
 const CHOICE_FN={tide6:(raw,day)=>tideD6(raw,day)};
 /* 午餐／晚餐揀餐廳：撳時間表入面餐嗰行（尾有 ▾）彈出選擇；揀咗有詳情（SPKW）同導航；再撳已揀就取消。n＝行入面顯示嘅名，s＝一句簡介，q＝導航 */
-const MO={
- 2:{午餐:{def:"hjag",o:[{k:"hjag",n:"Hjá Góðu Fólki",s:"農場小餐廳；暫停營業中，出發前確認",q:"https://maps.app.goo.gl/MsmUnSDgggchUMQKA"}]},晚餐:{def:"hlad",o:[{k:"hlad",n:"Hlaðan（Miðhraun 酒店餐廳）",s:"住處餐廳，舊穀倉改建",q:"Miðhraun Lava Resort, Snæfellsnes"}]}},
- 3:{午餐:{def:"borg",o:[{k:"borg",n:"Settlement Center 移民中心",s:"博物館餐廳，有自助午餐",q:"Settlement Center Borgarnes"},{k:"dirtyb",n:"Dirty Burger and Ribs（博爾加內斯）",s:"漢堡、豬肋骨",q:"Brúartorg 6, Borgarnes"}]},晚餐:{def:"",o:[{k:"strik",n:"Strikið",s:"5 樓望峽灣，海鮮",q:"Strikið, Skipagata 14, Akureyri"},{k:"rub",n:"Rub23",s:"壽司、海鮮配香料",q:"Rub23, Kaupvangsstræti 6, Akureyri"},{k:"",n:"自己煮",s:"Akureyri 有 Bónus、Krónan",q:""}]}},
- 4:{早午餐:{def:"lyst",o:[{k:"lyst",n:"Café Lyst（植物公園內）",s:"植物公園入面嘅咖啡店",q:"LYST Akureyri botanical garden"},{k:"ketil",n:"Ketilkaffi（後備）",s:"美術館入面，精品咖啡、早午餐",q:"Ketilkaffi, Kaupvangsstræti 8, Akureyri"}]},晚餐:{def:"h4",o:[{k:"",id:"h4",n:"酒店餐廳（米湖住處，待訂）",s:"訂房時問清楚有冇餐廳",q:""}]}},
- 5:{午餐:{def:"fjkaf",o:[{k:"fjkaf",n:"Fjallakaffi（Möðrudalur 農場）",s:"高原農場咖啡店",q:"Fjallakaffi Möðrudalur"}]}},
- 6:{午餐:{def:"aldan",o:[{k:"aldan",n:"Hotel Aldan 餐廳（Seyðisfjörður）",s:"東部峽灣本地食材",q:"Hotel Aldan Seyðisfjörður"},{k:"",id:"eg6",n:"Egilsstaðir 簡單午餐",s:"超市（Bónus、Nettó）或油站",q:"Bónus Egilsstaðir"}]},晚餐:{def:"pakk",o:[{k:"pakk",n:"Pakkhús（赫本）",s:"港口小龍蝦餐廳",q:"Pakkhús Höfn"},{k:"hafn",n:"Hafnarbúðin（赫本）",s:"港口小快餐店，龍蝦包",q:"Hafnarbúðin, Ránarslóð 12, Höfn"}]}},
- 7:{晚餐:{def:"gunna",o:[{k:"gunna",n:"Gunna á Leiti（Hótel Jökulsárlón 酒店餐廳）",s:"住處餐廳，食完唔使再揸車",q:"Hótel Jökulsárlón"}]}},
- 8:{午餐:{def:"frost",o:[{k:"frost",n:"Frost 餐廳（Fjallsárlón 湖邊）",s:"自助形式，望冰川",q:"Frost Restaurant Fjallsárlón"}]}},
- 9:{午餐:{def:"mias",o:[{k:"mias",n:"Mia's Country Grill（Skógar）",s:"紅色餐車炸魚薯條",q:"Mia's Country Van Skógar"}]}},
- 10:{午餐:{def:"fridh",o:[{k:"fridh",n:"Friðheimar 番茄農場（12:00，要提前訂位）",s:"溫室入面食番茄湯",q:"Friðheimar"}]}}};
+/* 揀餐廳選項：由 data.js 嘅 REST＋DINE 生成 */
+const MO=DATA.MO;
 const oid=o=>o.k||o.id||o.n;
 /* 地圖餐廳標記跟返揀咗嘅餐廳：揀咗另一間（或者取消）就唔顯示原本個標記 */
 function mealOn(d,m,n){try{const M=MO[d];if(!M)return true;
