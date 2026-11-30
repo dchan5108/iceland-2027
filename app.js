@@ -104,7 +104,7 @@ const CITY=DATA.CITY;
 const REST=DATA.REST,DINE=DATA.DINE;
 /* meal stops shown on the map for the selected day: [day, 早/午/晚, name, lon, lat, google search, 餐廳 ID]；由 DINE.map＋REST（座標、導航）生成 */
 const MEALC="#e8a317";
-const MEALS=Object.keys(DINE).map(Number).sort((a,b)=>a-b).flatMap(d=>(DINE[d].map||[]).map(([m,id,n,q])=>{const R=REST[id];return [d,m,n!=null?n:R.n,R.ll[0],R.ll[1],q!=null?q:R.q,id]}));
+const MEALS=Object.keys(DINE).map(Number).sort((a,b)=>a-b).flatMap(d=>(DINE[d].map||[]).filter(([,id])=>REST[id]&&REST[id].ll).map(([m,id,n,q])=>{const R=REST[id];return [d,m,n!=null?n:R.n,R.ll[0],R.ll[1],q!=null?q:R.q,id]}));/* 搵唔到餐廳或冇座標就唔畫（validate.js 會報錯） */
 if(PRIV.MEALS&&!MEALS.some(m=>m[0]<=0))MEALS.unshift(...PRIV.MEALS);
 const mealUrl=q=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(/^-?\d+\.\d+,-?\d+\.\d+$/.test(q)?q:q+", Iceland")}`;
 const CITYDT=DATA.CITYDT;
@@ -936,7 +936,7 @@ applyTxt();
 /* restaurant suggestions per day: [meal, name, note]; weekday checked against the 2027 date */
 /* 每日推薦餐廳：[餐, 顯示名, 簡介, 餐廳 ID]，由 DINE＋REST 生成；H0、D0、D1 用 Reykjavík 共用庫（RVK） */
 const EAT={},MUSTX={};
-for(const d in DINE){const e=DINE[d].eat;if(e)EAT[d]=e.map(([m,id,n,t,must])=>{const nm=id&&n==null?REST[id].n:n;if(must!=null)MUSTX[nm]=must;return [m,nm,t,id||null]})}
+for(const d in DINE){const e=DINE[d].eat;if(e)EAT[d]=e.map(([m,id,n,t,must])=>{const nm=id&&n==null?(REST[id]||{}).n:n;if(must!=null)MUSTX[nm]=must;return [m,nm,t,id||null]})}
 {const ML=DATA.RVK_ML,RD=DATA.RVK_DAY||{};[-5,0,1].forEach(d=>{EAT[d]=DATA.RVK.filter(id=>!RD[d]||RD[d].includes(id)).flatMap(id=>REST[id].rvk.m.map(m=>[m,REST[id].n,REST[id].rvk.t,id])).filter(e=>ML[d].includes(e[0]))})}
 if(PRIV.EAT)for(const k in PRIV.EAT)if(!EAT[k])EAT[k]=PRIV.EAT[k];
 /* must-order dishes shown under each restaurant */
@@ -1170,7 +1170,7 @@ const CHOICE_FN={tide6:(raw,day)=>tideD6(raw,day)};
 /* 午餐／晚餐揀餐廳：撳時間表入面餐嗰行（尾有 ▾）彈出選擇；揀咗有詳情（SPKW）同導航；再撳已揀就取消。n＝行入面顯示嘅名，s＝一句簡介，q＝導航 */
 /* 揀餐廳選項：由 DINE（每日安排）＋REST（餐廳資料）生成。選項 id（k／id／名）用嚟儲存揀選狀態，唔可以改；r＝餐廳 ID */
 const MO={};for(const d in DINE){const mo=DINE[d].mo;if(!mo)continue;const M=MO[d]={};
-  for(const ml in mo){const s=mo[ml];M[ml]={def:s.def,o:s.o.map(o=>{const R=REST[o.r],n=o.n!=null?o.n:R.n,q=o.q!=null?o.q:(R.q||"");
+  for(const ml in mo){const s=mo[ml];M[ml]={def:s.def,o:s.o.map(o=>{const R=REST[o.r]||{},n=o.n!=null?o.n:R.n,q=o.q!=null?o.q:(R.q||"");
     return o.k?{k:o.id,n,s:o.s,q,r:o.r}:o.id===n?{k:"",n,s:o.s,q,r:o.r}:{k:"",id:o.id,n,s:o.s,q,r:o.r}})}}}
 const oid=o=>o.k||o.id||o.n;
 /* 地圖餐廳標記跟返揀咗嘅餐廳：揀咗另一間（或者取消）就唔顯示原本個標記 */
