@@ -1999,7 +1999,7 @@ html[data-page="trip"] .hero{padding-bottom:0!important}
 #panel .dnote .dnh{margin:0 0 4px}
 #panel .dnote ul{margin:0;padding-left:18px}
 #panel .dnote p,#panel .secb .links{margin:0}
-#panel .sched,#panel .golin{padding-left:16px!important;padding-right:16px!important}
+#panel .sched,#panel .golin:not(.g1){padding-left:16px!important;padding-right:16px!important}
 .tc-home .tgrid dt a{font-size:15px;font-weight:700;color:var(--c-sos)}
 .tc-home h3.tht{margin-top:22px}
 .tc-home h3.tht:first-child{margin-top:0}
@@ -2254,11 +2254,12 @@ article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:
 #view-trip.mvmap .mapcol{display:block!important;position:static!important}
 #view-trip.mvmap #panel,#view-trip .dsum2 .mapbtn,#view-trip.mvmap .mback{display:none!important}
 #view-trip.mvmap .mapbox svg#map{height:calc(100dvh - 290px)!important;min-height:300px}
-body #view-trip>.srow.srow{display:flex!important;position:fixed!important;left:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));top:auto!important;z-index:40;margin:0!important;padding:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;width:auto!important}
-body #view-trip>.srow.srow .mvseg{display:inline-flex!important;background:var(--card)!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important;border-radius:999px!important;padding:3px!important}
-body #view-trip>.srow.srow .mvseg button{border-radius:999px!important;min-height:40px;padding:0 16px!important}
+body #view-trip>.srow.srow{display:flex!important;position:sticky!important;top:0!important;height:0;justify-content:flex-end;align-items:flex-start;z-index:7;margin:0!important;padding:0 16px 0 0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;width:auto!important}   /* 行程／地圖切換放入日子列右邊（唔再浮喺內容上） */
+body #view-trip>.srow.srow .mvseg{display:inline-flex!important;margin-top:5px;background:var(--card)!important;box-shadow:0 0 0 1px var(--line),0 0 0 6px var(--bg),-20px 0 14px 6px var(--bg)!important;border-radius:999px!important;padding:2px!important}
+body #view-trip>.srow.srow .mvseg button{border-radius:999px!important;min-height:34px;min-width:40px;justify-content:center;padding:0 10px!important}
+body #view-trip>.srow.srow .mvl{display:none}
+body #view-trip>.chips{padding-right:104px}
 body #view-trip>.srow.srow .mvseg button[aria-pressed="true"]{background:var(--route)!important;color:#fff!important}
-#view-trip .dsum2 .navbtn{position:fixed!important;right:16px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:40;min-height:46px;padding:0 20px!important;box-shadow:0 2px 10px rgba(0,0,0,.22);flex:none!important}
 #view-trip{padding-bottom:64px}
 /* 標題列：日子、早起／日出掣、⋯ 同一行 */
 
@@ -2417,12 +2418,12 @@ article.day>h3 .optbtn span{display:none}
 .chips button.call{font-weight:600}
 /* 行程頁頂部：倒數／旅程進度 */
 #tripHero{grid-column:1/-1}
-.thhero{margin-bottom:10px;padding:14px 18px!important}
-.thrw{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.thbig{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px}/* 例外：旅程進度大數字保留 800 */
+.thhero{margin-bottom:10px;padding:10px 16px!important}   /* UX P3：一行進度 */
+.thrw{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.thbig{flex:none;font-size:20px;font-weight:800;line-height:1.2}/* 例外：旅程進度大數字保留 800 */
 .thbig small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px}
-.thhero .hbar{margin-top:10px}
-.thnow{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--route);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.thhero .hbar{flex:1 1 auto;margin:0}
+.thnow{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--route);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .dlinks{margin-top:12px;background:var(--card);border-radius:12px;padding:14px 16px}
 /* 「今日」提示：同其他卡一樣白底，藍色標題（唔再用綠色） */
 #panel .today{background:var(--card)!important;color:var(--fg)!important;border:0!important;border-left:4px solid var(--route)!important;box-shadow:none!important}
@@ -2919,7 +2920,7 @@ article.day>h3 .optbtn span{display:none}
 .spd .drvdet.in .dn{display:block;color:var(--muted)}
 .spd .drvdet.in .alrt{display:flex;width:fit-content;margin:2px 0 0}
 /* 5 地圖：揀咗某日時收起其他日子嘅文字；縮到好遠時當日只留編號同住宿名 */
-.spd .sptop[hidden],#map text.lbl.dim,#view-trip .dsum2 .navbtn.fabmin span,.tmenu #mem-out:empty,.tmenu #vis-out:empty{display:none}
+.spd .sptop[hidden],#map text.lbl.dim,.tmenu #mem-out:empty,.tmenu #vis-out:empty{display:none}
 .spd .sptop .sph2{margin-top:6px}
 /* ⋯ 選單統一：每項同一格式，車程顯示係設定，用分隔線分開 */
 details.dmore .dmm .dmseg{margin-top:4px;border-top:1px solid var(--line,rgba(127,127,127,.2));padding-top:10px}
@@ -2933,7 +2934,6 @@ details.dmore .dmm button[data-dlyopen]{display:flex!important;align-items:cente
 .sched.rich .drvdur{font-size:inherit;font-weight:500;white-space:nowrap}
 #map.farzoom:has(text.lbl.dim) text.lbl:not(.stay):not(.dim){display:none}
 /* 7 浮動導航掣縮細 */
-#view-trip .dsum2 .navbtn.fabmin{padding:0!important;width:46px;justify-content:center}
 details.bsec > summary,details.bsec > summary span,details.bsec > summary small{font-family:var(--sans)!important}
 /* Dorcas & Tebe 獨有：紫色表示，唔寫名 */
 #budget tr.dtr td.item,#budget tr.dtr td.item > small,#b-me li.dtr,h3.dtc,.tk.tkdt .bkn{color:var(--chg)}
@@ -3130,7 +3130,7 @@ body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!importa
 #today .thero,#homeToday .thero{border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important;padding:0 16px 14px!important;overflow:hidden;background:linear-gradient(180deg,transparent 0,transparent 44px,color-mix(in srgb,var(--card) 70%,transparent) 78px,var(--card) 100px),var(--ph) center 35%/100% auto no-repeat,linear-gradient(135deg,#dfe8e6,#efe6d2)!important}
 /* 行程頁出發通知：同今日頁一樣字眼同樣式 */
 .golin.g1 .gl-l{display:inline!important;font-style:normal}
-.golin.g1{margin:8px 16px 4px!important;padding:10px 14px!important;border-radius:12px!important;border:0!important;border-left:3px solid var(--moss)!important;background:var(--accent-bg)!important;box-shadow:none!important;font-size:14px!important;width:auto!important}
+.golin.g1{margin:0!important;padding:0!important;border-radius:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:14px!important;width:auto!important}
 /* 版本掣統一：隱藏咗嘅「標示不同」唔再霸位，掣靠右；標籤一律金色細字 */
 .golin.g1 > span::before,.tdep > .tdi,.hero:not(.compact) h1::after,.scenbox .seg[aria-hidden="true"],.landing .lscene{display:none!important}
 /* 日期標題左右留位 */
@@ -3231,7 +3231,7 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 .ovdays .ov{display:flex;flex-direction:column;gap:6px}
 .ovdays .ovrow.dtoday{outline:2px solid var(--moss);outline-offset:-2px;background:var(--accent-bg)!important}
 /* 行程頁「今日」：一行精簡提示（出發時間已喺通知列，唔再重複） */
-#panel .today.tdl{display:block!important;margin:8px 16px!important;padding:8px 12px!important;border:0!important;border-radius:12px!important;background:var(--fill)!important;box-shadow:none!important;font-size:14px!important;line-height:1.6;color:var(--muted)}
+#panel .today.tdl{display:block!important;margin:0 0 4px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:14px!important;line-height:1.6;color:var(--muted)}
 #panel .today.tdl .tdn{display:inline-block;margin-right:8px;padding:0 8px;border-radius:999px;background:var(--moss);color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
 #panel .today.tdl b{color:var(--fg)}
 .today.tdl .tdsep{font-style:normal;margin:0 6px;opacity:.6}
@@ -3248,7 +3248,7 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 #panel article.day>.scenbox.viewbox>.seg~.seg,#today .scenbox.viewbox>.seg~.seg,#homeToday .scenbox.viewbox>.seg~.seg{grid-column:2!important;grid-row:2!important;justify-self:end}
 #panel article.day>.scenbox.viewbox>.seg:first-of-type,#today .scenbox.viewbox>.seg:first-of-type,#homeToday .scenbox.viewbox>.seg:first-of-type{grid-column:2!important;grid-row:1!important}
 /* 出發通知、今日提示：同版本格一樣款（象牙底、細框、圓角） */
-.golin.g1,.tdep,#panel .today.tdl{background:var(--card)!important;border:1px solid var(--line)!important;border-left:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;margin:8px 16px!important;padding:10px 12px!important}
+.tnxrow,.tdep{background:var(--card)!important;border:1px solid var(--line)!important;border-left:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;margin:8px 16px!important;padding:10px 12px!important}
 #today .tdep{margin:0 0 var(--gap-card,14px)!important;padding:12px 16px!important;border-radius:18px!important;box-shadow:var(--shadow)!important}
 /* 今日頁倒數卡：頂部冰島大圖 */
 .fcph{display:none}
@@ -3504,3 +3504,12 @@ details.dmore .dmm .dmseg .seg button[aria-pressed="true"]{background:var(--card
 .tver b{color:var(--fg);font-weight:600}
 
 .tnxm small{display:block;font-size:var(--fs-meta);font-weight:500;color:var(--muted)}
+
+/* ===== UX P3：行程頁下一項＋出發＋導航合併一行 ===== */
+.tnxrow{display:flex;align-items:center;gap:10px}
+.tnxt{flex:1 1 auto;min-width:0}
+.tnxt:empty{display:none}
+.tnxrow>.navbtn{flex:none;height:40px;min-height:40px;padding:0 14px;gap:6px;font-size:14px;margin-left:auto}
+.tnxrow>.navbtn span{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tnxrow>.navbtn svg{width:16px;height:16px;fill:currentColor}
+

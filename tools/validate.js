@@ -218,7 +218,7 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
   // 5c. 私人資料更新：團員同步後，當次畫面即刻唔再用舊資料（例如已隱藏嘅文件），亦唔會不停重載
   {const oldP=JSON.stringify({DOCS:[{id:'h0stay',t:'舊'},{id:'v1',t:'保留'}]}),newP=JSON.stringify({DOCS:[{id:'v1',t:'保留'}]});
     const X=await open('real',{sim:SIM5,pre:{'iceland-priv-0':oldP},gas:{ok:1,sv:11,role:'real',email:'m@example.com',priv:newP,pv:1}});
-    /* 等重新載入完成（第二次同步之後頁面就緒），最多 8 秒 */for(let i=0;i<16;i++){await X.p.waitForTimeout(500);try{if(X.gasOps.length>=2&&await X.p.evaluate(()=>!!(window.__VAL&&window.__VAL.PRIV)))break}catch(e){}}await X.p.waitForTimeout(300);
+    /* 等重新載入完成（第二次同步之後新頁面已讀入私人資料；PRIV={} 係重載途中嘅空值，唔當就緒），最多 8 秒 */for(let i=0;i<16;i++){await X.p.waitForTimeout(500);try{if(X.gasOps.length>=2&&await X.p.evaluate(()=>!!(window.__VAL&&window.__VAL.PRIV&&window.__VAL.PRIV.DOCS)))break}catch(e){}}await X.p.waitForTimeout(300);
     const r=await X.p.evaluate(()=>({ls:localStorage.getItem('iceland-priv-0')||'',mem:JSON.stringify(window.__VAL&&window.__VAL.PRIV||{})}));
     if(r.ls.includes('h0stay'))add('S7','FAIL','S7:privsync:ls','私人資料更新後 localStorage 仍有舊文件');
     if(r.mem.includes('h0stay'))add('S7','FAIL','S7:privsync:mem','私人資料更新後當次畫面仍用舊文件');

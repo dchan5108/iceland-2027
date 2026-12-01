@@ -1638,10 +1638,9 @@ function card(raw){
       return `<div class="dsum2"><ul><li title="路線">${I('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>')}<span>${same&&fk!==tk?`${nn(fk)} → <span class="rt">${nn(tk)} <i class="stin" title="住宿">${hs}</i></span>`:`${reg}${same?` <i class="stin" title="住宿">${hs}</i>`:""}`}</span></li></ul>
         <ul class="dstat2"><li title="${REAL&&rawT&&!wkm&&!day.bus?(drv==="buf"?"行程預算車程（導航時間 "+sh(rawT)+"）":"導航時間（純駕駛）"):REAL?"純駕駛":"行程預算車程"}">${I('<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/>')}<span>${wkm?`徒步 ${wkm} km`:day.bus?"坐巴士":rawT?`${sh(drvTot(day))}`:"不用開車"}</span></li></ul>
         ${dusk<20?`<div class="dlong">${I('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>')}<span class="noen">最後一段車程貼近日落，留意不要太遲出發。</span></div>`:""}
-        <div class="dact">${du&&(REAL||DT)?`<a class="navbtn" href="${du}" target="_blank" rel="noopener" aria-label="Google Maps 整日導航">${I('<path d="M12 2l7 19-7-4-7 4z"/>')}<span>導航</span></a>`:""}<button type="button" class="mapbtn" data-showmap="1" aria-label="看地圖">${I('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>')}<span>地圖</span></button></div></div>`})()}
-    ${todayHTML(day)}
+        <div class="dact"><button type="button" class="mapbtn" data-showmap="1" aria-label="看地圖">${I('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>')}<span>地圖</span></button></div></div>`})()}
     ${DT&&!SHARED&&ADDOPEN.has(raw.d)&&EDITING!==raw.d?(()=>{const cu=cuGet(raw.d);return `<div class="addp">${edBar(raw)}${cu.length?`<p class="rhint">另有 ${cu.length} 個自訂項目 <button type="button" class="mini" data-cuopen="${raw.d}">管理</button></p>`:""}</div>`})():""}
-    ${REAL&&day.firmT?`<div class="golin g1"><span>通知<i class="gl-l">大家</i> <b>${day.toldT}</b><i class="gl-l"> 出發</i> · 最遲 <b class="late">${day.firmT}</b><i class="gl-l"> 出發</i></span></div>`:""}${pubDep}${viewBar(raw)}${raw.d===7?scenH():raw.v?(scen==="redo"?`<p class="rhint scnote noen">D7 冰川健行取消，今日補做健行（喺 D7 改返「順利」）</p>`:""):""}
+    ${(()=>{/* 下一項／出發時間／導航合併做一行（取代右下角浮動導航掣） */const tl=todayHTML(day),gl=REAL&&day.firmT?`<div class="golin g1"><span>通知<i class="gl-l">大家</i> <b>${day.toldT}</b><i class="gl-l"> 出發</i> · 最遲 <b class="late">${day.firmT}</b><i class="gl-l"> 出發</i></span></div>`:"",nb=du&&(REAL||DT)?`<a class="navbtn" href="${du}" target="_blank" rel="noopener" aria-label="Google Maps 整日導航">${SI('<path d="M12 2l7 19-7-4-7 4z"/>')}<span>導航</span></a>`:"";return tl||gl||nb?`<div class="tnxrow"><div class="tnxt">${tl}${gl}</div>${nb}</div>`:""})()}${pubDep}${viewBar(raw)}${raw.d===7?scenH():raw.v?(scen==="redo"?`<p class="rhint scnote noen">D7 冰川健行取消，今日補做健行（喺 D7 改返「順利」）</p>`:""):""}
     ${DT&&EDITING===raw.d&&!SHARED?editorHTML(raw,day):`${edWarn(raw,day)}${richRows(day)}`}
     ${SEC("info",REAL?"注意事項、天氣後備、廁所":"注意事項",infoH)}
   </article>
@@ -2790,9 +2789,9 @@ const DRV={on:REAL&&drv==="buf",
     /* 「導航時間｜行程預算」切換同提示預設收埋喺「車程詳情」 */
     /* 「延誤應變」入口放喺每日標題「⋯」選單；內容預設收埋，撳先喺出發格下面打開 */
     const panel=dly||(warn?`<div class="dlyx dlyp noen" hidden><div class="dlyh"><b>⏱ 延誤應變</b><button type="button" class="mini" data-dlyclose="1">收起</button></div>${wl}</div>`:"");
-    const host=art?art.querySelector(":scope>.golin.g1"):null;
+    const host=art?art.querySelector(":scope>.golin.g1,:scope>.tnxrow .golin.g1"):null,hostA=host&&(host.closest(".tnxrow")||host);
     if(host){host.classList.add("drvc");const lt=host.querySelector("b.late");if(lt)lt.title="最遲出發只係提醒，唔會自動改行程"}
-    if(panel){(host||sc).insertAdjacentHTML(host?"afterend":"beforebegin",panel);const mm=art&&art.querySelector(".dmm");if(mm&&!mm.querySelector("[data-dlyopen]")){const bt=`<button type="button" data-dlyopen="1">⏱️ 延誤應變${warn?"<small class=\"dlydot\">時間偏緊</small>":""}</button>`,sg=mm.querySelector(".dmseg");sg?sg.insertAdjacentHTML("beforebegin",bt):mm.insertAdjacentHTML("beforeend",bt)}}});
+    if(panel){(hostA||sc).insertAdjacentHTML(host?"afterend":"beforebegin",panel);const mm=art&&art.querySelector(".dmm");if(mm&&!mm.querySelector("[data-dlyopen]")){const bt=`<button type="button" data-dlyopen="1">⏱️ 延誤應變${warn?"<small class=\"dlydot\">時間偏緊</small>":""}</button>`,sg=mm.querySelector(".dmseg");sg?sg.insertAdjacentHTML("beforebegin",bt):mm.insertAdjacentHTML("beforeend",bt)}}});
     this.show(root)}};
 /* 車程資訊預設收起：出發行只顯示「出發時間 → 目的地」，撳「車程詳情」先見導航時間同預留行車時間（行程預算）；資料同計算唔變 */
 const DRVF={
@@ -2832,9 +2831,6 @@ const DRVF={
     const tgt=isDep?this.destEl(a,kids,ix):a;if(SPTOP.put(tgt,`<dl class="drvdet in noen"><dt>車程</dt><dd${vt?` title="${E(vt)}"`:""}>${v}${aw}${notes?`<span class="dn">${E(notes)}</span>`:""}</dd></dl>`))return;
     host.insertAdjacentHTML("afterend",`<button type="button" class="drvtog noen" aria-expanded="false">車程詳情</button><ul class="drvdet noen" hidden>${L.join("")}</ul>`)})})}};
 /* 浮動「導航」掣：畫面已經見到某一行嘅導航掣時，縮細做圖示，唔好遮住 */
-(()=>{let tk=0;const upd=()=>{tk=0;const fab=document.querySelector("#view-trip .dsum2 .navbtn");if(!fab)return;const H=innerHeight-80;let vis=false;
-  for(const x of document.querySelectorAll("#panel .sched.rich .drvpill,#panel .sched.rich .depgo")){const r=x.getBoundingClientRect();if(r.height&&r.top>60&&r.bottom<H){vis=true;break}}fab.classList.toggle("fabmin",vis)};
- const q=()=>{if(!tk)tk=requestAnimationFrame(upd)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);document.addEventListener("click",()=>setTimeout(q,350))})();
 /* 一按截圖行程：html-to-image（本地檔）影當日卡，出預覽：手機長按圖片儲存，或者撳「分享／儲存」 */
 const loadH2C=()=>window.htmlToImage?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="html-to-image.js?v=1.11.11";sc.onload=res;sc.onerror=()=>rej(new Error("載入截圖工具失敗"));document.head.appendChild(sc)});
 /* 簡化版行程圖：直接用 canvas 寫字，所有手機都得 */
@@ -3017,16 +3013,15 @@ function tripHero(){const box=$("tripHero");if(!box)return;const PH=HPHASE();if(
   const dd=Math.ceil((Date.UTC(2027,8,12)-nowIS())/864e5);
   const main=PH===3&&TD?(TD.d>=1?`第 ${TD.d} 日<small> / ${N} 日</small>`:`${dLab(TD.d)}<small> 你和 Tebe 的行程</small>`):dd>0?`${dd}<small> 日後出發</small>`:`旅程完成`;
   const pct=PH===3&&TD&&TD.d>=1?Math.round(TD.d/N*100):0;
-  box.innerHTML=`<section class="hcard thhero noen"><div class="thrw"><div><div class="hk">2027 年 9 月 12–23 日 · ${N} 日環島 · 7 人</div><div class="thbig">${main}</div></div>${PH===3&&TD&&sel!==TD.d?`<button type="button" class="thnow" data-thnow>今日 ›</button>`:""}</div><div class="hbar"><i style="width:${pct}%"></i></div></section>`;
+  box.innerHTML=`<section class="hcard thhero noen" title="2027 年 9 月 12–23 日 · ${N} 日環島 · 7 人"><div class="thrw"><div class="thbig">${main}</div><div class="hbar" aria-hidden="true"><i style="width:${pct}%"></i></div>${PH===3&&TD&&sel!==TD.d?`<button type="button" class="thnow" data-thnow>今日 ›</button>`:""}</div></section>`;
   const b=box.querySelector("[data-thnow]");if(b)b.onclick=()=>{select(TD.d,true)}}
-/* 緊急及路況連結（SSOT）：行程頁格及今日頁快捷列共用 */
-const QLINKS=[{ic:"phone",e:"📞",h:"tel:112",t:"112"},{ic:"wx",e:"🌤️",h:"https://en.vedur.is/",t:"天氣"},{ic:"road",e:"🛣️",h:"https://umferdin.is/en",t:"路況"},{ic:"warn",e:"⚠️",h:"https://safetravel.is/",t:"安全"}];
+/* 緊急及路況連結：只喺今日頁快捷列顯示（UX P3 由行程頁移走） */
+const QLINKS=[{ic:"phone",h:"tel:112",t:"112"},{ic:"wx",h:"https://en.vedur.is/",t:"天氣"},{ic:"road",h:"https://umferdin.is/en",t:"路況"},{ic:"warn",h:"https://safetravel.is/",t:"安全"}];
 const QLA=x=>/^tel:/.test(x.h)?"":' target="_blank" rel="noopener"';
-const TRIPLINKS=()=>`<section class="hlinks dlinks"><div class="hicons noen">${QLINKS.map(x=>`<a href="${x.h}"${QLA(x)}><i>${x.e}</i><span>${x.t}</span></a>`).join("")}</div></section>`;
 DOCX.dayTiles=root=>{const art=root&&root.querySelector("article.day");if(!art||typeof sel!=="number"||art.querySelector(".dhB"))return;const raw=days.find(x=>x.d===sel);if(!raw)return;
   /* 行程頁頭條借用今日頁天氣／極光：天氣只填入當日卡（art），唔改今日頁狀態 */const day=TODAY.dayOf(raw);const ds=art.querySelector(".dsum2");if(ds){ds.classList.add("dsB");ds.insertAdjacentHTML("afterbegin",TODAY.headB(raw,day,ds))}else{const h3=art.querySelector("h3");if(h3)h3.insertAdjacentHTML("afterend",`<div class="dsum2 dsB">${TODAY.headB(raw,day,null)}</div>`)}
-  /* 版本／情境掣統一放喺出發通知下面（所有日子同一位置） */try{const an=art.querySelector(".golin.g1")||art.querySelector(".tdep");if(an)[...art.querySelectorAll(".scenbox")].reverse().forEach(b=>an.after(b))}catch(e){}
-  if(HPHASE()>=2)art.insertAdjacentHTML("beforeend",TRIPLINKS());try{TODAY.wx(raw,day,art)}catch(e){}try{tripHero()}catch(e){}};
+  /* 版本／情境掣統一放喺出發通知下面（所有日子同一位置） */try{const an=art.querySelector(":scope>.tnxrow")||art.querySelector(".golin.g1")||art.querySelector(".tdep");if(an)[...art.querySelectorAll(".scenbox")].reverse().forEach(b=>an.after(b))}catch(e){}
+  try{TODAY.wx(raw,day,art)}catch(e){}try{tripHero()}catch(e){}};
 {const _m=DOCX.mark;DOCX.mark=function(r){_m.call(DOCX,r);try{DOCX.dayTiles(r)}catch(e){ERR("後處理 DOCX.dayTiles",e)}}}
 /* 首次載入：第 1772 行嘅渲染早過 TIDY／DOCX 後處理接上，所以全部接好之後再渲染一次面板（同轉日子後一致） */try{renderPanel()}catch(e){}
 try{tripHero()}catch(e){}
