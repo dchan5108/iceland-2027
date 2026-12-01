@@ -106,7 +106,14 @@
   --fs-time:13px;
   --fs-sub:12px;
   --fs-xs:11px;
-  --fs-tag:10.5px;
+  /* 標籤（Design system 第三批 A）：所有小標籤共用；顏色由各標籤自己定 */
+  --tag-fs:11px;
+  --tag-fw:600;
+  --tag-lh:16px;
+  --tag-pad:1px 7px;
+  --tag-r:999px;
+  --tag-r-s:4px;   /* 例外：預算「估／已確認」保留 4px */
+  --tag-gap:6px;
   --lh-t:1.45;
   --lh-s:1.5;
   --lh-row:22px;
@@ -280,7 +287,7 @@ body{background:var(--topo) 0 0/240px 240px repeat,var(--bg)}
 .dtx{display:grid;gap:3px;min-width:0;flex:1}
 .dtx b{font-size:16px;overflow-wrap:anywhere}
 .dtx small{color:var(--muted,#5b6470);overflow-wrap:anywhere}
-.dtag{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:8px;background:color-mix(in srgb,var(--route,#2a6f97) 14%,transparent);color:var(--route,#2a6f97);margin-right:6px}
+.dtag{font-style:normal;font-size:var(--tag-fs);font-weight:var(--tag-fw);line-height:var(--tag-lh);padding:var(--tag-pad);border-radius:var(--tag-r);background:color-mix(in srgb,var(--route,#2a6f97) 14%,transparent);color:var(--route,#2a6f97);margin-right:var(--tag-gap)}
 .dmiss{font-size:12px;color:var(--muted,#5b6470);white-space:nowrap}
 /* 文件詳情 */
 .docdlg{width:min(560px,calc(100vw - 24px));max-height:88vh;border:0;border-radius:18px;padding:0;background:var(--card,#fff);color:inherit}
@@ -384,7 +391,7 @@ details.more p{margin:6px 0 0;max-width:80ch}
 .kb{font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:6px;white-space:nowrap;border:1px solid;vertical-align:1px}
 .kb.bk{color:var(--route);border-color:var(--route)}
 .kb.fx{color:var(--muted);border:1px dashed var(--muted)}
-.ytag{font-size:11px;font-weight:700;border:1px dashed var(--chg);border-radius:4px;padding:0 5px;margin-right:6px;white-space:nowrap}
+.ytag{font-size:var(--tag-fs);font-weight:var(--tag-fw);line-height:var(--tag-lh);border:1px dashed var(--chg);border-radius:var(--tag-r);padding:0 7px;margin-right:var(--tag-gap);white-space:nowrap}
 .sub2{font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 2px;letter-spacing:.04em}
 .leg{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;border-top:1px dashed var(--line);color:inherit;text-decoration:none}
 .leg:first-of-type{border-top:0}
@@ -416,7 +423,7 @@ details.more p{margin:6px 0 0;max-width:80ch}
 .btable tr.cat td{background:var(--sea);font-weight:700;font-size:13px}
 .btable tr.off td:not(:first-child){opacity:.45}
 .btable small{display:block;color:var(--muted);font-size:11px}
-.tag{font-size:11px;border:1px solid var(--muted);color:var(--muted);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+.tag{font-size:var(--tag-fs);font-weight:var(--tag-fw);line-height:var(--tag-lh);border:1px solid var(--muted);color:var(--muted);border-radius:var(--tag-r-s);padding:0 6px;margin-left:var(--tag-gap);white-space:nowrap}
 .btot{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
 .btot div{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .btot b{display:block;font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
@@ -526,7 +533,7 @@ details.sec[open]>summary::before{content:"▾ "}
 .sday h3{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between;gap:6px}
 .sday h3 small{font-weight:400;color:var(--muted);font-size:11px}
 .sday .sched{font-size:11px;grid-template-columns:5.2em minmax(0,1fr);row-gap:1px}
-.sday .ytag{font-size:10px}
+.sday .ytag{font-size:10px}/* 例外：日曆小格空間唔夠 */
 .sday .stayline{margin-top:4px;font-size:11px}
 /* redesign: icy palette, cards, sticky day bar, interactive map, timeline schedule, floating day nav */
 .wrap{max-width:1100px}
@@ -675,7 +682,7 @@ body,button,input,select,textarea,h1,h2,h3,h4,#map text{font-family:var(--sans)}
 .txlist{list-style:none;margin:0;padding:0}
 .txi{border-bottom:1px solid var(--line);padding:8px 0}
 .txh{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.txbadge{font-size:11px;color:var(--ok);border:1px solid var(--ok);border-radius:999px;padding:0 7px}
+.txbadge{font-size:var(--tag-fs);font-weight:var(--tag-fw);line-height:var(--tag-lh);color:var(--ok);border:1px solid var(--ok);border-radius:var(--tag-r);padding:0 7px}
 .txp{font-size:13px;color:var(--muted);margin:2px 0 6px}
 .txedit,.txedit .row{margin-top:6px}
 .txedit label{display:block;font-size:13px;color:var(--muted);margin-top:6px}
@@ -787,7 +794,7 @@ body,button,input,select,textarea,h1,h2,h3,h4,#map text{font-family:var(--sans)}
 .night .nd b{display:block;font-size:18px;color:var(--dc,var(--route));line-height:1.2}
 .night .nd small{color:var(--muted);font-size:11px}
 .night h3{margin:0;font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.st{font-size:11px;font-weight:700;border-radius:999px;padding:1px 9px}
+.st{font-size:var(--tag-fs);font-weight:var(--tag-fw);line-height:var(--tag-lh);border-radius:var(--tag-r);padding:var(--tag-pad)}
 .st.chg{background:var(--chg-bg);color:var(--chg)}
 .night p{margin:0;font-size:13px;color:var(--muted)}
 .night .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px;font-size:13px;grid-column:2}
@@ -1063,7 +1070,7 @@ a.sos{color:var(--warn)}
 /* 可選：次要 */
 
 /* 提醒標籤 */
-.alrt{display:inline-flex;align-items:center;gap:3px;margin-left:6px;border-radius:999px;font-size:11px;line-height:1.6;white-space:nowrap;vertical-align:1px}
+.alrt{display:inline-flex;align-items:center;gap:3px;margin-left:var(--tag-gap);border-radius:var(--tag-r);font-size:var(--tag-fs);line-height:var(--tag-lh);white-space:nowrap;vertical-align:1px}
 .alrt::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .darkA{color:var(--al-dark);background:var(--al-darkbg)}
 .sched.rich .bkb{color:var(--al-book)!important;background:var(--al-bookbg)!important}
@@ -1308,7 +1315,7 @@ html:not(.dt) .hero:not(.compact)::before{right:14px}
 .cuopen{margin-left:auto;border:1.5px dashed var(--route);background:transparent;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .sched.rich .t.cu{color:var(--route)}
 .sched.rich .a.cu::before{border-style:dashed}
-.cutag{margin-left:6px;font-size:11px;font-weight:700;border-radius:999px;padding:0 7px}
+.cutag{margin-left:var(--tag-gap);font-size:var(--tag-fs);font-weight:var(--tag-fw);line-height:var(--tag-lh);border-radius:var(--tag-r)}
 .cudlg{max-width:min(560px,94vw)}
 .culist{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
 .culist li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px}
@@ -1445,7 +1452,7 @@ body{background:var(--bg)!important;font-size:16px;-webkit-font-smoothing:antial
 .sched.rich .tl-card{border:0}
 .sched.rich .tl-m,.sched.rich .tl-d{color:var(--muted)}
 .tod{font-size:12px;border-color:var(--line)}
-.bkb,.alrt{background:var(--fill);color:var(--muted);border:0!important;font-weight:600}
+.bkb,.alrt{background:var(--fill);color:var(--muted);border:0!important;font-weight:var(--tag-fw)}
 .alrt.drvA,.alrt.bookA{background:var(--al-drvbg);color:var(--meal)}
 /* 底部分頁列：磨砂、小分隔線、已選＝強調色 */
 .bnav{background:var(--nav)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:0!important;border-top:.5px solid var(--line)!important;box-shadow:none!important;border-radius:0!important}
@@ -1970,7 +1977,7 @@ html[data-page="trip"] .hero{padding-bottom:0!important}
 .optdlg .spots.opts>details{padding:12px 14px 12px 0!important}
 .mgrp button{padding:14px 18px!important}
 .bkchk li{padding:12px 14px!important}
-.cutag,.bkb,.alrt{padding:1px 8px}
+.cutag,.bkb,.alrt{padding:var(--tag-pad)}
 .dnote{padding:12px 14px!important}
 .hrem a{color:var(--route);text-decoration:none;font-weight:600}
 /* ==== pad5 ==== */
@@ -2076,7 +2083,7 @@ header.hero h1,header.hero:not(.compact)>h1:not(.pvbar):not(.heroart){max-width:
 .tkl li{display:grid;gap:6px}
 .tk-h{display:flex;align-items:flex-start;gap:10px;padding-right:2px}
 .tk-h .bkn{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.35}
-.tkimp{flex:0 0 auto;font-size:11px;font-weight:700;color:#b3601a;background:rgba(224,123,42,.12);border-radius:8px;padding:1px 6px;margin-top:3px}
+.tkimp{flex:0 0 auto;font-size:var(--tag-fs);font-weight:var(--tag-fw);line-height:var(--tag-lh);color:#b3601a;background:rgba(224,123,42,.12);border-radius:var(--tag-r);padding:var(--tag-pad);margin-top:3px}
 select.tst{order:3;flex:0 0 auto;-webkit-appearance:none;appearance:none;border:0;border-radius:999px;padding:4px 22px 4px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background-repeat:no-repeat;background-position:right 8px center;background-size:8px 5px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23888'/%3E%3C/svg%3E")}
 select.tst.todo{background-color:rgba(224,123,42,.14);color:#a3520f}
 select.tst.ok{background-color:rgba(47,138,87,.14);color:#23744a}
@@ -2384,7 +2391,7 @@ article.day>h3 .optbtn span{display:none}
 .tsdl dt{font-size:12px;font-weight:600;color:var(--muted)}
 .tsdl dd{margin:0;font-size:var(--fs-item);font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
 .tsdl dd+dt+dd{font-weight:500}
-.tok{font-style:normal;font-size:11px;font-weight:700;color:var(--ok,#2e7d32);background:color-mix(in srgb,var(--ok,#2e7d32) 12%,transparent);padding:1px 6px;border-radius:8px}
+.tok{font-style:normal;font-size:var(--tag-fs);font-weight:var(--tag-fw);line-height:var(--tag-lh);color:var(--ok,#2e7d32);background:color-mix(in srgb,var(--ok,#2e7d32) 12%,transparent);padding:var(--tag-pad);border-radius:var(--tag-r)}
 /* 時間表一行：名稱、標籤、› 不要斷開 */
 .sched.rich.simp>.a{padding-right:22px}
 .sched.rich.simp .tl-card,.sched.rich.simp .tl-card>*{position:static}
@@ -2710,7 +2717,7 @@ article.day>h3 .optbtn span{display:none}
 /* 倒數：在總覽封面卡內不再加一層卡 */
 .ovhero .fcd{background:none;box-shadow:none}
 /* 可選活動狀態 */
-.ost{margin-left:6px;border-radius:999px;white-space:nowrap}
+.ost{margin-left:var(--tag-gap);border-radius:var(--tag-r);white-space:nowrap}
 .ost.on{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .ost.ai{background:color-mix(in srgb,#c9a45c 22%,transparent);color:#8a6a28}
 .opick .odet{margin:2px 0 4px 26px;font-size:13px}
@@ -3008,7 +3015,7 @@ dialog.optdlg.spdlg .odb{padding-bottom:18px}
 .aurx dl>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .aurx dt{font-weight:600}
 .aurx dd{margin:0;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
-.aurx .aurt{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;padding:0 6px;border-radius:8px;border:1px solid var(--line)}
+.aurx .aurt{font-style:normal;font-size:var(--tag-fs);font-weight:var(--tag-fw);line-height:var(--tag-lh);margin-left:var(--tag-gap);padding:0 6px;border-radius:var(--tag-r);border:1px solid var(--line)}
 .aurx .aurp{color:var(--ok);border-color:currentColor}
 .aurx p{margin:0;font-size:11px;line-height:1.5}
 mark.xdiff{background:#ffe58a;color:#1c1c1c;border-radius:3px;padding:0 2px}
@@ -3353,7 +3360,7 @@ body:not(#_) article.day,body:not(#_) .sched.rich>.a,body:not(#_) .sched.rich>.t
 body:not(#_) #view-trip{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}
 :root{--tcol:44px}
 }
-body:not(#_) .sched.rich .ost,body:not(#_) .sched.rich .bkb,body:not(#_) .sched.rich .ytag,body:not(#_) .sched.rich .cutag,body:not(#_) .sched.rich .carchip{font-size:var(--fs-tag);font-weight:500;padding:0 6px;line-height:1.6;vertical-align:1px}
+body:not(#_) .sched.rich .ost,body:not(#_) .sched.rich .bkb,body:not(#_) .sched.rich .ytag,body:not(#_) .sched.rich .cutag,body:not(#_) .sched.rich .carchip{font-size:var(--tag-fs);font-weight:var(--tag-fw);padding:var(--tag-pad);line-height:var(--tag-lh);vertical-align:1px}
 body:not(#_) .sched.rich .drvpill{height:24px;font-size:var(--fs-xs);font-weight:500;gap:3px}
 body:not(#_) .sched.rich .drvpill svg{width:9px;height:9px}
 /* 掣細咗，但連結本身保留 36px 觸控範圍 */
