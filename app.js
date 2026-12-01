@@ -2649,7 +2649,7 @@ const DOCX={
         const P=["停留時間","預約","門票／收費","停車","廁所","營業時間","休館日","服裝／規定","行李"],HIDE=/^(停留時間|建議停留|建議時段|最佳拍照|替代景點)$/,pairs=[];
         /* 停留時間只喺行程行顯示，詳情唔再重複 */dl.querySelectorAll(":scope>dt").forEach(dt=>{const dd=dt.nextElementSibling;pairs.push([dt,dd])});
         pairs.sort((x,y)=>{const i=k=>{const n=P.indexOf(x===k?x[0].textContent.trim():y[0].textContent.trim());return n<0?99:n};const a1=P.indexOf(x[0].textContent.trim()),b1=P.indexOf(y[0].textContent.trim());return (a1<0?99:a1)-(b1<0?99:b1)});
-        pairs.forEach(([dt,dd])=>{if(HIDE.test(dt.textContent.trim())){dt.remove();dd&&dd.remove();return}dl.append(dt);dd&&dl.append(dd)});
+        pairs.forEach(([dt,dd])=>{/* 資料寫「—」＝未有資料；免費／無／不用等有意思嘅值照顯示 */if(HIDE.test(dt.textContent.trim())||(dd&&/^[—–-]$/.test(dd.textContent.trim()))){dt.remove();dd&&dd.remove();return}dl.append(dt);dd&&dl.append(dd)});
         const ti=sp.querySelector(":scope>.spt");if(ti)ti.remove();
         const nz=v=>String(v).replace(/[\s，。、；：·・（）()]/g,""),ov=(a,b)=>{a=nz(a);b=nz(b);if(a.length<6)return 0;let h=0;for(let i=0;i<a.length-1;i++)if(b.includes(a.slice(i,i+2)))h++;return h/(a.length-1)};
         const desc=[...sp.querySelectorAll(":scope>p:not(.spx0)")].map(p=>p.textContent).join(" ");
@@ -2797,6 +2797,8 @@ const DRVF={
     const E=DOCX.esc,fm=DRV.fm.bind(DRV),L=[];let v="",vt="";
     if(sp&&(DT||REAL)){v=`約 ${fm(+sp.dataset.m)}${+sp.dataset.b>+sp.dataset.m?`（預留 ${fm(+sp.dataset.b)}）`:""}`;vt=sp.title||"";L.push(`<li title="${E(vt)}"><span>車程</span><b>${v}</b></li>`)}
     else{const m=String(txt).match(/約\s?\d+(?:\.\d+)?(?:\s?[–-]\s?\d+(?:\.\d+)?)?\s?(?:(?:個)?小時(?:\s?\d+\s?分(?:鐘)?)?|分(?:鐘)?)/);if(m){v=E(m[0].trim());L.push(`<li><span>車程</span><b>${v}</b></li>`)}}
+    /* 備註只係重講車程（例如「開車約 1 小時」「導航約 50 分鐘」「導航」）就唔再顯示；有路線／駕駛提示嘅保留 */
+    if(v&&!String(notes).replace(/約?\s?\d+(?:\.\d+)?(?:\s?[–-]\s?\d+(?:\.\d+)?)?\s?(?:(?:個)?小時(?:\s?\d+\s?分(?:鐘)?)?|分(?:鐘)?)/g,"").replace(/開車|導航|車程|約|[\s，,·・]/g,""))notes="";
     const aw=al&&(DT||REAL)?al.outerHTML.replace(" hidden=\"\"",""):"";
     if(aw)L.push(`<li class="dw">${aw}</li>`);
     if(notes)L.push(`<li class="dn">${E(notes)}</li>`);
@@ -2861,7 +2863,7 @@ const TODAY={d:null,docMode:"date",
     const s=ks.map(k=>Q[k]||pts[k][2]+","+pts[k][1]);return dir(s.length>10?[s[0],...s.slice(1,9),s[s.length-1]]:s)},
   /* 今晚住：住宿（酒店原名，不翻譯）＋地方 */
   place:{"-5":"Reykjavík 雷克雅維克","-4":"高地 Landmannalaugar → Þórsmörk",0:"Reykjavík 雷克雅維克",1:"Reykjavík 雷克雅維克",2:"Snæfellsnes 斯奈山半島",3:"Akureyri 阿克雷里",4:"Egilsstaðir 埃伊爾斯塔濟",5:"Höfn 赫本",6:"Jökulsárlón 冰河湖",7:"Jökulsárlón 冰河湖",8:"Vík 維克",9:"Hvolsvöllur 附近",10:"Reykjavík 雷克雅維克",11:"Reykjavík 雷克雅維克"},
-  hotel(stay,pl){let h=String(stay||"").replace(/（[^）]*）/g,"").split(/[，,；]/)[0].trim();const lat=String(pl).replace(/[\u4e00-\u9fff].*$/,"").trim();
+  hotel(stay,pl){if(/待訂|未訂/.test(String(stay||"")))return "未訂";/* 先認狀態，再刪括號 */let h=String(stay||"").replace(/（[^）]*）/g,"").split(/[，,；]/)[0].trim();const lat=String(pl).replace(/[\u4e00-\u9fff].*$/,"").trim();
     if(/[A-Za-zÀ-ÿ]/.test(h)){h=h.replace(/[\u4e00-\u9fff]+/g,"").replace(/\s{2,}/g," ").trim();if(!h||h===lat)return "未訂"}else if(!/山屋/.test(h))return "未訂";return h},
   /* 每日頭格（設計 B）：路線大字、車程＋住宿、右上天氣、日照條 */
   wxIcon:c=>c==null?"":c===0?"☀️":c<=2?"🌤️":c===3?"☁️":c<=48?"🌫️":c<=67?"🌧️":c<=77?"❄️":c<=82?"🌦️":c<=86?"🌨️":"⛈️",
