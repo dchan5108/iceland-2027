@@ -851,7 +851,7 @@ function sunAt(Nd,lat,lon,rise,zen){const lh=lon/15,t=Nd+((rise?6:18)-lh)/24,M=0
 
 /* aurora chance estimate from moonlight and city light; not a forecast */
 
-function LIC(n){const P={car:'<path d="M5 16v-5l2-5h10l2 5v5zM5 16v2M19 16v2"/><path d="M8 13h.01M16 13h.01"/>',bus:'<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 20v-3M16 20v-3"/>',walk:'<circle cx="13" cy="4.5" r="1.5"/><path d="M11 21l2-6-2-3 1-4 3 3 3 1M10 9l-2 4"/>',home:'<path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/>',rise:'<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9 7l3-3 3 3"/>',set:'<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9 7l3 3 3-3"/>',aur:'<path d="M3 17c3-8 6-10 9-10s6 2 9 10"/><path d="M6 17c2-5 4-6.5 6-6.5s4 1.5 6 6.5"/><path d="M12 3v1M5 6l.7.7M19 6l-.7.7"/>'};return `<svg class="lic" viewBox="0 0 24 24" aria-hidden="true">${P[n]||""}</svg>`}
+function LIC(n){const P={car:'<path d="M5 16v-5l2-5h10l2 5v5zM5 16v2M19 16v2"/><path d="M8 13h.01M16 13h.01"/>',bus:'<rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 20v-3M16 20v-3"/>',walk:'<circle cx="13" cy="4.5" r="1.5"/><path d="M11 21l2-6-2-3 1-4 3 3 3 1M10 9l-2 4"/>',home:'<path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/>',rise:'<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9 7l3-3 3 3"/>',set:'<path d="M3 19h18M7 19a5 5 0 0 1 10 0M12 4v6M9 7l3 3 3-3"/>',aur:'<path d="M3 17c3-8 6-10 9-10s6 2 9 10"/><path d="M6 17c2-5 4-6.5 6-6.5s4 1.5 6 6.5"/><path d="M12 3v1M5 6l.7.7M19 6l-.7.7"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',wx:'<path d="M8 6.5a3.5 3.5 0 0 1 6.3-1.2M6 4.5 5 3.5M10 2.5V1.5"/><path d="M7 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 19z"/>',road:'<path d="M9 3 5 21M15 3l4 18M12 4v3M12 11v3M12 18v2"/>',warn:'<path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/>'};return `<svg class="lic" viewBox="0 0 24 24" aria-hidden="true">${P[n]||""}</svg>`}
 const sunKey={"-5":"rvk","-4":"rvk","-3":"rvk","-2":"rvk","-1":"rvk",0:"rvk",1:"rvk",2:"midh",3:"akur",4:"myv",5:"egil",6:"hofn",7:"hjok",8:"vik",9:"self",10:"rvk",11:"rvk",12:"rvk"};
 /* 極光加強（A 時間軸光暈＋B 極光資訊）：改成 false 就全部還原 */
 const AURFX=true;
@@ -1338,18 +1338,20 @@ const dayRange=day=>{const m=[...String(day.date).matchAll(/(\d{1,2})\/(\d{1,2})
   const r=String(day.date).match(/(\d{1,2})\/(\d{1,2})[^\d]*[–-]\s*(\d{1,2})\/(\d{1,2})/);return r?[m[0],m[1]]:[m[0],m[0]]};
 const todayDay=()=>{const iso=nowIS().toISOString().slice(0,10);return days.find(d=>{const r=dayRange(d);return r&&iso>=r[0]&&iso<=r[1]})};
 const fmtLeft=m=>m<60?`${m} 分鐘`:`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分鐘`:""}`;
-function todayHTML(day){
-  const td=todayDay();if(!td||td.d!==day.d)return "";
+/* 今日「而家／下一項／日落」：行程頁今日行同今日頁下一項卡共用（SSOT） */
+function nextInfo(day){
   const n=nowIS(),now=n.getUTCHours()*60+n.getUTCMinutes(),tm=x=>{const [h,m]=x.split(":").map(Number);return h*60+m},hm=x=>`${String(Math.floor(x/60)).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`;
-  const rows=day.plan.map(r=>{const t=String(r[0]).match(/(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/);return t?{a:tm(t[1]),b:t[2]?tm(t[2]):null,txt:String(r[1]).replace(/<[^>]*>/g,"").split("（")[0]}:null}).filter(Boolean);
+  const rows=day.plan.map((r,i)=>{const t=String(r[0]).match(/(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/);return t?{i,a:tm(t[1]),b:t[2]?tm(t[2]):null,txt:String(r[1]).replace(/<[^>]*>/g,"").split("（")[0]}:null}).filter(Boolean);
   const cur=rows.find(r=>r.b!=null&&r.a<=now&&now<r.b),nx=rows.find(r=>r.a>now);
   const k=sunKey[day.d],ss=k?tm(sunAt(254+day.d,pts[k][2],pts[k][1],0)):null;
-  const dep=REAL?day.firmT:(()=>{const i=depI(day.plan);return i>=0?day.plan[i][0]:null})(),dm=dep&&/^\d{1,2}:\d{2}$/.test(dep)?tm(dep):null;
-  const L=[];
-  
-  const sh=t=>String(t).split(/[，；（(]/)[0];if(cur)L.push(`而家：${sh(cur.txt)}（${hm(cur.b)} 完）`);
+  const sh=t=>String(t).split(/[，；（(]/)[0];
+  return {now,cur,nx,dark:ss!=null&&now>=ss,hm,sh}}
+function todayHTML(day){
+  const td=todayDay();if(!td||td.d!==day.d)return "";
+  const {now,cur,nx,dark,hm,sh}=nextInfo(day),L=[];
+  if(cur)L.push(`而家：${sh(cur.txt)}（${hm(cur.b)} 完）`);
   if(nx)L.push(`下一項 <b>${hm(nx.a)}</b> ${sh(nx.txt)}（${fmtLeft(nx.a-now)}後）`);
-  if(ss!=null&&now>=ss)L.push(`已日落，不要再開長途`);
+  if(dark)L.push(`已日落，不要再開長途`);
   return L.length?`<div class="today tdl noen"><span class="tdn">${hm(now)}</span>${L.join('<i class="tdsep">·</i>')}</div>`:"";
 }
 setInterval(()=>{try{if(document.querySelector("#panel .today"))renderPanel()}catch(e){}},60000);
@@ -1599,6 +1601,9 @@ document.addEventListener("pointermove",e=>{if(!DRG||e.pointerId!==DRG.id)return
 function dragEnd(e){if(!DRG||(e&&e.pointerId!==DRG.id))return;const {from,to}=DRG;DRG.row.style.transform="";DRG.row.classList.remove("drg");document.querySelectorAll(".editor .er").forEach(r=>r.classList.remove("dropb","dropa"));DRG=null;
   if(EDITING==null||to===from)return;const ev=EDITS[EDITING],sn=gapSnap(ev),[it]=ev.splice(from,1);ev.splice(to,0,it);retime(ev,Math.min(from,to),sn);OPTR=null;edSave();const y=window.scrollY;{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}}try{window.scrollTo(0,y)}catch(err){}}
 document.addEventListener("pointerup",dragEnd);document.addEventListener("pointercancel",e=>{if(!DRG)return;DRG.to=DRG.from;dragEnd(e)});
+/* 當日路線起點／終點名稱（行程頁每日卡、今日頁共用，避免兩頁唔同） */
+const routeNN=k=>(k==='hjok'&&pts.jks&&(k='jks'),pts[k]?String(nm(k)).replace(/（.*/,''):'');
+const routeEnds=day=>{const SQ=stopsOf(day).filter(k=>!k.startsWith('via:'));return [SQ[0],SQ[SQ.length-1]]};
 function card(raw){
   const day=edPlan(raw,autoTime(recPlan(raw,R(raw)))),tot=drvTot(day),wkm=day.legs.reduce((s,l)=>s+(l.walk||0),0),k=sunKey[day.d],Nd=254+day.d,du=dayUrl(day);
   const SQ=stopsOf(day).filter(k=>!k.startsWith("via:")),NB=k=>{const i=SQ.indexOf(k);return i>=0&&i<20?String.fromCharCode(0x2460+i)+" ":""};
@@ -1618,7 +1623,7 @@ function card(raw){
   const sunBtn=(()=>{const so=DT&&(raw.opt||[]).find(o=>o.sun&&!o.nobtn);if(so){const on=optPicked(raw).includes(so.id);return `<button type="button" class="sunbtn noen" data-suntog="${raw.d}|${so.id}" aria-pressed="${on}" title="${escA(so.t)}">${SI(SUNI)}<span>${so.lab||"日出"}</span></button>`}if(!DT||!raw.view||!raw.view.opts.some(o=>o.id==="sunrise"))return "";const on=viewId(raw)==="sunrise",back=raw.view.def&&raw.view.def!=="sunrise"?raw.view.def:raw.view.opts.find(o=>o.id!=="sunrise").id;
         return `<button type="button" class="sunbtn noen" data-view="${raw.d}|${on?back:"sunrise"}" aria-pressed="${on}" title="${on?"按一下取消日出行程":"按一下加入日出行程"}">${SI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')}<span>日出</span></button>`})();
   return `<article class="day${day.only?" dtonly":""}${day.d<1?" dtday":""}" data-d="${day.d}" style="--dc:${dayCol(day.d)}">
-    <h3><span>${dLab(day.d)} · ${dFmt(day.date)}${day.d>=1?`<span class="dwx" data-wxd="${day.d}" hidden></span>`:""}${day.tag?`<span class="vtag">${day.tag}</span>`:""}</span>${wkm?`<small>徒步約 ${wkm} km（不用開車）</small>`:day.bus?"<small>未取車，坐巴士</small>":tot?`<small>${drv==="raw"?"導航時間約":(REAL?"行程預算車程約":"車程約")} ${fmt(tot)}</small>`:"<small>不用開車</small>"}${!REAL&&!DT?"":`<span class="h3act">${sunBtn}${String(pickH).replace(/\s+/g,"")?`<button type="button" class="optbtn" data-optdlg="${raw.d}">${SI('<path d="M4 6h10M4 12h10M4 18h7"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="12" r="2"/>')}<span>可選行程${(()=>{const n=(RECP[raw.d]||[]).filter(x=>!/^sun/.test(x)).length;return n?` · ${n}`:""})()}</span></button>`:""}<details class="dmore"><summary aria-label="更多" title="更多">⋯</summary><div class="dmm"><button type="button" class="cuopen" ${DT&&!SHARED?`data-addtog="${raw.d}" aria-expanded="${ADDOPEN.has(raw.d)}"`:`data-cuopen="${raw.d}"`}>${DT&&!SHARED&&ADDOPEN.has(raw.d)?"✏️ 收起調整":"✏️ 調整行程"}</button>${DT||REAL?`<button type="button" class="cpday" data-cpday="${raw.d}">📋 複製行程</button>`:""}<button type="button" data-shot="${raw.d}">📸 截圖行程</button>${REAL||DT?`<div class="dmseg"><span>車程顯示</span><span class="seg"><button type="button" data-drvbuf="0" aria-pressed="${drv!=="buf"}" title="Google Maps 原始預計行車時間">導航時間</button><button type="button" data-drvbuf="1" aria-pressed="${drv==="buf"}" title="導航時間加合理緩衝後嘅規劃車程">行程預算</button></span></div>`:""}</div></details></span>`}</h3>${(()=>{const fk=SQ[0],tk=SQ[SQ.length-1];if(!fk||!pts[fk])return "";const nn=k=>(k==="hjok"&&pts.jks&&(k="jks"),pts[k]?String(nm(k)).replace(/（.*/,""):""),reg=fk===tk||!tk||nn(fk)===nn(tk)?nn(fk):`${nn(fk)} → ${nn(tk)}`,I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+    <h3><span>${dLab(day.d)} · ${dFmt(day.date)}${day.d>=1?`<span class="dwx" data-wxd="${day.d}" hidden></span>`:""}${day.tag?`<span class="vtag">${day.tag}</span>`:""}</span>${wkm?`<small>徒步約 ${wkm} km（不用開車）</small>`:day.bus?"<small>未取車，坐巴士</small>":tot?`<small>${drv==="raw"?"導航時間約":(REAL?"行程預算車程約":"車程約")} ${fmt(tot)}</small>`:"<small>不用開車</small>"}${!REAL&&!DT?"":`<span class="h3act">${sunBtn}${String(pickH).replace(/\s+/g,"")?`<button type="button" class="optbtn" data-optdlg="${raw.d}">${SI('<path d="M4 6h10M4 12h10M4 18h7"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="12" r="2"/>')}<span>可選行程${(()=>{const n=(RECP[raw.d]||[]).filter(x=>!/^sun/.test(x)).length;return n?` · ${n}`:""})()}</span></button>`:""}<details class="dmore"><summary aria-label="更多" title="更多">⋯</summary><div class="dmm"><button type="button" class="cuopen" ${DT&&!SHARED?`data-addtog="${raw.d}" aria-expanded="${ADDOPEN.has(raw.d)}"`:`data-cuopen="${raw.d}"`}>${DT&&!SHARED&&ADDOPEN.has(raw.d)?"✏️ 收起調整":"✏️ 調整行程"}</button>${DT||REAL?`<button type="button" class="cpday" data-cpday="${raw.d}">📋 複製行程</button>`:""}<button type="button" data-shot="${raw.d}">📸 截圖行程</button>${REAL||DT?`<div class="dmseg"><span>車程顯示</span><span class="seg"><button type="button" data-drvbuf="0" aria-pressed="${drv!=="buf"}" title="Google Maps 原始預計行車時間">導航時間</button><button type="button" data-drvbuf="1" aria-pressed="${drv==="buf"}" title="導航時間加合理緩衝後嘅規劃車程">行程預算</button></span></div>`:""}</div></details></span>`}</h3>${(()=>{const fk=SQ[0],tk=SQ[SQ.length-1];if(!fk||!pts[fk])return "";const nn=routeNN,reg=fk===tk||!tk||nn(fk)===nn(tk)?nn(fk):`${nn(fk)} → ${nn(tk)}`,I=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
       const dl=day.legs.filter(l=>!l.c2&&!l.walk&&!l.ride),rawT=dl.reduce((a,l)=>a+l.m,0),lgMax=Math.max(0,...dl.map(l=>l.m));
       const pl=EP(day.plan,DSH(day.d)),sm=t=>{const m=String(t||"").match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null},di=depI(pl),t0=di>=0?sm(pl[di][0]):null;
       let t1=null;pl.forEach(r=>{const p=String(r[1]).replace(/<[^>]*>/g,"");if(r[2]!=="y"&&/^(到|入住)|、入住|入住、/.test(p)&&sm(r[0])!=null)t1=sm(r[0])});if(t1==null&&day.arrive)t1=sm(day.arrive);
@@ -1633,10 +1638,9 @@ function card(raw){
       return `<div class="dsum2"><ul><li title="路線">${I('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>')}<span>${same&&fk!==tk?`${nn(fk)} → <span class="rt">${nn(tk)} <i class="stin" title="住宿">${hs}</i></span>`:`${reg}${same?` <i class="stin" title="住宿">${hs}</i>`:""}`}</span></li></ul>
         <ul class="dstat2"><li title="${REAL&&rawT&&!wkm&&!day.bus?(drv==="buf"?"行程預算車程（導航時間 "+sh(rawT)+"）":"導航時間（純駕駛）"):REAL?"純駕駛":"行程預算車程"}">${I('<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/>')}<span>${wkm?`徒步 ${wkm} km`:day.bus?"坐巴士":rawT?`${sh(drvTot(day))}`:"不用開車"}</span></li></ul>
         ${dusk<20?`<div class="dlong">${I('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.2v.3"/>')}<span class="noen">最後一段車程貼近日落，留意不要太遲出發。</span></div>`:""}
-        <div class="dact">${du&&(REAL||DT)?`<a class="navbtn" href="${du}" target="_blank" rel="noopener" aria-label="Google Maps 整日導航">${I('<path d="M12 2l7 19-7-4-7 4z"/>')}<span>導航</span></a>`:""}<button type="button" class="mapbtn" data-showmap="1" aria-label="看地圖">${I('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>')}<span>地圖</span></button></div></div>`})()}
-    ${todayHTML(day)}
+        <div class="dact"><button type="button" class="mapbtn" data-showmap="1" aria-label="看地圖">${I('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>')}<span>地圖</span></button></div></div>`})()}
     ${DT&&!SHARED&&ADDOPEN.has(raw.d)&&EDITING!==raw.d?(()=>{const cu=cuGet(raw.d);return `<div class="addp">${edBar(raw)}${cu.length?`<p class="rhint">另有 ${cu.length} 個自訂項目 <button type="button" class="mini" data-cuopen="${raw.d}">管理</button></p>`:""}</div>`})():""}
-    ${REAL&&day.firmT?`<div class="golin g1"><span>通知<i class="gl-l">大家</i> <b>${day.toldT}</b><i class="gl-l"> 出發</i> · 最遲 <b class="late">${day.firmT}</b><i class="gl-l"> 出發</i></span></div>`:""}${pubDep}${viewBar(raw)}${raw.d===7?scenH():raw.v?(scen==="redo"?`<p class="rhint scnote noen">D7 冰川健行取消，今日補做健行（喺 D7 改返「順利」）</p>`:""):""}
+    ${(()=>{/* 下一項／出發時間／導航合併做一行（取代右下角浮動導航掣） */const tl=todayHTML(day),gl=REAL&&day.firmT?`<div class="golin g1"><span>通知<i class="gl-l">大家</i> <b>${day.toldT}</b><i class="gl-l"> 出發</i> · 最遲 <b class="late">${day.firmT}</b><i class="gl-l"> 出發</i></span></div>`:"",nb=du&&(REAL||DT)?`<a class="navbtn" href="${du}" target="_blank" rel="noopener" aria-label="Google Maps 整日導航">${SI('<path d="M12 2l7 19-7-4-7 4z"/>')}<span>導航</span></a>`:"";return tl||gl||nb?`<div class="tnxrow"><div class="tnxt">${tl}${gl}</div>${nb}</div>`:""})()}${pubDep}${viewBar(raw)}${raw.d===7?scenH():raw.v?(scen==="redo"?`<p class="rhint scnote noen">D7 冰川健行取消，今日補做健行（喺 D7 改返「順利」）</p>`:""):""}
     ${DT&&EDITING===raw.d&&!SHARED?editorHTML(raw,day):`${edWarn(raw,day)}${richRows(day)}`}
     ${SEC("info",REAL?"注意事項、天氣後備、廁所":"注意事項",infoH)}
   </article>
@@ -2785,9 +2789,9 @@ const DRV={on:REAL&&drv==="buf",
     /* 「導航時間｜行程預算」切換同提示預設收埋喺「車程詳情」 */
     /* 「延誤應變」入口放喺每日標題「⋯」選單；內容預設收埋，撳先喺出發格下面打開 */
     const panel=dly||(warn?`<div class="dlyx dlyp noen" hidden><div class="dlyh"><b>⏱ 延誤應變</b><button type="button" class="mini" data-dlyclose="1">收起</button></div>${wl}</div>`:"");
-    const host=art?art.querySelector(":scope>.golin.g1"):null;
+    const host=art?art.querySelector(":scope>.golin.g1,:scope>.tnxrow .golin.g1"):null,hostA=host&&(host.closest(".tnxrow")||host);
     if(host){host.classList.add("drvc");const lt=host.querySelector("b.late");if(lt)lt.title="最遲出發只係提醒，唔會自動改行程"}
-    if(panel){(host||sc).insertAdjacentHTML(host?"afterend":"beforebegin",panel);const mm=art&&art.querySelector(".dmm");if(mm&&!mm.querySelector("[data-dlyopen]")){const bt=`<button type="button" data-dlyopen="1">⏱️ 延誤應變${warn?"<small class=\"dlydot\">時間偏緊</small>":""}</button>`,sg=mm.querySelector(".dmseg");sg?sg.insertAdjacentHTML("beforebegin",bt):mm.insertAdjacentHTML("beforeend",bt)}}});
+    if(panel){(hostA||sc).insertAdjacentHTML(host?"afterend":"beforebegin",panel);const mm=art&&art.querySelector(".dmm");if(mm&&!mm.querySelector("[data-dlyopen]")){const bt=`<button type="button" data-dlyopen="1">⏱️ 延誤應變${warn?"<small class=\"dlydot\">時間偏緊</small>":""}</button>`,sg=mm.querySelector(".dmseg");sg?sg.insertAdjacentHTML("beforebegin",bt):mm.insertAdjacentHTML("beforeend",bt)}}});
     this.show(root)}};
 /* 車程資訊預設收起：出發行只顯示「出發時間 → 目的地」，撳「車程詳情」先見導航時間同預留行車時間（行程預算）；資料同計算唔變 */
 const DRVF={
@@ -2827,9 +2831,6 @@ const DRVF={
     const tgt=isDep?this.destEl(a,kids,ix):a;if(SPTOP.put(tgt,`<dl class="drvdet in noen"><dt>車程</dt><dd${vt?` title="${E(vt)}"`:""}>${v}${aw}${notes?`<span class="dn">${E(notes)}</span>`:""}</dd></dl>`))return;
     host.insertAdjacentHTML("afterend",`<button type="button" class="drvtog noen" aria-expanded="false">車程詳情</button><ul class="drvdet noen" hidden>${L.join("")}</ul>`)})})}};
 /* 浮動「導航」掣：畫面已經見到某一行嘅導航掣時，縮細做圖示，唔好遮住 */
-(()=>{let tk=0;const upd=()=>{tk=0;const fab=document.querySelector("#view-trip .dsum2 .navbtn");if(!fab)return;const H=innerHeight-80;let vis=false;
-  for(const x of document.querySelectorAll("#panel .sched.rich .drvpill,#panel .sched.rich .depgo")){const r=x.getBoundingClientRect();if(r.height&&r.top>60&&r.bottom<H){vis=true;break}}fab.classList.toggle("fabmin",vis)};
- const q=()=>{if(!tk)tk=requestAnimationFrame(upd)};addEventListener("scroll",q,{passive:true});addEventListener("resize",q);document.addEventListener("click",()=>setTimeout(q,350))})();
 /* 一按截圖行程：html-to-image（本地檔）影當日卡，出預覽：手機長按圖片儲存，或者撳「分享／儲存」 */
 const loadH2C=()=>window.htmlToImage?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="html-to-image.js?v=1.11.11";sc.onload=res;sc.onerror=()=>rej(new Error("載入截圖工具失敗"));document.head.appendChild(sc)});
 /* 簡化版行程圖：直接用 canvas 寫字，所有手機都得 */
@@ -2893,15 +2894,15 @@ const TODAY={d:null,docMode:"date",
     const drv=lis[1]||(o&&o.drv)||"",stay=raw.stay||"",pl=TODAY.place[raw.d]||"",ht=stay?TODAY.hotel(stay,pl):"",sd=DOCX.all().filter(x=>x.type==="住宿"&&x.d===raw.d);
     const k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null),p=pts[k];let sun="";
     if(p){const r=sunAt(254+raw.d,p[2],p[1],1),st=sunAt(254+raw.d,p[2],p[1],0),m=x=>+x.slice(0,2)*60+ +x.slice(3),L=m(st)-m(r);sun=`<div class="sunlab"><span>${LIC("rise")}${r}</span><span>日照 ${Math.floor(L/60)} 小時 ${L%60} 分</span><span>${LIC("set")}${st}</span></div>${AUR.bar(254+raw.d,p[2],p[1])}${AUR.info(raw.d,254+raw.d,p[2],p[1],p[0])}`}
-    return `<div class="dhB noen"><div class="dhL"><div class="dhR">${E(rt||lat(pl))}</div><div class="dhS"><span>${drv?`${LIC(/徒步/.test(drv)?"walk":/巴士/.test(drv)?"bus":"car")}${E(drv)}`:LIC("walk")+"不用開車"}</span><span>${LIC("home")}${ht?E(ht):"—"}${/已訂/.test(stay)?` <em class="tok">已訂</em>`:""}${DOCX.clip(sd)}</span></div></div><div class="dhW" id="twx"><b></b><span>16 日內有預報</span></div></div>${sun}<div class="dhA" id="taur" hidden></div>`},
+    return `<div class="dhB noen"><div class="dhL"><div class="dhR">${E(rt||lat(pl))}</div><div class="dhS"><span>${drv?`${LIC(/徒步/.test(drv)?"walk":/巴士/.test(drv)?"bus":"car")}${E(drv)}`:LIC("walk")+"不用開車"}</span><span>${LIC("home")}${ht?E(ht):"—"}${/已訂/.test(stay)?` <em class="tok">已訂</em>`:""}${DOCX.clip(sd)}</span></div></div><div class="dhW" data-twx><b></b><span>16 日內有預報</span></div></div>${sun}<div class="dhA" data-taur hidden></div>`},
   /* 每日資料（舊：一大格）：已經改用 headB */
   info(raw,day){const E=DOCX.esc,k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null),p=pts[k],stay=raw.stay||"",pl=TODAY.place[raw.d]||"",ht=stay?TODAY.hotel(stay,pl):"",sd=DOCX.all().filter(x=>x.type==="住宿"&&x.d===raw.d);
-    return `<dl class="dinfo noen">${ht?`<div><dt>住宿</dt><dd>${E(ht)}${/已訂/.test(stay)?` <em class="tok">已訂</em>`:""}${DOCX.clip(sd)}</dd></div>`:""}<div><dt>天氣</dt><dd id="twx">⏳ 出發前 16 日內才有預報</dd></div>${p?`<div><dt>日出日落</dt><dd class="tnum">${sunAt(254+raw.d,p[2],p[1],1)} · <span class="tset">${sunAt(254+raw.d,p[2],p[1],0)}</span></dd></div>`:""}</dl>`},
+    return `<dl class="dinfo noen">${ht?`<div><dt>住宿</dt><dd>${E(ht)}${/已訂/.test(stay)?` <em class="tok">已訂</em>`:""}${DOCX.clip(sd)}</dd></div>`:""}<div><dt>天氣</dt><dd data-twx>⏳ 出發前 16 日內才有預報</dd></div>${p?`<div><dt>日出日落</dt><dd class="tnum">${sunAt(254+raw.d,p[2],p[1],1)} · <span class="tset">${sunAt(254+raw.d,p[2],p[1],0)}</span></dd></div>`:""}</dl>`},
   routeLat(raw,day){const lat=t=>String(t).replace(/[\u4e00-\u9fff（）()「」，、]+/g," ").replace(/\s{2,}/g," ").trim(),toLat=t=>{const x=lat(t);if(x)return x;const z=String(t).replace(/[（(][^）)]*[）)]/g,"").trim(),hit=ENN.find(([c])=>z.includes(c));return hit?hit[1]:z};
     if((day.legs||[]).some(l=>l.walk))return lat(TODAY.place[raw.d]||"");const L=(day.legs||[]).filter(l=>!l.c2);if(!L.length)return lat(TODAY.place[raw.d]||"");
     /* 起點／終點是住宿（酒店、農場）就寫地方名，例如 Vík → Hvolsvöllur，不寫 Mr Iceland */
-    const isSt=k=>pts[k]&&pts[k][3]==="stay",plat=d=>lat(String(TODAY.place[d]||"").replace(/附近/g,"")),
-      a=(isSt(L[0].a)&&plat(raw.d-1))||toLat(nm(L[0].a)),b=(isSt(L[L.length-1].b)&&plat(raw.d))||toLat(nm(L[L.length-1].b));return a===b?a:`${a} → ${b}`},
+    /* 起點／終點：同行程頁每日卡一樣用實際路段（routeEnds／routeNN），唔再用寫死嘅 TODAY.place */
+    const [fk,tk]=routeEnds(day);if(!fk||!pts[fk])return lat(TODAY.place[raw.d]||"");const a=toLat(routeNN(fk)),b=toLat(routeNN(tk||fk));return a===b?a:`${a} → ${b}`},
   sum(day){const ks=[...new Set((day.legs||[]).filter(l=>!l.c2).flatMap(l=>[l.a,l.b]))].filter(k=>pts[k]&&pts[k][3]!=="stay");return ks.map(k=>String(pts[k][0]).replace(/（.*?）/g,"").trim()).filter((v,i,a)=>a.indexOf(v)===i).slice(0,5).join(" · ")},
   title:a=>{const t=cl(a).replace(/^\d{1,2}\/\d{1,2}(（[^）]*）)?\s*/,"");return (t.split(/[（(；]/)[0].replace(/\s*約\s*\d.*$/,"").trim()||t.slice(0,30))},
   tiles(raw,day){const E=DOCX.esc,k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null),p=pts[k];
@@ -2909,21 +2910,22 @@ const TODAY={d:null,docMode:"date",
     const pl=TODAY.place[raw.d]||"",ht=TODAY.hotel(stay,pl);
     const stayT=stay?`<div class="tt tstay noen"><dl class="tsdl"><dt>住宿</dt><dd>${E(ht)}${/已訂/.test(stay)?` <em class="tok">已訂</em>`:""}${DOCX.clip(sd)}</dd>${sd[0]&&sd[0].ref?`<dt>編號</dt><dd>${E(sd[0].ref)}</dd>`:""}</dl></div>`:"";
     const sun=p?`<div class="tt"><div class="tk noen tkt">日出 · 日落</div><div class="tv tnum noen">${sunAt(254+raw.d,p[2],p[1],1)} · <span class="tset">${sunAt(254+raw.d,p[2],p[1],0)}</span></div></div>`:"";
-    const wx=`<div class="tt"><div class="tk noen tkt">天氣預報</div><div class="tv" id="twx">⏳</div><small id="twxs" class="noen">出發前 16 日內才有預報</small></div>`;
+    const wx=`<div class="tt"><div class="tk noen tkt">天氣預報</div><div class="tv" data-twx>⏳</div><small class="noen">出發前 16 日內才有預報</small></div>`;
     return `<div class="tgrid2">${stayT}${wx}${sun}</div>`},
-  wx(raw,day){const k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null);if(!k||!pts[k])return;
+  /* root：今日頁 box 或者行程頁當日卡；天氣只填入呢個容器（兩頁同時存在都唔會互相搶） */
+  wx(raw,day,root){const R=root||document,k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null);if(!k||!pts[k])return;
     const date=new Date(Date.UTC(2027,8,11+raw.d)).toISOString().slice(0,10),diff=(Date.parse(date)-nowIS())/864e5;if(diff>15||diff<-1)return;
-    const [,lon,lat]=pts[k];try{TODAY.aur(raw,day,lat,lon,date,diff)}catch(e){}fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&wind_speed_unit=ms&timezone=Atlantic%2FReykjavik&start_date=${date}&end_date=${date}`).then(r=>r.json()).then(j=>{const D=j&&j.daily;if(!D||!D.time||!D.time.length||TODAY.wxd!==raw.d)return;
-      const a=$("twx");if(a)a.innerHTML=`<b title="${WXC[D.weather_code[0]]||""}">${TODAY.wxIcon(D.weather_code[0])}</b><span>${Math.round(D.temperature_2m_max[0])}° / ${Math.round(D.temperature_2m_min[0])}°</span><small>風 ${Math.round(D.wind_speed_10m_max[0])} m/s</small>`;
-      try{const tp=wxTips(D),bx=TODAY.box;if(tp.length&&bx){let sec=bx.querySelector(".tnotes");if(!sec){const q=bx.querySelector(".tquick")||bx.querySelector(".tdsB");if(!q)return;q.insertAdjacentHTML("afterend",`<section class="tcard tnotes noen"><div class="thd2"><b>⚠️ 今日注意</b></div><ul></ul></section>`);sec=bx.querySelector(".tnotes")}
+    const [,lon,lat]=pts[k];try{TODAY.aur(raw,day,lat,lon,date,diff,R)}catch(e){}fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&wind_speed_unit=ms&timezone=Atlantic%2FReykjavik&start_date=${date}&end_date=${date}`).then(r=>r.json()).then(j=>{const D=j&&j.daily;const a=R.querySelector("[data-twx]");if(!D||!D.time||!D.time.length||!a||!a.isConnected)return;
+      a.innerHTML=`<b title="${WXC[D.weather_code[0]]||""}">${TODAY.wxIcon(D.weather_code[0])}</b><span>${Math.round(D.temperature_2m_max[0])}° / ${Math.round(D.temperature_2m_min[0])}°</span><small>風 ${Math.round(D.wind_speed_10m_max[0])} m/s</small>`;
+      try{const tp=wxTips(D),bx=TODAY.box;if(tp.length&&bx&&R===bx){let sec=bx.querySelector(".tnotes");if(!sec){const q=bx.querySelector(".tquick")||bx.querySelector(".tdsB");if(!q)return;q.insertAdjacentHTML("afterend",`<section class="tcard tnotes noen"><div class="thd2"><b>⚠️ 今日注意</b></div><ul></ul></section>`);sec=bx.querySelector(".tnotes")}
         sec.querySelector("ul").insertAdjacentHTML("afterbegin",tp.map(x=>`<li class="twxtip">${DOCX.esc(x)}</li>`).join(""))}}catch(e){}}).catch(()=>{})},
   /* 今晚極光：雲量（Open-Meteo，晚上 22:00–02:00 平均）＋ Kp 指數（NOAA SWPC，只有 3 日內預報）；拿不到就不顯示 */
-  aur(raw,day,lat,lon,date,diff){const box=$("taur");if(!box)return;const nx=new Date(Date.parse(date)+864e5).toISOString().slice(0,10);
+  aur(raw,day,lat,lon,date,diff,R){const box=(R||document).querySelector("[data-taur]");if(!box)return;const nx=new Date(Date.parse(date)+864e5).toISOString().slice(0,10);
     let dk=null,ca=date+"T22",cb=nx+"T02";if(AURFX){try{const z=AUR.dark(254+raw.d,lat,lon);if(z.ds&&z.nw){dk=`${z.ds}–${z.nw}`;ca=(z.ds<"12:00"?nx:date)+"T"+z.ds.slice(0,2);cb=nx+"T"+z.nw.slice(0,2)}}catch(e){}}
     const cl=fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=cloud_cover&timezone=GMT&start_date=${date}&end_date=${nx}`).then(r=>r.json()).then(j=>{const h=j&&j.hourly;if(!h||!h.time)return null;const v=h.time.map((t,i)=>[t,h.cloud_cover[i]]).filter(([t])=>t>=ca&&t<=cb).map(x=>x[1]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null}).catch(()=>null);
     const kp=diff>3?Promise.resolve(null):fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json").then(r=>r.json()).then(j=>{const rows=(Array.isArray(j)?j:[]).map(r=>Array.isArray(r)?{t:r[0],k:r[1]}:{t:r.time_tag,k:r.kp}).filter(r=>/^\d{4}-/.test(String(r.t)));
       const a=Date.parse(date+"T21:00:00Z"),b=Date.parse(nx+"T03:00:00Z"),v=rows.filter(r=>{const t=Date.parse(String(r.t).replace(" ","T")+(String(r.t).endsWith("Z")?"":"Z"));return t>=a&&t<b}).map(r=>+r.k).filter(x=>!isNaN(x));return v.length?Math.max(...v):null}).catch(()=>null);
-    Promise.all([cl,kp]).then(([c,k])=>{try{AUR.fill(raw.d,c,k)}catch(e){}if(AURFX){if(TODAY.wxd===raw.d&&TODAY.live&&TODAY.live())AUR.status(box,c,k,dk,raw.d);return}if(c==null&&k==null||TODAY.wxd!==raw.d)return;
+    Promise.all([cl,kp]).then(([c,k])=>{try{AUR.fill(raw.d,c,k)}catch(e){}if(!box.isConnected)return;if(AURFX){if(TODAY.live&&TODAY.live())AUR.status(box,c,k,dk,raw.d);return}if(c==null&&k==null)return;
       const lv=c!=null&&c>=80?0:k==null?(c<40?1:0):k>=4&&(c==null||c<50)?2:k>=3&&(c==null||c<70)?1:k>=2&&(c==null||c<40)?1:0;
       const word=k==null?(lv?"天空清，有機會":"雲多，機會低"):["機會低","有機會","機會高"][lv];
       box.innerHTML=`🌌 今晚極光 <b class="${["al","am","ah"][lv]}">${word}</b><small>${[k!=null?`Kp ${Math.round(k*10)/10}`:"",c!=null?`雲量 ${c}%`:""].filter(Boolean).join(" · ")}${k==null?" · 極光指數 3 日內才有":""}</small>`;box.hidden=false})},
@@ -2942,9 +2944,19 @@ const TODAY={d:null,docMode:"date",
       const nu=k&&r[2]!=="m"?TODAY.navUrl(k):"",ds=DOCX.match(a);
       return `<li class="${r[2]==="m"?"tmeal":""}"><span class="tt0">${E0(t)}</span><span class="tnm">${r[2]==="m"?"🍽️ ":""}${E0(TODAY.title(a))}${DOCX.clip(ds)}</span>${nu?`<a class="tnav noen" href="${nu}" target="_blank" rel="noopener" aria-label="導航" title="導航"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7 18-7-4-7 4z"/></svg></a>`:""}</li>`}).join("")},
   /* 今日重點：路線、出發時間、3–5 個主要停留點（住宿在上面的格） */
-  dep(raw,day){try{const pl=day.plan||[],di=depI(pl),t=di>=0?(String(pl[di][0]).match(/\d{1,2}:\d{2}/)||[""])[0]:"";
-    const tx=REAL&&day.firmT?`通知大家 <b>${day.toldT}</b> 出發 · 最遲 <b class="late">${day.firmT}</b> 出發`:t?`<b>${t}</b> 出發`:"";
-    return tx?`<section class="tcard tdep noen"><span class="tdi">${LIC("car")}</span><span>${tx}</span></section>`:""}catch(e){return ""}},
+  /* 今日頁「下一項」卡：下一項＋倒數＋出發時間＋導航，合併做一張（取代舊出發時間卡） */
+  dep(raw,day,live){try{const pl=day.plan||[],di=depI(pl),t=di>=0?(String(pl[di][0]).match(/\d{1,2}:\d{2}/)||[""])[0]:"",E=DOCX.esc;
+    const I=nextInfo(day),dt=REAL&&day.firmT?day.firmT:t,dm=/^\d{1,2}:\d{2}$/.test(dt||"")?tmE(dt):null,past=live&&dm!=null&&I.now>dm;
+    const dl=past?"":REAL&&day.firmT?`通知 <b>${day.toldT}</b> · 最遲 <b class="late">${day.firmT}</b> 出發`:t?`<b>${t}</b> 出發`:"";
+    const nl=live&&I.nx?`<small>下一項 · ${fmtLeft(I.nx.a-I.now)}後</small><b>${I.hm(I.nx.a)}</b> ${E(I.sh(I.nx.txt))}`:live&&I.cur?`<small>而家 · ${I.hm(I.cur.b)} 完</small>${E(I.sh(I.cur.txt))}`:"";
+    let go="";try{const ks=rowStops(day,pl),i0=live&&I.nx?I.nx.i+(/出發|退房|取車/.test(I.nx.txt)?1:0):di>=0?di+1:0,j=ks.findIndex((k,x)=>x>=i0&&k&&pts[k]);if(j>=0){const u=TODAY.navUrl(ks[j]);if(u)go=`<a class="navbtn tnxgo" href="${u.replace(/"/g,"&quot;")}" target="_blank" rel="noopener" aria-label="導航去 ${E(tripName(ks[j]))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7 18-7-4-7 4z"/></svg><span>${E(String(tripName(ks[j])).split(/[\s（(]/)[0])}</span></a>`}}catch(e){}
+    if(!nl&&!dl)return "";
+    return `<section class="tcard tdep tnx noen"><div class="tnxb">${nl?`<div class="tnxm">${nl}</div>`:""}${dl?`<div class="tnxd">${dl}</div>`:""}${live&&I.dark?`<div class="tnxd late">已日落，不要再開長途</div>`:""}</div>${go}</section>`}catch(e){return ""}},
+  /* 今日頁快捷列：112／天氣／路況／安全（資料同 QLINKS） */
+  links(){return `<nav class="tqlinks noen" aria-label="緊急及路況">${QLINKS.map(x=>`<a href="${x.h}"${QLA(x)}>${LIC(x.ic)}<span>${x.t}</span></a>`).join("")}</nav>`},
+  /* 今日頁只顯示目前版本；切換喺行程頁 */
+  ver(raw){if(!REAL&&!DT)return "";const P=[];if(raw.xls)P.push(XLS?"J&amp;J":"T&amp;D");if(!(XLS&&raw.xls)&&raw.view&&!raw.view.inline&&!(raw.v&&scen!=="ok")){const o=raw.view.opts.find(o=>o.id===viewId(raw));if(o)P.push(o.t)}
+    return P.length?`<button type="button" class="tver noen" data-tfull="${raw.d}">版本 <b>${P.join(" · ")}</b> ›</button>`:""},
   /* 同一地點：當日做活動用活動插畫，只是路過／停留用景點插畫 */
   art(k,day){const tx=(day.plan||[]).map(r=>r[1]).join(" ");if(k==="skaf"&&!/攀冰|健行/.test(tx))return "skafv";if(k==="fjall"&&/冰浮/.test(tx))return "fjallf";return k},
   quick(raw,day){try{const E=DOCX.esc,rt=TODAY.routeLat(raw,day),pl=day.plan||[],di=depI(pl),dep=REAL&&day.firmT?day.firmT:di>=0?(String(pl[di][0]).match(/\d{1,2}:\d{2}/)||[""])[0]:"";
@@ -2956,7 +2968,7 @@ const TODAY={d:null,docMode:"date",
       if(hit&&!kk.includes(hit))kk.push(hit)});kk=kk.slice(0,5)}
     const bd=kk.map(k=>{const v=TODAY.art(k,day);return [k,SPV[v]?SPV[v].t:String(nm(k)).replace(/（.*?）/g,"").trim(),v]});
     if(!bd.length)return "";
-    return `<section class="tcard tquick noen"><div class="thd2"><b>📍 今日重點</b><small class="bc-cnt"></small></div>${bd.length?`<div class="bdgs noen" style="--n:${bd.length}">${bd.map(([k,n,v])=>`<button type="button" class="bdg" data-k="${k}" data-spk="${k}" data-art="${v}">${window.LANDING?LANDING.badge(v,72):""}<span>${E(n)}</span></button>`).join("")}</div>`:""}</section>`}catch(e){return ""}},
+    return `<section class="tcard tquick noen"><div class="thd2"><b>📍 今日重點</b><small class="bc-cnt"></small></div>${bd.length?`<div class="bdgs noen" style="--n:${bd.length}">${bd.map(([k,n,v])=>`<button type="button" class="bdg" data-k="${k}" data-spk="${k}" data-art="${v}">${window.LANDING?LANDING.badge(v,56):""}<span>${E(n)}</span></button>`).join("")}</div>`:""}</section>`}catch(e){return ""}},
   render(bx){const box=bx||TODAY.box||$("homeToday");if(!box)return;TODAY.box=box;if(nowIS()<Date.UTC(2027,8,12)){box.innerHTML=bpassHTML()+`<section class="ovdc" aria-label="每日重點"><h3 class="ovmt">每日重點</h3><div class="ovdcs">${DAYCARDS()}</div></section>`;box.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{store.set("iceland-tsub","trip");view("trip");select(+b.dataset.dc);window.scrollTo(0,0)});return}const L=TODAY.ids();if(TODAY.d==null||(!L.includes(TODAY.d)&&!(L.length===0&&days.some(x=>x.d===TODAY.d))))TODAY.d=TODAY.start();
     /* 非管理者：旅程期間只顯示當日行程；未出發顯示「行程預覽」（可換日）；旅程完結顯示完成狀態 */
     let PVN="";if(!DT){let t0=null;try{t0=todayDay()}catch(e){}const pre=nowIS()<Date.UTC(2027,8,12);
@@ -2969,14 +2981,14 @@ const TODAY={d:null,docMode:"date",
     const dd=DOCX.all().filter(x=>x.d===raw.d),docs=dd.length?`<section class="tcard"><div class="thd2 noen"><b>🎫 今日票券及文件</b></div>${dd.map(DOCX.item).join("")}</section>`:"";
     box.innerHTML=`<section class="tcard thero" data-d="${raw.d}"><div class="tsub noen">${td&&td.d===raw.d?"今日行程":"行程預覽"}</div><div class="tdrow"><h2 class="tdate">${dLab(raw.d)} · ${dFmt(raw.date)||`9月${dt.getUTCDate()}日（${wd}）`}</h2></div>${PVN}<div class="chips tchips noen" role="group" aria-label="選擇日子"${DT?"":" hidden"}>${L.map(d=>{const r=days.find(x=>x.d===d)||{};return `<button type="button" data-tday="${d}" aria-pressed="${d===raw.d}"${td&&td.d===d?' class="istoday"':""}>${dLab(d)}</button>`}).join("")}</div>
       <div class="tbtns"><button type="button" data-tgo="now" ${DT&&td&&L.includes(td.d)?"":"hidden"}>今日</button>${ru?`<a class="troute tlink noen" href="${ru}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>當日路線</a>`:""}<button type="button" class="tfull2" data-tfull="${raw.d}">完整時間表 ›</button></div>
-      </section><section class="dsum2 dsB tdsB">${(()=>{const m=drvTot(day),h=Math.floor(m/60),mi=m%60;return TODAY.headB(raw,day,null,{rt:TODAY.routeLat(raw,day),drv:m?`${h?h+" 小時":""}${mi?(h?" ":"")+mi+" 分":""}`:""})})()}</section>${TODAY.dep(raw,day)}${(()=>{try{return (raw.view||raw.xls)?viewBar(raw):""}catch(e){return ""}})()}${TODAY.quick(raw,day)}
+      ${TODAY.ver(raw)}</section>${TODAY.dep(raw,day,!!(td&&td.d===raw.d))}<section class="dsum2 dsB tdsB">${(()=>{const m=drvTot(day),h=Math.floor(m/60),mi=m%60;return TODAY.headB(raw,day,null,{rt:TODAY.routeLat(raw,day),drv:m?`${h?h+" 小時":""}${mi?(h?" ":"")+mi+" 分":""}`:""})})()}</section>${TODAY.links()}${TODAY.quick(raw,day)}
       ${(()=>{let t=[];try{t=remPick(raw,day)}catch(e){}return t.length?`<section class="tcard tnotes noen"><div class="thd2"><b>⚠️ 今日注意</b></div><ul>${t.map(x=>`<li>${x}</li>`).join("")}</ul></section>`:""})()}${docs}`;
     box.querySelectorAll("[data-tfull]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.tfull)});
     try{const tc=box.querySelector(".thero .tchips"),th=tc&&tc.closest(".thero");if(th)th.before(tc)}catch(e){}box.querySelectorAll("[data-tday]").forEach(b=>b.onclick=()=>{TODAY.d=+b.dataset.tday;TODAY.render()});{const c=box.querySelector('.tchips [aria-pressed="true"]'),w=c&&c.parentElement;if(c&&w&&w.offsetParent)w.scrollLeft=c.offsetLeft-(w.clientWidth-c.offsetWidth)/2}/* 只橫向捲日子列，唔郁成頁 */
     box.querySelectorAll("[data-tgo]").forEach(b=>b.onclick=()=>{TODAY.d=td.d;TODAY.render()});
     box.querySelectorAll("[data-tfull]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.tfull);window.scrollTo(0,0)});
     try{if(window.BADGES){const tk=[...new Set((day.legs||[]).flatMap(l=>[l.a,l.b]))],qk=box.querySelector(".tquick");if(qk)BADGES.merge(qk,tk,(day.plan||[]).map(r=>r[1]).join(" "))}}catch(e){}
-    TODAY.wxd=raw.d;TODAY.wx(raw,day)}
+    TODAY.wx(raw,day,box)}
 };
 const E0=s=>DOCX.esc(s);
 /* ===== 導航：3 個主分頁（準備／今日／行程）；行程分「旅程總覽／詳細時間表」；按日期自動揀頁 ===== */
@@ -3001,15 +3013,15 @@ function tripHero(){const box=$("tripHero");if(!box)return;const PH=HPHASE();if(
   const dd=Math.ceil((Date.UTC(2027,8,12)-nowIS())/864e5);
   const main=PH===3&&TD?(TD.d>=1?`第 ${TD.d} 日<small> / ${N} 日</small>`:`${dLab(TD.d)}<small> 你和 Tebe 的行程</small>`):dd>0?`${dd}<small> 日後出發</small>`:`旅程完成`;
   const pct=PH===3&&TD&&TD.d>=1?Math.round(TD.d/N*100):0;
-  box.innerHTML=`<section class="hcard thhero noen"><div class="thrw"><div><div class="hk">2027 年 9 月 12–23 日 · ${N} 日環島 · 7 人</div><div class="thbig">${main}</div></div>${PH===3&&TD&&sel!==TD.d?`<button type="button" class="thnow" data-thnow>今日 ›</button>`:""}</div><div class="hbar"><i style="width:${pct}%"></i></div></section>`;
+  box.innerHTML=`<section class="hcard thhero noen" title="2027 年 9 月 12–23 日 · ${N} 日環島 · 7 人"><div class="thrw"><div class="thbig">${main}</div><div class="hbar" aria-hidden="true"><i style="width:${pct}%"></i></div>${PH===3&&TD&&sel!==TD.d?`<button type="button" class="thnow" data-thnow>今日 ›</button>`:""}</div></section>`;
   const b=box.querySelector("[data-thnow]");if(b)b.onclick=()=>{select(TD.d,true)}}
-const TRIPLINKS=()=>`<section class="hlinks dlinks"><div class="hicons noen">
-    <a href="tel:112"><i>📞</i><span>112</span></a><a href="https://en.vedur.is/" target="_blank" rel="noopener"><i>🌤️</i><span>天氣</span></a>
-    <a href="https://umferdin.is/en" target="_blank" rel="noopener"><i>🛣️</i><span>路況</span></a><a href="https://safetravel.is/" target="_blank" rel="noopener"><i>⚠️</i><span>安全</span></a></div></section>`;
+/* 緊急及路況連結：只喺今日頁快捷列顯示（UX P3 由行程頁移走） */
+const QLINKS=[{ic:"phone",h:"tel:112",t:"112"},{ic:"wx",h:"https://en.vedur.is/",t:"天氣"},{ic:"road",h:"https://umferdin.is/en",t:"路況"},{ic:"warn",h:"https://safetravel.is/",t:"安全"}];
+const QLA=x=>/^tel:/.test(x.h)?"":' target="_blank" rel="noopener"';
 DOCX.dayTiles=root=>{const art=root&&root.querySelector("article.day");if(!art||typeof sel!=="number"||art.querySelector(".dhB"))return;const raw=days.find(x=>x.d===sel);if(!raw)return;
-  /* 行程頁頭條借用今日頁天氣／極光：只設定天氣目標日（TODAY.wxd），唔改今日頁狀態 TODAY.d */TODAY.wxd=sel;const day=TODAY.dayOf(raw);const ds=art.querySelector(".dsum2");if(ds){ds.classList.add("dsB");ds.insertAdjacentHTML("afterbegin",TODAY.headB(raw,day,ds))}else{const h3=art.querySelector("h3");if(h3)h3.insertAdjacentHTML("afterend",`<div class="dsum2 dsB">${TODAY.headB(raw,day,null)}</div>`)}
-  /* 版本／情境掣統一放喺出發通知下面（所有日子同一位置） */try{const an=art.querySelector(".golin.g1")||art.querySelector(".tdep");if(an)[...art.querySelectorAll(".scenbox")].reverse().forEach(b=>an.after(b))}catch(e){}
-  if(HPHASE()>=2)art.insertAdjacentHTML("beforeend",TRIPLINKS());try{TODAY.wx(raw,day)}catch(e){}try{tripHero()}catch(e){}};
+  /* 行程頁頭條借用今日頁天氣／極光：天氣只填入當日卡（art），唔改今日頁狀態 */const day=TODAY.dayOf(raw);const ds=art.querySelector(".dsum2");if(ds){ds.classList.add("dsB");ds.insertAdjacentHTML("afterbegin",TODAY.headB(raw,day,ds))}else{const h3=art.querySelector("h3");if(h3)h3.insertAdjacentHTML("afterend",`<div class="dsum2 dsB">${TODAY.headB(raw,day,null)}</div>`)}
+  /* 版本／情境掣統一放喺出發通知下面（所有日子同一位置） */try{const an=art.querySelector(":scope>.tnxrow")||art.querySelector(".golin.g1")||art.querySelector(".tdep");if(an)[...art.querySelectorAll(".scenbox")].reverse().forEach(b=>an.after(b))}catch(e){}
+  try{TODAY.wx(raw,day,art)}catch(e){}try{tripHero()}catch(e){}};
 {const _m=DOCX.mark;DOCX.mark=function(r){_m.call(DOCX,r);try{DOCX.dayTiles(r)}catch(e){ERR("後處理 DOCX.dayTiles",e)}}}
 /* 首次載入：第 1772 行嘅渲染早過 TIDY／DOCX 後處理接上，所以全部接好之後再渲染一次面板（同轉日子後一致） */try{renderPanel()}catch(e){}
 try{tripHero()}catch(e){}
