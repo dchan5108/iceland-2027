@@ -15,7 +15,7 @@ let EXC={};try{EXC=JSON.parse(fs.readFileSync(path.join(__dirname,'validate-exce
 const SECT={S1:"ID 及引用",S2:"座標、導航及景點詳情",S3:"時間表／今日／地圖／搜尋一致性",S4:"J&J／T&D 版本完整性",S5:"公眾版內容過濾",S6:"時間順序、重疊及自動計時",S7:"渲染、狀態及容錯（架構基線）"};
 const R=[];// {s, level:'FAIL'|'WARN'|'EXC'|'KNOWN', code, msg}
 /* 已知失敗（修復前 baseline）：代碼開頭符合就列做「已知」，唔計入錯誤；修好之後要喺呢度刪走，否則會出提示。 */
-const KNOWN={'S7:drv:':'階段 3：總車程未統一'};
+const KNOWN={};
 const knownOf=code=>Object.keys(KNOWN).find(k=>code.startsWith(k));
 const add=(s,level,code,msg)=>{const kn=level==='FAIL'&&!EXC[code]&&knownOf(code);R.push({s,level:EXC[code]?'EXC':kn?'KNOWN':level,code,msg,why:EXC[code]||(kn&&KNOWN[kn])})};
 
@@ -154,12 +154,12 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
     const ov=await X.p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#panel .ov [data-go]')].map(b=>[b.dataset.go,(b.querySelector('.ovm small')?.textContent||'').match(/🚗\s*([^·]+)/)?.[1]||''])));
     for(const d of Object.keys(exp).map(Number)){if(!exp[d])continue;
       await X.p.evaluate(NAV,['d'+d]);
-      const c=await X.p.evaluate(()=>{const a=document.querySelector('#panel article.day');if(!a)return null;return {h3:a.querySelector('h3 small')?.textContent||'',hd:a.querySelector('.dhS span')?.textContent||'',st:a.querySelector('.dstat2 li span')?.textContent||''}});
+      const c=await X.p.evaluate(()=>{const a=document.querySelector('#panel article.day');if(!a)return null;return {h3:a.querySelector('h3 small')?.textContent||'',hd:a.querySelector('.dhS span')?.textContent||'',st:a.querySelector('.dstat2 li span')?.textContent||'',mr:document.querySelector('#mroute span')?.textContent||''}});
       if(!c){add('S7','WARN',`S7:nocard:${tag}:d${d}`,`${lab} D${d} 搵唔到時間表卡`);continue}
-      const shown=[['時間表標題',c.h3],['頭條',c.hd],['車程統計',c.st],['總覽',ov[d]]].map(([w,t])=>[w,mins(t)]).filter(x=>x[1]!=null);
+      const shown=[['時間表標題',c.h3],['頭條',c.hd],['車程統計',c.st],['地圖路線卡',c.mr],['總覽',ov[d]]].map(([w,t])=>[w,mins(t)]).filter(x=>x[1]!=null);
       const bad=shown.filter(([,v])=>Math.abs(v-exp[d])>1);
       if(bad.length)add('S7','FAIL',`S7:drv:${tag}:d${d}`,`${lab} D${d} 總車程應為 ${exp[d]} 分：${bad.map(([w,v])=>`${w} ${v}`).join('、')}`);
-      const inCard=shown.filter(([w])=>w!=='總覽'),vals=new Set(inCard.map(x=>x[1]));
+      const inCard=shown.filter(([w])=>w!=='總覽'&&w!=='地圖路線卡'),vals=new Set(inCard.map(x=>x[1]));
       if(vals.size>1)add('S7','FAIL',`S7:drv:dup:${tag}:d${d}`,`${lab} D${d} 同一張卡顯示 ${vals.size} 個唔同總車程（${inCard.map(([w,v])=>`${w} ${v}`).join('、')}）`)}
     // 今日頁（模擬 D5）
     await X.p.evaluate(NAV,['today']);const td=await X.p.evaluate(()=>{const t=document.querySelector('#today .thero');return t?{d:+t.dataset.d,v:document.querySelector('#today .tdsB .dhS span')?.textContent||''}:null});
