@@ -1338,10 +1338,12 @@ const dayRange=day=>{const m=[...String(day.date).matchAll(/(\d{1,2})\/(\d{1,2})
   const r=String(day.date).match(/(\d{1,2})\/(\d{1,2})[^\d]*[–-]\s*(\d{1,2})\/(\d{1,2})/);return r?[m[0],m[1]]:[m[0],m[0]]};
 const todayDay=()=>{const iso=nowIS().toISOString().slice(0,10);return days.find(d=>{const r=dayRange(d);return r&&iso>=r[0]&&iso<=r[1]})};
 const fmtLeft=m=>m<60?`${m} 分鐘`:`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分鐘`:""}`;
+/* 有效行程行（跟版本、權限過濾，同行程頁時間表一樣用 EP）；k＝該行對應地點 */
+function effRows(day){const ks=rowStops(day,day.plan),K=ks.filter((k,i)=>DT||day.plan[i][2]!=="y");return EP(day.plan,DSH(day.d)).map((r,i)=>({i,r,k:K[i]||null}))}
 /* 今日「而家／下一項／日落」：行程頁今日行同今日頁下一項卡共用（SSOT） */
 function nextInfo(day){
   const n=nowIS(),now=n.getUTCHours()*60+n.getUTCMinutes(),tm=x=>{const [h,m]=x.split(":").map(Number);return h*60+m},hm=x=>`${String(Math.floor(x/60)).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`;
-  const rows=day.plan.map((r,i)=>{const t=String(r[0]).match(/(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/);return t?{i,a:tm(t[1]),b:t[2]?tm(t[2]):null,txt:String(r[1]).replace(/<[^>]*>/g,"").split("（")[0]}:null}).filter(Boolean);
+  const rows=effRows(day).map(({i,r,k})=>{const t=String(r[0]).match(/(\d{1,2}:\d{2})(?:\s*[–-]\s*(\d{1,2}:\d{2}))?/);return t?{i,k,a:tm(t[1]),b:t[2]?tm(t[2]):null,txt:String(r[1]).replace(/<[^>]*>/g,"").split("（")[0]}:null}).filter(Boolean);
   const cur=rows.find(r=>r.b!=null&&r.a<=now&&now<r.b),nx=rows.find(r=>r.a>now);
   const k=sunKey[day.d],ss=k?tm(sunAt(254+day.d,pts[k][2],pts[k][1],0)):null;
   const sh=t=>String(t).split(/[，；（(]/)[0];
@@ -2945,11 +2947,11 @@ const TODAY={d:null,docMode:"date",
       return `<li class="${r[2]==="m"?"tmeal":""}"><span class="tt0">${E0(t)}</span><span class="tnm">${r[2]==="m"?"🍽️ ":""}${E0(TODAY.title(a))}${DOCX.clip(ds)}</span>${nu?`<a class="tnav noen" href="${nu}" target="_blank" rel="noopener" aria-label="導航" title="導航"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7 18-7-4-7 4z"/></svg></a>`:""}</li>`}).join("")},
   /* 今日重點：路線、出發時間、3–5 個主要停留點（住宿在上面的格） */
   /* 今日頁「下一項」卡：下一項＋倒數＋出發時間＋導航，合併做一張（取代舊出發時間卡） */
-  dep(raw,day,live){try{const pl=day.plan||[],di=depI(pl),t=di>=0?(String(pl[di][0]).match(/\d{1,2}:\d{2}/)||[""])[0]:"",E=DOCX.esc;
+  dep(raw,day,live){try{const ER=effRows(day),pl=ER.map(x=>x.r),di=depI(pl),t=di>=0?(String(pl[di][0]).match(/\d{1,2}:\d{2}/)||[""])[0]:"",E=DOCX.esc;
     const I=nextInfo(day),dt=REAL&&day.firmT?day.firmT:t,dm=/^\d{1,2}:\d{2}$/.test(dt||"")?tmE(dt):null,past=live&&dm!=null&&I.now>dm;
     const dl=past?"":REAL&&day.firmT?`通知 <b>${day.toldT}</b> · 最遲 <b class="late">${day.firmT}</b> 出發`:t?`<b>${t}</b> 出發`:"";
     const nl=live&&I.nx?`<small>下一項 · ${fmtLeft(I.nx.a-I.now)}後</small><b>${I.hm(I.nx.a)}</b> ${E(I.sh(I.nx.txt))}`:live&&I.cur?`<small>而家 · ${I.hm(I.cur.b)} 完</small>${E(I.sh(I.cur.txt))}`:"";
-    let go="";try{const ks=rowStops(day,pl),i0=live&&I.nx?I.nx.i+(/出發|退房|取車/.test(I.nx.txt)?1:0):di>=0?di+1:0,j=ks.findIndex((k,x)=>x>=i0&&k&&pts[k]);if(j>=0){const u=TODAY.navUrl(ks[j]);if(u)go=`<a class="navbtn tnxgo" href="${u.replace(/"/g,"&quot;")}" target="_blank" rel="noopener" aria-label="導航去 ${E(tripName(ks[j]))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7 18-7-4-7 4z"/></svg><span>${E(String(tripName(ks[j])).split(/[\s（(]/)[0])}</span></a>`}}catch(e){}
+    let go="";try{const ks=ER.map(x=>x.k),i0=live&&I.nx?I.nx.i+(/出發|退房|取車/.test(I.nx.txt)?1:0):di>=0?di+1:0,j=ks.findIndex((k,x)=>x>=i0&&k&&pts[k]);if(j>=0){const u=TODAY.navUrl(ks[j]);if(u)go=`<a class="navbtn tnxgo" href="${u.replace(/"/g,"&quot;")}" target="_blank" rel="noopener" aria-label="導航去 ${E(tripName(ks[j]))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7 18-7-4-7 4z"/></svg><span>${E(String(tripName(ks[j])).split(/[\s（(]/)[0])}</span></a>`}}catch(e){}
     if(!nl&&!dl)return "";
     return `<section class="tcard tdep tnx noen"><div class="tnxb">${nl?`<div class="tnxm">${nl}</div>`:""}${dl?`<div class="tnxd">${dl}</div>`:""}${live&&I.dark?`<div class="tnxd late">已日落，不要再開長途</div>`:""}</div>${go}</section>`}catch(e){return ""}},
   /* 今日頁快捷列：112／天氣／路況／安全（資料同 QLINKS） */
