@@ -59,6 +59,9 @@
   --al-darkbg:#eee8fb;
   --al-book:#9a3d29;
   --al-bookbg:#f8e6df;
+  --ai-bg:#fff1c2;   /* AI 建議框（只限管理者／真實版） */
+  --ai-fg:#4a3700;
+  --ai-bd:#e0a000;
   --s-ok:#2f8a57;
   --s-quote:#2a78d6;
   --s-est:#d99a1e;
@@ -175,6 +178,9 @@
   --al-darkbg:#2a2140;
   --al-book:#ff8f74;
   --al-bookbg:#3a231c;
+  --ai-bg:#33290f;
+  --ai-fg:#f2dca0;
+  --ai-bd:#c99a1e;
   --s-ok:#6fd39a;
   --s-quote:#6aa6f0;
   --s-est:#e6b660;
@@ -3023,7 +3029,7 @@ dialog.optdlg.spdlg .odb{padding-bottom:18px}
 .aurx p{margin:0;font-size:11px;line-height:1.5}
 mark.xdiff{background:#ffe58a;color:#1c1c1c;border-radius:3px;padding:0 2px}
 mark.xmiss{background:#ffd0d0;color:#1c1c1c}
-.tmeta.aisug{margin-top:6px;padding:7px 10px;border-left:4px solid #e0a000;border-radius:8px;background:#fff1c2;color:#4a3700;font-weight:700;font-size:13px;line-height:1.45;grid-column:1/-1}
+.tmeta.aisug{margin-top:6px;padding:7px 10px;border-left:3px solid var(--ai-bd);border-radius:8px;background:var(--ai-bg);color:var(--ai-fg);font-weight:400;font-size:var(--fs-meta);line-height:1.5;grid-column:1/-1}
 .sched.rich .a.hasdoc:has(>.depgo:not(.depline)) .tl-h{padding-right:152px}
 /* 2026-11-24 audit：步行／巴士導航掣只留 emoji；詳情內文唔用粗體 */
 .drvpill.emo::before{content:none!important;display:none!important}
@@ -3383,7 +3389,7 @@ body:not(#_) .sched.rich:not(.simp) .a:has(.tl-h .gpin):has(>details.dsx) .tl-h{
 #mealsheet .msp{width:100%;max-width:560px;max-height:72vh;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:14px;padding:4px 16px 12px;box-shadow:var(--shadow)}
 #mealsheet .mph{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:var(--card);padding:10px 0 4px;font-size:var(--fs-sub)}
 #mealsheet .mpclose{min-width:36px;min-height:36px;border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer}
-body:not(#_) .sched.rich .a .mpick{display:inline-flex;align-items:center;min-height:32px;margin-top:2px;padding:0;border:0;background:none;color:var(--route);font-size:var(--fs-xs);font-weight:600;cursor:pointer}
+body:not(#_) .sched.rich .a .mpick{display:inline-flex;align-items:center;min-height:20px;margin-top:4px;padding:0;border:0;background:none;color:var(--route);font-size:var(--fs-xs);font-weight:600;cursor:pointer}
 .dinpick .dph{display:flex;align-items:baseline;gap:8px;padding:4px 0;font-size:var(--fs-xs);font-weight:600;color:var(--route)}
 .dinpick .dph small{font-weight:400;color:var(--muted)}
 .dinpick ul{list-style:none;margin:0;padding:0;border-top:.5px solid var(--line)}
@@ -3411,6 +3417,8 @@ body:not(#_) .sched.rich .a:has(.snin,.snum) .tl-n,body:not(#_) .sched.rich .a.p
 body:not(#_) .sched.rich .tl-h{line-height:var(--lh-row)!important}
 body:not(#_) .sched.rich .tl-h>.tcat{font-size:12px!important;width:16px;margin:0 5px 0 0;vertical-align:0}
 body:not(#_) .sched.rich .tl-h>.snin{width:16px;height:16px;line-height:16px;font-size:10px!important;margin-right:5px;vertical-align:-1px}
+/* 名稱下面嘅動作（更改、住宿預訂）：對齊名稱文字（圖示 16px＋間距 5px），名稱換行都一樣（第三批 E） */
+body:not(#_) .sched.rich .a>.mpick,body:not(#_) .sched.rich .a>.stlink{margin-left:21px}
 body:not(#_) .sched.rich .tl-m,body:not(#_) .sched.rich .tl-d{margin-top:2px!important}
 body:not(#_) .sched.rich .a.drv>.drvgo,body:not(#_) .sched.rich .a .depgo.depline{min-height:36px;gap:6px}
 body:not(#_) .sched.rich .a.drv>.drvgo>svg,body:not(#_) .sched.rich .depm>svg{width:13px;height:13px}
@@ -3470,7 +3478,7 @@ details.dmore .dmm .dmseg .seg button[aria-pressed="true"]{background:var(--card
 .mpick,.tkln,.tkdet,.stlink,.ieb,.tbtns>a.troute,.tbtns .tfull2,.tksort,.flc>summary,.tipcard>summary{position:relative}
 .sched.rich .t .tick::before,.mpick::before,.drvgo::before,.tkln::before,.tkdet::before,.stlink::before,.ieb::before,.docb::before,.tbtns>a.troute::before,.tbtns .tfull2::before,.tksort::before,.flc>summary::before,.tipcard>summary::before{content:"";position:absolute;background:none;pointer-events:auto}
 .sched.rich .t .tick::before{inset:-8px -11px -4px}   /* 22×22 → 實際約 42×33（下一行時間欄喺下面 2px 開始，所以向上擴） */
-.mpick::before{inset:-6px -11px}                     /* 22×32 → 44×44 */
+.mpick::before{inset:-12px -11px}                    /* 外觀高 20（第三批 E 收細）→ 點擊 44×44 */
 .drvgo::before{inset:-4px 0}                         /* 高 36 → 44 */
 .tkln::before,.tkdet::before{inset:-8px -5px}        /* 高 28 → 44 */
 .stlink::before{inset:-14px -4px}                    /* 高 17 → 45 */
