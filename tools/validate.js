@@ -217,13 +217,24 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
       await X.ctx.close()}}
   // 5c. 私人資料更新：團員同步後，當次畫面即刻唔再用舊資料（例如已隱藏嘅文件），亦唔會不停重載
   {const oldP=JSON.stringify({DOCS:[{id:'h0stay',t:'舊'},{id:'v1',t:'保留'}]}),newP=JSON.stringify({DOCS:[{id:'v1',t:'保留'}]});
-    const X=await open('real',{sim:SIM5,pre:{'iceland-priv-0':oldP},gas:{ok:1,sv:11,role:'real',email:'m@example.com',priv:newP,pv:1}});await X.p.waitForTimeout(2500);
+    const X=await open('real',{sim:SIM5,pre:{'iceland-priv-0':oldP},gas:{ok:1,sv:11,role:'real',email:'m@example.com',priv:newP,pv:1}});
+    /* 等重新載入完成（第二次同步之後頁面就緒），最多 8 秒 */for(let i=0;i<16;i++){await X.p.waitForTimeout(500);try{if(X.gasOps.length>=2&&await X.p.evaluate(()=>!!(window.__VAL&&window.__VAL.PRIV)))break}catch(e){}}await X.p.waitForTimeout(300);
     const r=await X.p.evaluate(()=>({ls:localStorage.getItem('iceland-priv-0')||'',mem:JSON.stringify(window.__VAL&&window.__VAL.PRIV||{})}));
     if(r.ls.includes('h0stay'))add('S7','FAIL','S7:privsync:ls','私人資料更新後 localStorage 仍有舊文件');
     if(r.mem.includes('h0stay'))add('S7','FAIL','S7:privsync:mem','私人資料更新後當次畫面仍用舊文件');
     if(!r.mem.includes('v1'))add('S7','FAIL','S7:privsync:keep','私人資料更新後新資料冇載入');
     if(X.gasOps.length>2)add('S7','FAIL','S7:privsync:loop',`私人資料更新後重複重載（${X.gasOps.length} 次同步）`);
     if(X.errs.length)add('S7','FAIL','S7:privsync:jserr',`私人資料更新後頁面出錯：${X.errs[0].slice(0,80)}`);
+    await X.ctx.close()}
+  // 5d. 今日頁同行程頁：路線名稱一致、兩頁天氣都有填（模擬日子用示範天氣）
+  {const X=await open('owner',{sim:SIM5});const days=await X.p.evaluate(()=>window.__VAL.days.filter(d=>d.d>=1).map(d=>d.d));
+    for(const d of days){await X.p.evaluate(d=>{const T=window.__VAL.TODAY;T.d=d;T.render()},d);await X.p.evaluate(NAV,['d'+d]);await X.p.waitForTimeout(400);
+      const r=await X.p.evaluate(()=>({t:document.querySelector('#today .dhR')?.textContent||'',p:document.querySelector('#panel article.day .dhR')?.textContent||''}));
+      if(r.t&&r.p&&r.t!==r.p)add('S7','FAIL',`S7:route:d${d}`,`D${d} 今日頁路線「${r.t}」同行程頁「${r.p}」唔同`)}
+    await X.p.evaluate(()=>{const T=window.__VAL.TODAY;T.d=5;T.render()});await X.p.evaluate(NAV,['d5']);await X.p.waitForTimeout(1200);
+    const w=await X.p.evaluate(()=>[...document.querySelectorAll('[data-twx]')].map(e=>(e.closest('#today')?'今日頁':'行程頁')+'|'+e.textContent.trim()));
+    w.forEach(x=>{const [where,t]=x.split('|');if(!/°/.test(t))add('S7','FAIL',`S7:wx:${where}`,`${where}天氣冇填（${t.slice(0,20)}）`)});
+    if(w.length<2)add('S7','WARN','S7:wx:count',`只搵到 ${w.length} 個天氣格`);
     await X.ctx.close()}
   // 6. S5 補充：公眾版總覽同今日頁都唔應有內部內容
   {const X=await open('pub',{sim:SIM5});for(const v of ['d99','today']){await X.p.evaluate(NAV,[v]);const h=await X.p.evaluate(v=>(v==='today'?document.querySelector('#today'):document.getElementById('panel'))?.innerHTML||'',v);
