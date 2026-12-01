@@ -3127,7 +3127,7 @@ body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!importa
 /* 今日卡相片：要蓋過 #today／#homeToday 嘅透明底設定 */
 
 /* 今日卡：同行程頁一樣，淺色漸層淡入，日期深色 */
-#today .thero,#homeToday .thero{border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important;padding:0 16px 14px!important;overflow:hidden;background:linear-gradient(180deg,rgba(255,252,245,0) 0,rgba(255,252,245,0) 90px,rgba(255,252,245,.7) 160px,var(--card) 200px),var(--ph) center 35%/100% auto no-repeat,linear-gradient(135deg,#dfe8e6,#efe6d2)!important}
+#today .thero,#homeToday .thero{border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important;padding:0 16px 14px!important;overflow:hidden;background:linear-gradient(180deg,transparent 0,transparent 44px,color-mix(in srgb,var(--card) 70%,transparent) 78px,var(--card) 100px),var(--ph) center 35%/100% auto no-repeat,linear-gradient(135deg,#dfe8e6,#efe6d2)!important}
 /* 行程頁出發通知：同今日頁一樣字眼同樣式 */
 .golin.g1 .gl-l{display:inline!important;font-style:normal}
 .golin.g1{margin:8px 16px 4px!important;padding:10px 14px!important;border-radius:12px!important;border:0!important;border-left:3px solid var(--moss)!important;background:var(--accent-bg)!important;box-shadow:none!important;font-size:14px!important;width:auto!important}
@@ -3154,7 +3154,7 @@ article.day>h3,#panel article.day>h3,#panel .day.dtonly>h3{padding-left:16px!imp
 #today .viewbox,#homeToday .viewbox{margin:0 0 var(--gap-card,14px)!important;padding:10px 16px!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important}
 /* 今日卡相片：固定 200px 相片帶，日期下面唔再留大段空白 */
 #today .thero,#homeToday .thero{padding-bottom:6px!important}
-#today .thero .tsub,#homeToday .thero .tsub{padding-top:150px!important;color:var(--gold)!important;text-shadow:none!important}
+#today .thero .tsub,#homeToday .thero .tsub{padding-top:92px!important;color:var(--gold)!important;text-shadow:none!important}
 #today .thero>*:last-child,#homeToday .thero>*:last-child{margin-bottom:0!important}
 /* 行程細項：全文顯示，唔再「…」截斷 */
 .sched .tl-d,.sched .tl-d *,.sched .tl-m,.sched .tl-more,.sched .tl-more *{white-space:normal!important;text-overflow:clip!important}
@@ -3487,3 +3487,20 @@ details.dmore .dmm .dmseg .seg button[aria-pressed="true"]{background:var(--card
 .tbtns>a.troute::before,.tbtns .tfull2::before{inset:-6px 0}   /* 高 32 → 44 */
 .tksort::before{inset:-3px 0}                        /* 高 38 → 44 */
 .flc>summary::before,.tipcard>summary::before{inset:-10px 0}  /* 高 21／27 → 41／47 */
+
+/* ===== UX P2：今日頁層次（下一項卡、快捷列、版本標籤） ===== */
+.tnx{justify-content:space-between}
+.tnxb{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.tnxm{font-size:16px;font-weight:600;line-height:1.4;color:var(--fg)}
+.tnxm small,.tnxd{font-size:var(--fs-meta);font-weight:500;color:var(--muted)}
+.tnxd b{color:var(--fg)}
+.tnxgo{flex:none;gap:6px;height:40px;min-height:40px;padding:0 14px;font-size:14px;font-weight:600;text-decoration:none;align-items:center;max-width:46%}
+.tnxgo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tnxgo svg{flex:none;fill:currentColor}
+.tqlinks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 var(--gap-card,14px)}
+.tqlinks a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:var(--fs-meta);font-weight:600}
+.tqlinks .lic{width:18px;height:18px;margin:0;color:var(--route)}
+.tver{flex:0 0 100%;margin:6px 0 0;padding:0;min-height:32px;border:0;background:none;color:var(--muted);font:inherit;font-size:var(--fs-meta);text-align:left;cursor:pointer}
+.tver b{color:var(--fg);font-weight:600}
+
+.tnxm small{display:block;font-size:var(--fs-meta);font-weight:500;color:var(--muted)}
