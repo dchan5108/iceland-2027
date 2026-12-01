@@ -20,7 +20,9 @@ function privStore(pt,role){const N=40000;let i=0;for(;i*N<pt.length;i++)localSt
 function gRefresh(sk){try{fetch(CONTENT_URL,{method:"POST",body:JSON.stringify({op:"gpull",sk,lm:/^#?dt5x-/.test(location.hash)?"":devType()})}).then(r=>r.json()).then(j=>{
   if(j&&j.err==="sess"){localStorage.removeItem("iceland-gsk");privWipe();try{sessionStorage.setItem("iceland-login-msg","登入已失效，請再用 Gmail 登入")}catch(e){}return}
   if(j&&j.ok){let old="";for(let i=0;;i++){const c=localStorage.getItem("iceland-priv-"+i);if(c==null||c==="")break;old+=c}
-    const rc=localStorage.getItem("iceland-role")!==j.role;if(old!==j.priv||rc){privStore(j.priv,j.role);try{sessionStorage.setItem("iceland-login-msg",rc?(j.role==="pending"?"申請已收到，等管理員批准":"權限已更新"):"資料已更新")}catch(e){}if(rc)location.reload()}}}).catch(()=>{})}catch(e){}}
+    const rc=localStorage.getItem("iceland-role")!==j.role;if(old!==j.priv||rc){privStore(j.priv,j.role);try{sessionStorage.setItem("iceland-login-msg",rc?(j.role==="pending"?"申請已收到，等管理員批准":"權限已更新"):"資料已更新")}catch(e){}
+      /* 私人資料或身分有變：重新載入，令當次畫面即刻用新資料（例如團員唔再見到已隱藏嘅文件）；10 秒內唔重複，避免不停重載 */
+      let last=0;try{last=+sessionStorage.getItem("iceland-priv-reload")||0}catch(e){}if(rc||Date.now()-last>10000){try{sessionStorage.setItem("iceland-priv-reload",String(Date.now()))}catch(e){}location.reload()}}}}).catch(()=>{})}catch(e){}}
 async function privUnlock(){try{
   const gsk=localStorage.getItem("iceland-gsk");if(gsk){gRefresh(gsk);return}
   privWipe();   /* 只用 Gmail 登入：沒有登入鑰匙就清走舊的私人資料（包括以前用密碼登入留低的） */
