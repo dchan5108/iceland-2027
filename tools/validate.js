@@ -15,7 +15,7 @@ let EXC={};try{EXC=JSON.parse(fs.readFileSync(path.join(__dirname,'validate-exce
 const SECT={S1:"ID 及引用",S2:"座標、導航及景點詳情",S3:"時間表／今日／地圖／搜尋一致性",S4:"J&J／T&D 版本完整性",S5:"公眾版內容過濾",S6:"時間順序、重疊及自動計時",S7:"渲染、狀態及容錯（架構基線）"};
 const R=[];// {s, level:'FAIL'|'WARN'|'EXC'|'KNOWN', code, msg}
 /* 已知失敗（修復前 baseline）：代碼開頭符合就列做「已知」，唔計入錯誤；修好之後要喺呢度刪走，否則會出提示。 */
-const KNOWN={'S7:todayd:':'階段 2：DOCX.dayTiles 改寫 TODAY.d','S7:drv:':'階段 3：總車程未統一','S7:filterfail:':'階段 1：公眾版過濾出錯時未隔離','S7:corrupt:trip':'階段 1：一個損壞改動令其他日子改動唔載入（app.js L88–89）','S7:corrupt:today':'階段 1：一個損壞改動令其他日子改動唔載入（app.js L88–89）'};
+const KNOWN={'S7:todayd:':'階段 2：DOCX.dayTiles 改寫 TODAY.d','S7:drv:':'階段 3：總車程未統一'};
 const knownOf=code=>Object.keys(KNOWN).find(k=>code.startsWith(k));
 const add=(s,level,code,msg)=>{const kn=level==='FAIL'&&!EXC[code]&&knownOf(code);R.push({s,level:EXC[code]?'EXC':kn?'KNOWN':level,code,msg,why:EXC[code]||(kn&&KNOWN[kn])})};
 
@@ -81,11 +81,12 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
 (async()=>{
   await new Promise(r=>srv.listen(0,r));const BASE=`http://localhost:${srv.address().port}/index.html`;
   const {chromium}=require(PW);const b=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});
-  const open=async(role,{sim='2027-09-20T10:00',hash='',xls=false,pre=null,poison=false}={})=>{const ctx=await b.newContext({viewport:{width:390,height:844}});
-    await ctx.addInitScript(([role,sim,xls,pre,poison])=>{try{if(poison)window.__POISON=1;localStorage.clear();if(role!=='pub'){localStorage.setItem('iceland-key','1');localStorage.setItem('iceland-role',role);localStorage.setItem('iceland-gsk','x')}if(sim)localStorage.setItem('iceland-sim',sim);if(xls)localStorage.setItem('iceland-xls','1');localStorage.setItem('iceland-build','2026-11-13-home3');for(const k in pre||{})localStorage.setItem(k,pre[k])}catch(e){}},[role,sim,xls,pre,poison]);
+  const open=async(role,{sim='2027-09-20T10:00',hash='',xls=false,pre=null,poison=false,poisonw=0,poisons=false}={})=>{const ctx=await b.newContext({viewport:{width:390,height:844}});
+    await ctx.addInitScript(([role,sim,xls,pre,poison,poisonw,poisons])=>{try{if(poison)window.__POISON=1;if(poisonw)window.__POISONW=poisonw;if(poisons)window.__POISONS=1;localStorage.clear();if(role!=='pub'){localStorage.setItem('iceland-key','1');localStorage.setItem('iceland-role',role);localStorage.setItem('iceland-gsk','x')}if(sim)localStorage.setItem('iceland-sim',sim);if(xls)localStorage.setItem('iceland-xls','1');localStorage.setItem('iceland-build','2026-11-13-home3');for(const k in pre||{})localStorage.setItem(k,pre[k])}catch(e){}},[role,sim,xls,pre,poison,poisonw,poisons]);
     const p=await ctx.newPage();p.on('dialog',d=>d.dismiss().catch(()=>{}));const errs=[];p.on('pageerror',e=>errs.push(e.message));
     await p.route(u=>!u.toString().startsWith('http://localhost:'),r=>r.abort());await p.route(/app\.js/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('const oid=o=>o.k||o.id||o.n;','const oid=o=>o.k||o.id||o.n;window.__VAL={get MO(){return MO},get pts(){return pts},get days(){return days},get SP(){return SP},viewOpt,rowStops,autoTime,get TODAY(){return TODAY},select,renderPanel,get drv(){return drv},dT,baseSig,get edBaseRows(){return edBaseRows}};');
-      /* S7 測試用：只有 window.__POISON 先會令公眾版過濾中途出錯（模擬過濾失敗），平時冇作用 */t=t.replace('const clean=s=>{','const clean=s=>{if(window.__POISON&&++window.__POISON>40)throw new Error("validate:poison");');r.fulfill({response:res,body:t})});await p.goto(BASE+hash,{waitUntil:'load'});await p.waitForTimeout(1200);return {ctx,p,errs}};
+      /* S7 測試用：只有 window.__POISON 先會令公眾版過濾中途出錯（模擬過濾失敗），平時冇作用 */t=t.replace('const clean=s=>{','const clean=s=>{if(window.__POISON&&++window.__POISON>40)throw new Error("validate:poison");');
+      /* window.__POISONW＝日子：遍歷嗰日途中出錯（已過濾一部分）；__POISONS：後備清理都出錯 */t=t.replace('const walk=o=>{','const walk=o=>{if(window.__POISONW){if(o&&o.d===window.__POISONW)window.__inW=1;else if(window.__inW&&Array.isArray(o)){window.__inW=0;throw new Error("validate:poison-walk")}}');t=t.replace('const strip=o=>{','const strip=o=>{if(window.__POISONS&&o&&o.d===window.__POISONW)throw new Error("validate:poison-strip");');r.fulfill({response:res,body:t})});await p.goto(BASE+hash,{waitUntil:'load'});await p.waitForTimeout(1200);return {ctx,p,errs}};
   const DAYS=T.days.filter(d=>!d.dt&&d.d>=1).map(d=>d.d);
   const schedText=p=>p.evaluate(()=>{const s=[...document.querySelectorAll('.sched')].find(x=>x.getBoundingClientRect().height>0);return s?[...s.querySelectorAll(':scope>.t')].map(t=>t.textContent.trim().slice(0,5))+'|'+[...s.querySelectorAll('.tl-n')].map(n=>n.textContent.trim()).join('¦'):''});
 
@@ -138,6 +139,9 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
   // S7：渲染、狀態及容錯（架構修改前 baseline；所有資料只存在測試瀏覽器，唔會掂正式 localStorage 或私人資料）
   const SIM5='2027-09-16T10:00',settle=p=>p.waitForTimeout(1500);
   const panelHTML=p=>p.evaluate(()=>document.getElementById('panel')?.innerHTML||'');
+  /* 錯誤回報（app.js ERR → window.__ERRS）：正常情況應該冇 */
+  const errsOf=p=>p.evaluate(()=>window.__ERRS||[]);
+  const noErr=async(X,code,lab)=>{const e=await errsOf(X.p);if(e.length)add('S7','FAIL',`S7:report:${code}`,`${lab}：有錯誤回報 ${e.length} 個（${e[0].slice(0,60)}）`)};
   // 1. 今日頁狀態獨立：行程頁轉日子唔應改 TODAY.d
   {const X=await open('owner',{sim:SIM5});const r=await X.p.evaluate(()=>{const {TODAY,select}=window.__VAL;TODAY.d=3;select(7);return TODAY.d});
     if(r!==3)add('S7','FAIL','S7:todayd:owner',`管理者版：今日頁揀 D3 後，行程頁轉去 D7，今日頁狀態變成 D${r}`);await X.ctx.close()}
@@ -162,14 +166,14 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
     if(td&&exp[td.d]){const v=mins(td.v);if(v!=null&&Math.abs(v-exp[td.d])>1)add('S7','FAIL',`S7:drv:${tag}:today`,`${lab} 今日頁 D${td.d} 總車程 ${v} 分，應為 ${exp[td.d]} 分`)}
     else add('S7','WARN',`S7:notoday:${tag}`,`${lab} 未能讀取今日頁總車程`);
     if(X.errs.length)add('S7','FAIL',`S7:jserr:${tag}`,`${lab} JavaScript 出錯：${X.errs[0].slice(0,80)}`);
-    await X.ctx.close()}
+    await noErr(X,tag,lab);await X.ctx.close()}
   // 3. 首次載入 = 重新渲染 = 轉日子再返嚟（等非同步完成後比較）
   for(const [lab,role] of [['公眾版','pub'],['管理者版','owner']]){const X=await open(role,{sim:SIM5,pre:{'iceland-day2':'5'}});await settle(X.p);
     const a=await panelHTML(X.p);await X.p.evaluate(()=>window.__VAL.renderPanel());await settle(X.p);const b2=await panelHTML(X.p);
     await X.p.evaluate(()=>{window.__VAL.select(7);window.__VAL.select(5)});await settle(X.p);const c2=await panelHTML(X.p);
     if(!a)add('S7','FAIL',`S7:first:${role}`,`${lab} 首次載入冇時間表`);
     else{if(a!==b2)add('S7','FAIL',`S7:rerender:${role}`,`${lab} D5 首次載入同重新渲染結果唔同`);if(a!==c2)add('S7','FAIL',`S7:reselect:${role}`,`${lab} D5 首次載入同轉日子再返嚟結果唔同`)}
-    await X.ctx.close()}
+    await noErr(X,'rerender:'+role,lab);await X.ctx.close()}
   // 4. 既有 localStorage：一日有改動（應正常顯示）＋幾個損壞 JSON（應容錯，其他資料唔受影響）
   {const B=await open('owner',{sim:SIM5});const base=await B.p.evaluate(()=>{const {days,baseSig,edBaseRows}=window.__VAL;const raw=days.find(x=>x.d===5);const rows=edBaseRows(raw);if(!rows)return null;
       const i=rows.findIndex(r=>r[2]!=='c'&&String(r[1]).length>2);if(i<0)return null;const ev=rows.map(r=>[...r]);ev[i][1]=String(ev[i][1]).replace(/<[^>]*>/g,'')+'【驗證改動】';return {sig:baseSig(raw),ev}});
@@ -184,18 +188,36 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
         if(!tt.includes('驗證改動'))add('S7','FAIL',`S7:${tag}:today`,`${lab}：D5 改動冇用喺今日頁有效行程`);
         for(const d of [4,6]){await X.p.evaluate(NAV,['d'+d]);const t=await schedText(X.p);if(!t)add('S7','FAIL',`S7:${tag}:d${d}`,`${lab}：D${d} 冇時間表`);else if(t!==ref[d])add('S7','FAIL',`S7:${tag}:d${d}`,`${lab}：D${d} 時間表同正常情況唔同`)}
         const kept=await X.p.evaluate(()=>localStorage.getItem('iceland-edit-d5'));if(kept!==ed)add('S7','FAIL',`S7:${tag}:kept`,`${lab}：載入後 D5 改動資料被改寫或清走`);
+        if(tag==='edit')await noErr(X,'edit',lab);
+        else{const e=await errsOf(X.p);if(!e.some(x=>/改動讀取 iceland-edit-d6/.test(x)))add('S7','FAIL','S7:corrupt:report',`${lab}：損壞改動冇錯誤回報`);
+          const k6=await X.p.evaluate(()=>localStorage.getItem('iceland-edit-d6'));if(k6!=='{壞')add('S7','FAIL','S7:corrupt:raw','損壞嘅原始改動資料被改寫或清走')}
         await X.ctx.close()}}}
   // 5. 公眾版過濾中途出錯：內部內容都唔應出現
   {const X=await open('pub',{sim:SIM5,poison:true});const hit=await X.p.evaluate(()=>window.__POISON||0);
     if(hit<=40)add('S7','WARN','S7:poison','模擬過濾出錯未有觸發，測試無效');
     else{const leak={};for(const d of DAYS){await X.p.evaluate(NAV,['d'+d]);const h=await X.p.evaluate(()=>document.getElementById('panel')?.innerHTML||'');for(const [k,re] of Object.entries(MARK)){const n=(h.match(re)||[]).length;if(n)leak[k]=(leak[k]||0)+n}}
       const why=await X.p.evaluate(()=>Object.keys((window.TRIP&&window.TRIP.WHY)||{}).length);if(why)leak['TRIP.WHY']=why;
-      if(Object.keys(leak).length)add('S7','FAIL','S7:filterfail:pub',`公眾版過濾出錯後顯示內部內容：${Object.entries(leak).map(([k,n])=>`${k} ${n}`).join('、')}`)}
+      if(Object.keys(leak).length)add('S7','FAIL','S7:filterfail:pub',`公眾版過濾出錯後顯示內部內容：${Object.entries(leak).map(([k,n])=>`${k} ${n}`).join('、')}`);
+      const e=await errsOf(X.p);if(!e.some(x=>/公眾版過濾/.test(x)))add('S7','FAIL','S7:filterfail:report','公眾版過濾出錯冇錯誤回報');
+      if(X.errs.length)add('S7','FAIL','S7:filterfail:jserr',`公眾版過濾出錯後頁面出錯：${X.errs[0].slice(0,80)}`)}
     await X.ctx.close()}
+  // 5b. 公眾版過濾遍歷途中出錯：嗰日用後備清理；後備都失敗就唔顯示嗰日
+  {const PD=(T.days.find(d=>!d.dt&&d.d>=1&&/AI\s*建議|原本|J 原本|Excel/.test(JSON.stringify(d)))||{}).d;
+    if(!PD)add('S7','WARN','S7:walkfail:none','搵唔到有內部內容嘅日子，未能測試遍歷出錯');
+    else for(const [lab,opt,tag] of [['遍歷出錯',{poisonw:PD},'walk'],['遍歷及後備都出錯',{poisonw:PD,poisons:true},'strip']]){const X=await open('pub',{sim:SIM5,...opt});
+      const e=await errsOf(X.p),hasDay=await X.p.evaluate(d=>!!document.querySelector(`#chips button[data-d="${d}"]`),PD);
+      if(!e.some(x=>x.includes('公眾版過濾 D'+PD)))add('S7','FAIL',`S7:walkfail:${tag}:report`,`${lab}（D${PD}）：冇錯誤回報，測試可能無效`);
+      if(tag==='walk'&&!hasDay)add('S7','FAIL','S7:walkfail:walk:day',`${lab}：D${PD} 後備清理成功，但成日唔見咗`);
+      if(tag==='strip'&&hasDay)add('S7','FAIL','S7:walkfail:strip:day',`${lab}：D${PD} 未完成過濾，但仍然顯示`);
+      const leak={};for(const d of DAYS){if(tag==='strip'&&d===PD)continue;await X.p.evaluate(NAV,['d'+d]);const h=await X.p.evaluate(()=>document.getElementById('panel')?.innerHTML||'');for(const [k,re] of Object.entries(MARK)){const n=(h.match(re)||[]).length;if(n)leak[`D${d} ${k}`]=n}}
+      await X.p.evaluate(NAV,['today']);const ht=await X.p.evaluate(()=>document.querySelector('#today')?.innerHTML||'');for(const [k,re] of Object.entries(MARK)){const n=(ht.match(re)||[]).length;if(n)leak[`今日頁 ${k}`]=n}
+      if(Object.keys(leak).length)add('S7','FAIL',`S7:walkfail:${tag}:leak`,`${lab}（D${PD}）後顯示內部內容：${Object.entries(leak).map(([k,n])=>`${k} ${n}`).join('、')}`);
+      if(X.errs.length)add('S7','FAIL',`S7:walkfail:${tag}:jserr`,`${lab}：頁面出錯 ${X.errs[0].slice(0,80)}`);
+      await X.ctx.close()}}
   // 6. S5 補充：公眾版總覽同今日頁都唔應有內部內容
   {const X=await open('pub',{sim:SIM5});for(const v of ['d99','today']){await X.p.evaluate(NAV,[v]);const h=await X.p.evaluate(v=>(v==='today'?document.querySelector('#today'):document.getElementById('panel'))?.innerHTML||'',v);
       for(const [k,re] of Object.entries(MARK)){const n=(h.match(re)||[]).length;if(n)add('S5','FAIL',`S5:leak:${v}:${k}`,`公眾版${v==='today'?'今日頁':'總覽'}出現「${k}」${n} 次`)}}
-    await X.ctx.close()}
+    await noErr(X,'pub','公眾版總覽／今日頁');await X.ctx.close()}
   for(const k of Object.keys(KNOWN))if(!R.some(x=>x.level==='KNOWN'&&x.code.startsWith(k)))add('S7','WARN',`S7:knownfixed:${k}`,`已知失敗「${KNOWN[k]}」冇再出現，請喺 KNOWN 刪走`);
   await b.close();srv.close();report()})().catch(e=>{console.error('驗證工具本身出錯：',e.message);srv.close();process.exit(2)});
 

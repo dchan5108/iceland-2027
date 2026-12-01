@@ -1,5 +1,7 @@
 /* 網站主程式（原本內嵌喺 index.html）：改完記得改 index.html 入面 app.js?v= */
 /* 內容由 Google Sheet 提供（住宿、注意事項）；未設定或讀不到就用內建內容 */
+/* 共用錯誤回報：唔中斷程式，但唔再靜靜吞錯誤。記入 window.__ERRS（validate.js 會檢查）、console.error；管理者版另外用 index.html 嘅錯誤提示 */
+const ERR=(where,e)=>{try{(window.__ERRS=window.__ERRS||[]).push(where+"："+(e&&e.message||e));console.error("["+where+"]",e);if(window.__showErr)window.__showErr(e,where)}catch(_){}};
 const CONTENT_URL="https://script.google.com/macros/s/AKfycbwuZCkrGflec-ExDusHbFimbaRwYZKnAsoKMiTClL4_Ma44y9EKLw3DceMKc5Ao_cGT/exec";
 const OVR_STAY=rows=>rows.map(r=>{const L=t=>String(t||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const k=x.indexOf("|");return k<0?[x,""]:[x.slice(0,k).trim(),x.slice(k+1).trim()]});const la=parseFloat(r["緯度"]),lo=parseFloat(r["經度"]);return [r["晚"],r["地區"],r["狀態"]||"未訂",r["理由"]||"",L(r["最便宜（每行：名 | 說明）"]),L(r["最方便（每行：名 | 說明）"]),r["地圖連結"]||undefined,(isNaN(la)||isNaN(lo))?undefined:[la,lo]]}).filter(x=>x[0]);
 const OVR_TIPS=rows=>{const g=[];rows.forEach(r=>{const h=r["分組"]||"其他";let x=g.find(y=>y[0]===h);if(!x){x=[h,[]];g.push(x)}x[1].push([r["項目"]||"",r["內容"]||""])});return g};
@@ -75,18 +77,19 @@ const addEn=t=>{t=addZh(t);if(!t||!/[\u4e00-\u9fff]/.test(t))return t;
   return t};
 const enWalk=root=>{if(!root||root.nodeType!==1&&root.nodeType!==3)return;if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest("svg,script,style,textarea,select,input,.noen")){const v=addEn(root.data);if(v!==root.data)root.data=v}return}
   if(root.closest&&root.closest("svg,script,style,textarea,select,.noen"))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const list=[];while(w.nextNode())list.push(w.currentNode);list.forEach(enWalk)};
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){ERR("儲存 "+k,e)}}};
 /* 私人資料（管理者專用）：公開網頁不包括含，登入同步後由 Google Sheet 下載，存在這部機（iceland-priv-0、-1…）；
    亦可以在「⋯ 工具」匯入 private-data.json。正規表示式用 {"__re":…} 儲存，讀入時還原。 */
-let PRIV={};try{let t="",i=0;for(;;){const c=store.get("iceland-priv-"+i);if(c==null||c==="")break;t+=c;i++}if(t)PRIV=JSON.parse(t,(k,v)=>v&&typeof v==="object"&&typeof v.__re==="string"?new RegExp(v.__re,v.__f||""):v)||{}}catch(e){PRIV={}}
+let PRIV={};try{let t="",i=0;for(;;){const c=store.get("iceland-priv-"+i);if(c==null||c==="")break;t+=c;i++}if(t)PRIV=JSON.parse(t,(k,v)=>v&&typeof v==="object"&&typeof v.__re==="string"?new RegExp(v.__re,v.__f||""):v)||{}}catch(e){PRIV={};ERR("私人資料讀取",e)}
 const HASPRIV=!!(PRIV&&PRIV.PRE);
 /* 朋友原定行程（2026-10-20 群組）和網站版本對比；只限管理者（split_private 會抽走） */
 const CMPX=(PRIV.CMPX||null);
 let RECP={};try{RECP=JSON.parse(store.get("iceland-recp")||"{}")}catch(e){RECP={}}
 /* Dorcas & Tebe: hand-edited timetables per day, rows [time, text, flag, stopKey] */
 /* 改動按日儲存（iceland-edit-d5 等），各日獨立同步；舊版 iceland-edit 整份資料只作讀取（之後清空） */
-let EDITS={};try{EDITS=JSON.parse(store.get("iceland-edit")||"{}")||{}}catch(e){EDITS={}}
-try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=/^iceland-edit-d(\d+)$/.exec(k);if(!m)continue;const v=localStorage.getItem(k);if(v){const o=JSON.parse(v);if(o)EDITS[m[1]]=o}else delete EDITS[m[1]]}}catch(e){}
+let EDITS={};try{EDITS=JSON.parse(store.get("iceland-edit")||"{}")||{}}catch(e){EDITS={};ERR("改動讀取 iceland-edit",e)}
+/* 逐日讀取：某日資料損壞只略過嗰日（原始資料保留），其他日子照常 */
+try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=/^iceland-edit-d(\d+)$/.exec(k);if(!m)continue;const v=localStorage.getItem(k);if(!v){delete EDITS[m[1]];continue}try{const o=JSON.parse(v);if(o)EDITS[m[1]]=o}catch(e){delete EDITS[m[1]];ERR("改動讀取 "+k,e)}}}catch(e){ERR("改動讀取",e)}
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,"+").replace(/_/g,"/")))));
 let SHARED=null;try{const q=new URLSearchParams(location.search).get("plan");if(q)SHARED=b64d(q)}catch(e){SHARED=null}
@@ -169,17 +172,30 @@ days=days.filter(x=>!x.dt||DT);
 /* 公眾版內容隔離：大眾版（!REAL，包括管理者預覽公眾版）只顯示正式行程。
    喺渲染之前統一移除：AI 建議（行內「｜AI 建議…」、AI 來源標籤）、行程調整原因、原本時間比較、J 原版（Excel）行程比較同差異說明、內部筆記。
    真實版／管理者版唔受影響。只改記憶體入面嘅資料，原始檔唔變。 */
-if(!REAL){try{
+if(!REAL){
   const T=window.TRIP,INT=/跟 ?Excel|Excel ?原本|J 嘅 ?Excel|J 原本|跟 ?J&J|J&J ?\d|T&D ?\d/;
+  /* 先做結構性移除（唔靠逐句過濾）：就算之後逐句過濾出錯，AI 標籤、調整原因、J&J 比較都唔會顯示 */
+  try{const ph=d=>d.xls&&!(d.xls.plan||[]).some(r=>!/^待定$/.test(String(r[1]).trim()));T.days.forEach(d=>{if(ph(d))delete d.xls});days.forEach(d=>{if(ph(d))delete d.xls});
+    T.WHY={};T.AI={};T.AIOPT=[];Object.keys(AIRX).forEach(k=>delete AIRX[k]);AIB="";XLS=true;XHL=false;/* 公眾版固定顯示 J&J 版本（冇切換、冇差異標示） */
+  }catch(e){ERR("公眾版過濾",e)}
+  try{
   const clean=s=>{if(s==="AI 建議")return "參考";let x=s.replace(/｜\s*AI\s*建議[^｜]*/g,"").replace(/（J 原本行程，可選）/g,"（可選）");
     if(INT.test(x))x=x.split(/(?<=[。；])/).filter(p=>!INT.test(p)).join("");return x};
+  /* 逐句過濾出錯：有內部字眼嘅句子成句唔顯示（寧可少顯示），其餘照常 */
+  const FALL=/AI\s*建議|🤖|原本|Excel|J&J|T&D|行程調整原因/;let bad=0;
+  const safe=s=>{try{return clean(s)}catch(e){if(!bad++)ERR("公眾版過濾",e);return FALL.test(s)?"":s}};
   const isNote=v=>Array.isArray(v)&&typeof v[0]==="string"&&v.length<=2&&(v.length===1||typeof v[1]!=="string");
-  const walk=o=>{if(Array.isArray(o)){for(let i=o.length-1;i>=0;i--){const v=o[i];if(typeof v==="string")o[i]=clean(v);else if(isNote(v)&&INT.test(v[0]))o.splice(i,1);else if(v&&typeof v==="object"&&!(v instanceof RegExp))walk(v)}}
-    else if(o&&typeof o==="object"&&!(o instanceof RegExp)){for(const k of Object.keys(o)){const v=o[k];if(typeof v==="string")o[k]=clean(v);else if(v&&typeof v==="object"&&!(v instanceof RegExp))walk(v)}}};
-  const ph=d=>d.xls&&!(d.xls.plan||[]).some(r=>!/^待定$/.test(String(r[1]).trim()));T.days.forEach(d=>{if(ph(d))delete d.xls;walk(d)});days.forEach(d=>{if(ph(d))delete d.xls;walk(d)});
-  T.WHY={};T.AI={};T.AIOPT=[];Object.keys(AIRX).forEach(k=>delete AIRX[k]);AIB="";XLS=true;XHL=false;/* 公眾版固定顯示 J&J 版本（冇切換、冇差異標示） */
-  if(window.DATA&&DATA.SP)walk(DATA.SP);if(window.DATA&&DATA.DLY)walk(DATA.DLY);if(T.DLY)walk(T.DLY);
-}catch(e){}}
+  const walk=o=>{if(Array.isArray(o)){for(let i=o.length-1;i>=0;i--){const v=o[i];if(typeof v==="string")o[i]=safe(v);else if(isNote(v)&&INT.test(v[0]))o.splice(i,1);else if(v&&typeof v==="object"&&!(v instanceof RegExp))walk(v)}}
+    else if(o&&typeof o==="object"&&!(o instanceof RegExp)){for(const k of Object.keys(o)){const v=o[k];if(typeof v==="string")o[k]=safe(v);else if(v&&typeof v==="object"&&!(v instanceof RegExp))walk(v)}}};
+  /* 遍歷本身出錯（未完成過濾）：嗰部分改用只認內部字眼嘅後備清理；後備都失敗就唔顯示嗰部分（寧可少顯示） */
+  const isObj=v=>v&&typeof v==="object"&&!(v instanceof RegExp);
+  const strip=o=>{if(Array.isArray(o)){for(let i=o.length-1;i>=0;i--){const v=o[i];if(typeof v==="string"){if(FALL.test(v))o[i]=""}else if(isNote(v)&&(INT.test(v[0])||FALL.test(v[0])))o.splice(i,1);else if(isObj(v))strip(v)}}
+    else if(isObj(o)){for(const k of Object.keys(o)){const v=o[k];if(typeof v==="string"){if(FALL.test(v))o[k]=""}else if(isObj(v))strip(v)}}};
+  const guard=(o,lab)=>{try{walk(o);return true}catch(e){ERR("公眾版過濾 "+lab,e);try{strip(o);return true}catch(e2){ERR("公眾版過濾後備 "+lab,e2);return false}}};
+  const drop=new Set();T.days.forEach(d=>{if(!guard(d,"D"+d.d))drop.add(d)});days.forEach(d=>{if(!drop.has(d)&&!guard(d,"D"+d.d))drop.add(d)});
+  if(drop.size){for(let i=T.days.length-1;i>=0;i--)if(drop.has(T.days[i]))T.days.splice(i,1);days=days.filter(d=>!drop.has(d))}
+  for(const L of [window.DATA&&DATA.SP,window.DATA&&DATA.DLY,T.DLY])if(isObj(L))for(const k of Object.keys(L)){if(typeof L[k]==="string")L[k]=safe(L[k]);else if(isObj(L[k])&&!guard(L[k],k))delete L[k]}
+  }catch(e){ERR("公眾版過濾",e)}}
 /* 管理者版：D6 Ósland 日落、D7 鑽石沙灘、D5 T&D Stuðlagil 預設已加入（只做一次） */
 try{if(DT){let ch=0;[[6,"osland6"],[7,"dusk7"],[5,"stud5t"]].forEach(([d,id])=>{if(store.get("iceland-seed-"+id)&&id!=="osland6")return;if(id==="osland6"&&(RECP[d]||[]).includes(id))return;/* D6 日落已冇掣：Ósland 固定加入 */RECP[d]=[...new Set([...(RECP[d]||[]),id])];store.set("iceland-seed-"+id,"1");ch=1});if(ch)store.set("iceland-recp",JSON.stringify(RECP))}}catch(e){}
 const HASH0=location.hash;
@@ -1738,7 +1754,7 @@ const TIDY={
  oneButton(root){TIDY.rows(root).forEach(a=>{const g=a.querySelector(".gpin"),sp=a.querySelector(".spd");if(!g||!sp)return;
    if(!sp.querySelector('a[href*="google.com/maps"]')){const p=document.createElement("p");p.className="gml";p.innerHTML=`<a href="${g.getAttribute("href")}" target="_blank" rel="noopener">Google Maps ↗</a>`;sp.appendChild(p)}a.classList.add("nogpin")})},
  markRows(root){root.querySelectorAll(".sched .gpin").forEach(g=>{const r=g.closest(".tl-card")||g.closest(".a");if(r)r.classList.add("hasg")});root.querySelectorAll(".sched details.dsx").forEach(d=>{const r=d.parentElement;if(r)r.classList.add("hasd")})},
- all(root){["dedupeLines","dedupeDetail","stopNum","oneButton","markRows"].forEach(k=>{try{TIDY[k](root)}catch(e){}})}
+ all(root){["dedupeLines","dedupeDetail","stopNum","oneButton","markRows"].forEach(k=>{try{TIDY[k](root)}catch(e){ERR("後處理 TIDY."+k,e)}})}
 };
 function renderPanel(){if(sel!==ALL&&!days.some(x=>x.d===sel))sel=ALL;const P=$("panel");P.innerHTML=sel===ALL?overview():card(days.find(x=>x.d===sel));TIDY.all(P);try{setTimeout(dayWx,0)}catch(e){}}
 function dShort(d){return ((days.find(x=>x.d===d)||{date:""}).date||"").replace(/（[^）]*）/g,"").replace(/\s/g,"")}
@@ -2665,10 +2681,10 @@ const DOCX={
       /* 時間欄簡潔：每站只寫開始時間；開車行的時間寫進該行（「14:00 出發 · 約 1 小時」） */
       if(!x.dataset.tsimp){x.dataset.tsimp=1;x.querySelectorAll(":scope>.t").forEach(t=>{const n=t.firstChild;if(!n||n.nodeType!==3)return;const full=n.textContent.trim();
         if(t.classList.contains("cn")){const d=t.nextElementSibling;if(full&&d&&d.classList.contains("drv")){const sv=d.querySelector(".cnic");const hm=full.match(/\d{1,2}:\d{2}/);if(hm){const b=document.createElement("b");b.className="drvt";b.textContent=hm[0]+" 出發 · ";if(sv)sv.after(b);else d.prepend(b)}}n.textContent="";t.title=full;return}
-        const nx=t.nextElementSibling;if(nx&&nx.querySelector(".bkb")){const r=full.match(/^(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);if(r){n.textContent=r[1];const e=document.createElement("small");e.className="tend noen";e.textContent="至 "+r[2];n.after(e);t.title=full}return}const m=full.match(/^(\d{1,2}:\d{2})\s*[–-]\s*\d{1,2}:\d{2}/);if(m){n.textContent=m[1];t.title=full}})}});tripNavApply(root)}catch(e){}
+        const nx=t.nextElementSibling;if(nx&&nx.querySelector(".bkb")){const r=full.match(/^(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/);if(r){n.textContent=r[1];const e=document.createElement("small");e.className="tend noen";e.textContent="至 "+r[2];n.after(e);t.title=full}return}const m=full.match(/^(\d{1,2}:\d{2})\s*[–-]\s*\d{1,2}:\d{2}/);if(m){n.textContent=m[1];t.title=full}})}});tripNavApply(root)}catch(e){ERR("後處理 DOCX.mark 時間表",e)}
     /* 用「｜」分隔嘅行（例如徒步每日）：第一段做標題，其餘變成 1、2、3 步驟 */
     try{root&&root.querySelectorAll(".sched.rich > .a").forEach(a=>{const n=a.querySelector(".tl-n")||a.querySelector(".tl-h")||a;if(a.querySelector(".tsteps,.tmeta"))return;const t=n.textContent;if(!t.includes("｜"))return;const [h,...st]=t.split("｜").map(x=>x.trim()).filter(Boolean);
-      n.textContent=h;n.classList.add("noen");const tl=a.querySelector(".tl-h")||n;if(st.length===1&&/^AI 建議/.test(st[0]))return;/* AI 建議只喺當日頂部黃框顯示一次 */tl.insertAdjacentHTML("afterend",st.length===1?`<div class="tmeta noen">${DOCX.esc(st[0])}</div>`:`<ol class="tsteps noen">${st.map(x=>`<li>${DOCX.esc(x)}</li>`).join("")}</ol>`)})}catch(e){}
+      n.textContent=h;n.classList.add("noen");const tl=a.querySelector(".tl-h")||n;if(st.length===1&&/^AI 建議/.test(st[0]))return;/* AI 建議只喺當日頂部黃框顯示一次 */tl.insertAdjacentHTML("afterend",st.length===1?`<div class="tmeta noen">${DOCX.esc(st[0])}</div>`:`<ol class="tsteps noen">${st.map(x=>`<li>${DOCX.esc(x)}</li>`).join("")}</ol>`)})}catch(e){ERR("後處理 DOCX.mark 步驟",e)}
     try{root&&root.querySelectorAll(".sched.simp > .a").forEach(a=>{const n=a.querySelector(".tl-n");if(!n||a.querySelector(".tsteps,.tmeta"))return;const h=a.querySelector(".tl-h")||a;if(h.querySelector(".tcat")||h.querySelector(".snin:not(:empty)"))return;const e=DOCX.cat(a,(n||a).textContent)||"📍";if(e)(n||h).insertAdjacentHTML("beforebegin",`<i class="tcat noen" aria-hidden="true">${e}</i>`)})}catch(e){}try{DOCX.dayBox(root)}catch(e){}if(!DOCX.all().length||!root)return;root.querySelectorAll(".sched .a").forEach(a=>{if(a.querySelector(".docb"))return;const ds=DOCX.match(a.textContent.split("\n")[0]);if(!ds.length)return;a.classList.add("hasdoc");a.insertAdjacentHTML("beforeend",DOCX.clip(ds,"inl docr"))})}
 };
 /* 準備頁：全部票券（按日期／按類型） */
@@ -2681,19 +2697,19 @@ DOCX.forTask=n=>DOCX.all().filter(x=>{try{return x.tk&&new RegExp(x.tk,"i").test
 DOCX.tcat=(id,n)=>/^(stay|dtn)/.test(id)?"🏨":id==="fly"?"✈️":/租車|駕駛|Parka|入油/.test(n)?"🚗":/保險/.test(n)?"🛡️":/app|eSIM|地圖|數據/i.test(n)?"📱":/餐廳|溫室|食|Friðheimar|Hjá|Hlaðan|Pakkhús/.test(n)?"🍽️":/溫泉|Lagoon/.test(n)?"♨️":"🎟️";
 DOCX.taskMark=()=>{document.querySelectorAll("#bookp li[data-tid]").forEach(li=>{const n0=li.querySelector(".bkn");if(n0&&!li.querySelector(".tkcat"))n0.insertAdjacentHTML("beforebegin",`<i class="tkcat noen" aria-hidden="true">${DOCX.tcat(li.dataset.tid,n0.textContent)}</i>`)});
   document.querySelectorAll("#bookp li[data-tid]").forEach(li=>{const n=li.querySelector(".bkn");if(!n||li.querySelector(".docb"))return;const ds=DOCX.forTask(n.textContent.trim());if(ds.length)n.insertAdjacentHTML("afterend",DOCX.clip(ds,"inl"))})};
-renderGuide=(f=>function(){const r=f.apply(this,arguments);try{DOCX.taskMark()}catch(e){}return r})(renderGuide);
+renderGuide=(f=>function(){const r=f.apply(this,arguments);try{DOCX.taskMark()}catch(e){ERR("後處理 DOCX.taskMark",e)}return r})(renderGuide);
 DOCX.prep=()=>{const box=$("prep-docs");if(!box)return;try{DOCX.taskMark()}catch(e){}
   /* 票券已經跟住對應任務顯示（📎）；配對不到任務的先在這裡列出 */
   const left=DOCX.all().filter(x=>!x.tk);if(!left.length){box.innerHTML="";return}
   box.innerHTML=`<details class="tcard pdocs"${DOCX.popen?" open":""}><summary class="noen"><b>🎫 票券及文件</b><span class="pdn">${left.length} 張</span></summary>${left.map(DOCX.item).join("")}</details>`;
   box.querySelector("details").addEventListener("toggle",e=>{DOCX.popen=e.target.open});
   box.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{DOCX.mode=b.dataset.dm;DOCX.prep()})};
-renderPrep=(f=>function(){const r=f.apply(this,arguments);try{DOCX.prep()}catch(e){}return r})(renderPrep);
+renderPrep=(f=>function(){const r=f.apply(this,arguments);try{DOCX.prep()}catch(e){ERR("後處理 DOCX.prep",e)}return r})(renderPrep);
 /* 冰島日期（Atlantic/Reykjavik）→ 當日 00:00 UTC 毫秒 */
 const isDay=t=>{try{return Date.parse(new Intl.DateTimeFormat("en-CA",{timeZone:"Atlantic/Reykjavik",year:"numeric",month:"2-digit",day:"2-digit"}).format(t))}catch(e){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}};
 /* 冰島時間（上午 04:55:00），每秒更新 */
 /* 今日頁（出發前）：每日一張圖＋2–3 個重點，左右滑；撳卡片去當日時間表 */
-function DAYCARDS(){return days.filter(x=>x.d>=1).map(r=>{let day;try{day=R(r)}catch(e){day=r}const ks=[...new Set((day.legs||[]).filter(l=>!l.c2).flatMap(l=>[l.a,l.b]))].filter(k=>pts[k]&&pts[k][3]!=="stay"),ns=ks.map(k=>{const n=String(pts[k][0]).replace(/（.*?）/g,"").trim();const z=n.split(/\s+/).filter(w=>!/^[A-Za-zÀ-ÿÞþÐðÆæ’'.\-]+$/.test(w)).join(" ");return (z.match(/[\u4e00-\u9fff]/g)||[]).length>2?z:n}).filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,3);
+function DAYCARDS(){return days.filter(x=>x.d>=1).map(r=>{let day;try{day=R(r)}catch(e){ERR("每日重點 D"+r.d,e);day=r}const ks=[...new Set((day.legs||[]).filter(l=>!l.c2).flatMap(l=>[l.a,l.b]))].filter(k=>pts[k]&&pts[k][3]!=="stay"),ns=ks.map(k=>{const n=String(pts[k][0]).replace(/（.*?）/g,"").trim();const z=n.split(/\s+/).filter(w=>!/^[A-Za-zÀ-ÿÞþÐðÆæ’'.\-]+$/.test(w)).join(" ");return (z.match(/[\u4e00-\u9fff]/g)||[]).length>2?z:n}).filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,3);
   return `<button type="button" class="ovdcard" data-dc="${r.d}"><span class="ovdi" style="background-image:url(img/d${r.d}.jpg)"></span><span class="ovdt"><small>DAY ${String(r.d).padStart(2,"0")} · ${r.date||""}</small>${r.theme?`<b>${esc(r.theme)}</b>`:""}<span>${ns.map(esc).join(" · ")}</span></span></button>`}).join("")}
 function ISCLK(){const t=new Date(nowIS()),H=t.getUTCHours(),p=n=>String(n).padStart(2,"0");return `${p(H)}:${p(t.getUTCMinutes())}:${p(t.getUTCSeconds())}`}
 setInterval(()=>{const el=document.querySelectorAll("[data-istime]");if(el.length){const h=ISCLK();el.forEach(e=>e.innerHTML=h)}},1000);
@@ -2719,7 +2735,7 @@ const SPTOP={
   if(!spd){/* 目的地本身冇詳情：開一個新「詳情」，格式一樣 */const host=row.querySelector(".tl-card")||row;if(!row.querySelector(".tl-n")&&!row.querySelector(".tl-h"))return false;
    host.insertAdjacentHTML("beforeend",`<details class="dsx"><summary class="dsm" title="詳情"><span class="vh">詳情</span></summary><div class="spd" data-ord="1"></div></details>`);spd=host.querySelector(":scope>details.dsx .spd");row.classList.add("hasd")}let top=spd.querySelector(":scope>.sptop");if(!top){top=document.createElement("div");top.className="sptop";spd.prepend(top)}
   top.querySelectorAll(":scope>.drvdet").forEach(x=>x.remove());top.insertAdjacentHTML("afterbegin",html);SPTOP.head(top);row.classList.remove("noexp");return true}};
-try{const _all=TIDY.all;TIDY.all=function(r){_all.call(TIDY,r);try{DOCX.mark(r)}catch(e){}}}catch(e){}
+try{const _all=TIDY.all;TIDY.all=function(r){_all.call(TIDY,r);try{DOCX.mark(r)}catch(e){ERR("後處理 DOCX.mark",e)}}}catch(e){ERR("後處理接駁",e)}
 /* ===== 車程：導航時間 ↔ 行程預算（同一條路段緩衝公式；只改顯示，不改行程時間）＋溫泉少於 2 小時提示 ===== */
 const DRV={on:REAL&&drv==="buf",
   HOT:/Lagoon|溫泉|Nature Baths|GeoSea|泳池|Sundhöllin|Laugardalslaug|Nauthólsvík|地熱海灘|Vök|Hrunalaug|Seljavallalaug/i,
@@ -2848,7 +2864,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 document.addEventListener("click",e=>{const o=e.target.closest&&e.target.closest("[data-dlyopen]"),c=e.target.closest&&e.target.closest("[data-dlyclose]");if(!o&&!c)return;const art=(o||c).closest("article.day");const p=art&&art.querySelector(".dlyp");if(!p)return;e.preventDefault();
   if(o){const dm=art.querySelector("details.dmore");if(dm)dm.open=false;p.hidden=!p.hidden;if(!p.hidden)try{p.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(err){}}else p.hidden=true},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".drvtog");if(!b)return;e.preventDefault();e.stopPropagation();const d=b.nextElementSibling,o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));if(d)d.hidden=!o},true);
-try{const _a2=TIDY.all;TIDY.all=function(r){_a2.call(TIDY,r);try{DRV.apply(r)}catch(e){console.error(e)}try{DRVF.fold(r)}catch(e){console.error(e)}try{TSPLIT(r)}catch(e){console.error(e)}}}catch(e){}
+try{const _a2=TIDY.all;TIDY.all=function(r){_a2.call(TIDY,r);try{DRV.apply(r)}catch(e){ERR("後處理 DRV.apply",e)}try{DRVF.fold(r)}catch(e){ERR("後處理 DRVF.fold",e)}try{TSPLIT(r)}catch(e){ERR("後處理 TSPLIT",e)}}}catch(e){ERR("後處理接駁",e)}
 /* 長景點名：括號部分拆做次標題（只改顯示，textContent 不變） */
 function TSPLIT(root){(root||document).querySelectorAll(".sched.rich .tl-n:not([data-sp])").forEach(n=>{n.dataset.sp=1;if(n.textContent.length<16)return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode())){const i=x.textContent.search(/[（(]/);if(i>0){const r=x.splitText(i),sb=document.createElement("span");sb.className="tl-sub";r.before(sb);sb.appendChild(r);break}}})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-drvbuf]");if(!b)return;e.preventDefault();e.stopPropagation();const y0=window.scrollY;setDrv(b.dataset.drvbuf==="1"?"buf":"raw");try{window.scrollTo(0,y0)}catch(err){}},true);
@@ -2857,7 +2873,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const TODAY={d:null,docMode:"date",
   ids:()=>[...document.querySelectorAll("#chips button[data-d]")].map(b=>+b.dataset.d).filter(d=>days.some(x=>x.d===d)),
   start(){let t=null;try{t=todayDay()}catch(e){}const L=TODAY.ids();if(t&&L.includes(t.d))return t.d;return L.includes(1)?1:L[0]},
-  dayOf(raw){let day;try{day=edPlan(raw,autoTime(recPlan(raw,R(raw))))}catch(e){try{day=R(raw)}catch(e2){day=raw}}return day},
+  dayOf(raw){let day;try{day=edPlan(raw,autoTime(recPlan(raw,R(raw))))}catch(e){ERR("今日頁有效行程 D"+(raw&&raw.d),e);try{day=R(raw)}catch(e2){day=raw}}return day},
   navUrl:k=>pts[k]?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(Q[k]?Q[k]+", Iceland":pts[k][2]+","+pts[k][1])}`:"",
   routeUrl(day){const lg=(day.legs||[]).filter(l=>!l.c2&&!l.walk&&pts[l.a]&&pts[l.b]);if(!lg.length)return "";const ks=[lg[0].a,...lg.map(l=>l.b)].filter((k,i,a)=>i===0||k!==a[i-1]);
     const s=ks.map(k=>Q[k]||pts[k][2]+","+pts[k][1]);return dir(s.length>10?[s[0],...s.slice(1,9),s[s.length-1]]:s)},
@@ -2990,7 +3006,7 @@ DOCX.dayTiles=root=>{const art=root&&root.querySelector("article.day");if(!art||
   TODAY.d=sel;const day=TODAY.dayOf(raw);const ds=art.querySelector(".dsum2");if(ds){ds.classList.add("dsB");ds.insertAdjacentHTML("afterbegin",TODAY.headB(raw,day,ds))}else{const h3=art.querySelector("h3");if(h3)h3.insertAdjacentHTML("afterend",`<div class="dsum2 dsB">${TODAY.headB(raw,day,null)}</div>`)}
   /* 版本／情境掣統一放喺出發通知下面（所有日子同一位置） */try{const an=art.querySelector(".golin.g1")||art.querySelector(".tdep");if(an)[...art.querySelectorAll(".scenbox")].reverse().forEach(b=>an.after(b))}catch(e){}
   if(HPHASE()>=2)art.insertAdjacentHTML("beforeend",TRIPLINKS());try{TODAY.wx(raw,day)}catch(e){}try{tripHero()}catch(e){}};
-{const _m=DOCX.mark;DOCX.mark=function(r){_m.call(DOCX,r);try{DOCX.dayTiles(r)}catch(e){}}}
+{const _m=DOCX.mark;DOCX.mark=function(r){_m.call(DOCX,r);try{DOCX.dayTiles(r)}catch(e){ERR("後處理 DOCX.dayTiles",e)}}}
 /* 首次載入：第 1772 行嘅渲染早過 TIDY／DOCX 後處理接上，所以全部接好之後再渲染一次面板（同轉日子後一致） */try{renderPanel()}catch(e){}
 try{tripHero()}catch(e){}
 /* 得一個 tab（大眾版）就收起底部導航 */
