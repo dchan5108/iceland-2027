@@ -3464,3 +3464,18 @@ details.dmore .dmm .dmseg .seg button[aria-pressed="true"]{background:var(--card
 #bookp .tk-h>.bkn{grid-column:2/-1;grid-row:1}
 #bookp .tk-h>select.tst{grid-column:2;grid-row:2;justify-self:start}
 #bookp .tk-h>.tkimp{grid-column:3;grid-row:2;justify-self:start;margin-top:0}
+/* ===== Design system 第三批 D：點擊範圍 =====
+   用透明 ::before 擴大可撳範圍，外觀同排版不變；按相鄰元件距離計，唔重疊：
+   可以就 44px，位置唔夠最少 32px（已到剔號直向只有 32px）。 */
+.mpick,.tkln,.tkdet,.stlink,.ieb,.tbtns>a.troute,.tbtns .tfull2,.tksort,.flc>summary,.tipcard>summary{position:relative}
+.sched.rich .t .tick::before,.mpick::before,.drvgo::before,.tkln::before,.tkdet::before,.stlink::before,.ieb::before,.docb::before,.tbtns>a.troute::before,.tbtns .tfull2::before,.tksort::before,.flc>summary::before,.tipcard>summary::before{content:"";position:absolute;background:none;pointer-events:auto}
+.sched.rich .t .tick::before{inset:-8px -11px -4px}   /* 22×22 → 實際約 42×33（下一行時間欄喺下面 2px 開始，所以向上擴） */
+.mpick::before{inset:-6px -11px}                     /* 22×32 → 44×44 */
+.drvgo::before{inset:-4px 0}                         /* 高 36 → 44 */
+.tkln::before,.tkdet::before{inset:-8px -5px}        /* 高 28 → 44 */
+.stlink::before{inset:-14px -4px}                    /* 高 17 → 45 */
+.ieb::before{inset:-10px -6px}                       /* 21×13 → 33×33 */
+.docb::before{inset:-6px}                            /* 24／22 → 36／34 */
+.tbtns>a.troute::before,.tbtns .tfull2::before{inset:-6px 0}   /* 高 32 → 44 */
+.tksort::before{inset:-3px 0}                        /* 高 38 → 44 */
+.flc>summary::before,.tipcard>summary::before{inset:-10px 0}  /* 高 21／27 → 41／47 */
