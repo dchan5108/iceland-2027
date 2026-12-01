@@ -81,12 +81,13 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
 (async()=>{
   await new Promise(r=>srv.listen(0,r));const BASE=`http://localhost:${srv.address().port}/index.html`;
   const {chromium}=require(PW);const b=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});
-  const open=async(role,{sim='2027-09-20T10:00',hash='',xls=false,pre=null,poison=false,poisonw=0,poisons=false}={})=>{const ctx=await b.newContext({viewport:{width:390,height:844}});
-    await ctx.addInitScript(([role,sim,xls,pre,poison,poisonw,poisons])=>{try{if(poison)window.__POISON=1;if(poisonw)window.__POISONW=poisonw;if(poisons)window.__POISONS=1;localStorage.clear();if(role!=='pub'){localStorage.setItem('iceland-key','1');localStorage.setItem('iceland-role',role);localStorage.setItem('iceland-gsk','x')}if(sim)localStorage.setItem('iceland-sim',sim);if(xls)localStorage.setItem('iceland-xls','1');localStorage.setItem('iceland-build','2026-11-13-home3');for(const k in pre||{})localStorage.setItem(k,pre[k])}catch(e){}},[role,sim,xls,pre,poison,poisonw,poisons]);
-    const p=await ctx.newPage();p.on('dialog',d=>d.dismiss().catch(()=>{}));const errs=[];p.on('pageerror',e=>errs.push(e.message));
-    await p.route(u=>!u.toString().startsWith('http://localhost:'),r=>r.abort());await p.route(/app\.js/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('const oid=o=>o.k||o.id||o.n;','const oid=o=>o.k||o.id||o.n;window.__VAL={get MO(){return MO},get pts(){return pts},get days(){return days},get SP(){return SP},viewOpt,rowStops,autoTime,get TODAY(){return TODAY},select,renderPanel,get drv(){return drv},dT,baseSig,get edBaseRows(){return edBaseRows}};');
+  const open=async(role,{sim='2027-09-20T10:00',hash='',xls=false,pre=null,poison=false,poisonw=0,poisons=false,gas=null}={})=>{const ctx=await b.newContext({viewport:{width:390,height:844}});
+    await ctx.addInitScript(([role,sim,xls,pre,poison,poisonw,poisons])=>{try{if(poison)window.__POISON=1;if(poisonw)window.__POISONW=poisonw;if(poisons)window.__POISONS=1;/* 只喺第一次載入放測試資料；頁面自己重新載入時保留狀態 */if(sessionStorage.getItem('__vseed'))return;sessionStorage.setItem('__vseed','1');localStorage.clear();if(role!=='pub'){localStorage.setItem('iceland-key','1');localStorage.setItem('iceland-role',role);localStorage.setItem('iceland-gsk','x')}if(sim)localStorage.setItem('iceland-sim',sim);if(xls)localStorage.setItem('iceland-xls','1');localStorage.setItem('iceland-build','2026-11-13-home3');for(const k in pre||{})localStorage.setItem(k,pre[k])}catch(e){}},[role,sim,xls,pre,poison,poisonw,poisons]);
+    const p=await ctx.newPage();p.on('dialog',d=>d.dismiss().catch(()=>{}));const errs=[],gasOps=[];p.on('pageerror',e=>errs.push(e.message));
+    await p.route(u=>!u.toString().startsWith('http://localhost:'),r=>r.abort());
+    /* S7 測試用：模擬 Apps Script 回應（唔會連真正後端） */if(gas)await p.route(/script\.google\.com/,r=>{try{gasOps.push(JSON.parse(r.request().postData()||'{}').op)}catch(e){}r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(gas)})});await p.route(/app\.js/,async r=>{const res=await r.fetch();let t=await res.text();t=t.replace('const oid=o=>o.k||o.id||o.n;','const oid=o=>o.k||o.id||o.n;window.__VAL={get MO(){return MO},get pts(){return pts},get days(){return days},get SP(){return SP},viewOpt,rowStops,autoTime,get TODAY(){return TODAY},select,renderPanel,get drv(){return drv},dT,baseSig,get edBaseRows(){return edBaseRows},get PRIV(){return PRIV}};');
       /* S7 測試用：只有 window.__POISON 先會令公眾版過濾中途出錯（模擬過濾失敗），平時冇作用 */t=t.replace('const clean=s=>{','const clean=s=>{if(window.__POISON&&++window.__POISON>40)throw new Error("validate:poison");');
-      /* window.__POISONW＝日子：遍歷嗰日途中出錯（已過濾一部分）；__POISONS：後備清理都出錯 */t=t.replace('const walk=o=>{','const walk=o=>{if(window.__POISONW){if(o&&o.d===window.__POISONW)window.__inW=1;else if(window.__inW&&Array.isArray(o)){window.__inW=0;throw new Error("validate:poison-walk")}}');t=t.replace('const strip=o=>{','const strip=o=>{if(window.__POISONS&&o&&o.d===window.__POISONW)throw new Error("validate:poison-strip");');r.fulfill({response:res,body:t})});await p.goto(BASE+hash,{waitUntil:'load'});await p.waitForTimeout(1200);return {ctx,p,errs}};
+      /* window.__POISONW＝日子：遍歷嗰日途中出錯（已過濾一部分）；__POISONS：後備清理都出錯 */t=t.replace('const walk=o=>{','const walk=o=>{if(window.__POISONW){if(o&&o.d===window.__POISONW)window.__inW=1;else if(window.__inW&&Array.isArray(o)){window.__inW=0;throw new Error("validate:poison-walk")}}');t=t.replace('const strip=o=>{','const strip=o=>{if(window.__POISONS&&o&&o.d===window.__POISONW)throw new Error("validate:poison-strip");');r.fulfill({response:res,body:t})});await p.goto(BASE+hash,{waitUntil:'load'});await p.waitForTimeout(1200);return {ctx,p,errs,gasOps}};
   const DAYS=T.days.filter(d=>!d.dt&&d.d>=1).map(d=>d.d);
   const schedText=p=>p.evaluate(()=>{const s=[...document.querySelectorAll('.sched')].find(x=>x.getBoundingClientRect().height>0);return s?[...s.querySelectorAll(':scope>.t')].map(t=>t.textContent.trim().slice(0,5))+'|'+[...s.querySelectorAll('.tl-n')].map(n=>n.textContent.trim()).join('¦'):''});
 
@@ -214,6 +215,16 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
       if(Object.keys(leak).length)add('S7','FAIL',`S7:walkfail:${tag}:leak`,`${lab}（D${PD}）後顯示內部內容：${Object.entries(leak).map(([k,n])=>`${k} ${n}`).join('、')}`);
       if(X.errs.length)add('S7','FAIL',`S7:walkfail:${tag}:jserr`,`${lab}：頁面出錯 ${X.errs[0].slice(0,80)}`);
       await X.ctx.close()}}
+  // 5c. 私人資料更新：團員同步後，當次畫面即刻唔再用舊資料（例如已隱藏嘅文件），亦唔會不停重載
+  {const oldP=JSON.stringify({DOCS:[{id:'h0stay',t:'舊'},{id:'v1',t:'保留'}]}),newP=JSON.stringify({DOCS:[{id:'v1',t:'保留'}]});
+    const X=await open('real',{sim:SIM5,pre:{'iceland-priv-0':oldP},gas:{ok:1,sv:11,role:'real',email:'m@example.com',priv:newP,pv:1}});await X.p.waitForTimeout(2500);
+    const r=await X.p.evaluate(()=>({ls:localStorage.getItem('iceland-priv-0')||'',mem:JSON.stringify(window.__VAL&&window.__VAL.PRIV||{})}));
+    if(r.ls.includes('h0stay'))add('S7','FAIL','S7:privsync:ls','私人資料更新後 localStorage 仍有舊文件');
+    if(r.mem.includes('h0stay'))add('S7','FAIL','S7:privsync:mem','私人資料更新後當次畫面仍用舊文件');
+    if(!r.mem.includes('v1'))add('S7','FAIL','S7:privsync:keep','私人資料更新後新資料冇載入');
+    if(X.gasOps.length>2)add('S7','FAIL','S7:privsync:loop',`私人資料更新後重複重載（${X.gasOps.length} 次同步）`);
+    if(X.errs.length)add('S7','FAIL','S7:privsync:jserr',`私人資料更新後頁面出錯：${X.errs[0].slice(0,80)}`);
+    await X.ctx.close()}
   // 6. S5 補充：公眾版總覽同今日頁都唔應有內部內容
   {const X=await open('pub',{sim:SIM5});for(const v of ['d99','today']){await X.p.evaluate(NAV,[v]);const h=await X.p.evaluate(v=>(v==='today'?document.querySelector('#today'):document.getElementById('panel'))?.innerHTML||'',v);
       for(const [k,re] of Object.entries(MARK)){const n=(h.match(re)||[]).length;if(n)add('S5','FAIL',`S5:leak:${v}:${k}`,`公眾版${v==='today'?'今日頁':'總覽'}出現「${k}」${n} 次`)}}
