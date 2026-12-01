@@ -217,6 +217,8 @@ h1{font-family:var(--sans);font-weight:600;margin:0;text-wrap:balance}
 h2{font-size:1.05rem;font-weight:700;margin:22px 0 8px}
 button{font:inherit}
 button:focus-visible,a:focus-visible{outline:2px solid var(--chg);outline-offset:2px}
+/* 連結（Design system 第三批 B）：內文連結＝主題色＋底線（唔只靠顏色）；獨立連結（.gml、.plink、.dlink、.stlink 等）＝主題色、600、冇底線、有箭嘴 */
+a{color:var(--route);text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 h1{font-size:clamp(1.6rem,4.5vw,2.3rem);letter-spacing:.01em}
 /* 動畫只用在狀態切換 */
 *{animation:none!important}
@@ -310,7 +312,8 @@ body{background:var(--topo) 0 0/240px 240px repeat,var(--bg)}
 .dimg{width:100%;border-radius:12px;margin:6px 0}
 .dem summary{cursor:pointer;font-weight:600;color:var(--route,#2a6f97)}
 .dem div{font-size:13px;line-height:1.55;padding:8px 0;overflow-wrap:anywhere}
-.dlink{display:inline-block;margin-top:8px;font-weight:600}
+.dlink{display:inline-block;margin-top:8px;font-weight:600;text-decoration:none}
+.dlink::after{content:" ↗"}
 .dmissp{color:var(--muted,#5b6470);font-size:13px}
 :root{color-scheme:light}
 @media (prefers-color-scheme: dark){
@@ -430,7 +433,7 @@ details.more p{margin:6px 0 0;max-width:80ch}
 .btot small{color:var(--muted);font-size:13px}
 .bsrc{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.8}
 .bsrc a{color:var(--route)}
-.mini{font-size:11px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--route);cursor:pointer}
+.mini{font-size:11px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--route);cursor:pointer;text-decoration:none}
 .bctl select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 .spots details{border-top:1px dashed var(--line);padding:5px 0;font-size:13px}
 .spots details:first-child{border-top:0}
@@ -560,7 +563,7 @@ details.sec[open]>summary::before{content:"▾ "}
 .poph{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .popx{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
 .pop p{margin:4px 0 10px}
-.plink{font-size:13px;color:var(--route);white-space:nowrap}
+.plink{font-size:13px;color:var(--route);font-weight:600;text-decoration:none;white-space:nowrap}
 .pop .ppark{margin-top:-4px;font-size:13px;color:var(--muted)}
 .popb{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-block;font-size:13px;font-weight:500;padding:7px 14px;border-radius:999px;background:var(--route);color:var(--card);text-decoration:none;border:1px solid var(--route);cursor:pointer}
@@ -1253,7 +1256,7 @@ a.sos{color:var(--warn)}
 .tpanel .tgrid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;width:100%}
 .sched.rich .a.drv.cn{flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:13px}
 .sched.rich .a.drv.cn .cnic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;flex:0 0 auto;display:inline-block}
-.stlink{margin-top:3px;border:0;background:none;padding:0;font:inherit;font-size:12px;color:var(--route);cursor:pointer}
+.stlink{margin-top:3px;border:0;background:none;padding:0;font:inherit;font-size:12px;color:var(--route);cursor:pointer;font-weight:600}
 .stlink:hover{text-decoration:underline}
 .sched.rich .a.drv.cn .alrt{margin-left:4px}
 /* ===== 17. 注意事項「今日」首頁、出發準備分頁 ===== */
@@ -1396,7 +1399,7 @@ html,body{overflow-x:hidden}
 /* 景點／餐廳 Google Maps 連結 */
 .sched .gpin{justify-content:center}
 .sched .gpin svg{fill:none;stroke:currentColor;stroke-width:2}
-.sched a.gml{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.sched .gml a{font-weight:600;text-decoration:none}
 .hero .ver{display:block;margin:3px 0 0!important;white-space:normal}
 /* 每日卡按鈕：同一高度、圓角、字級 */
 .dsum2 .dact{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
