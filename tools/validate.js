@@ -15,7 +15,7 @@ let EXC={};try{EXC=JSON.parse(fs.readFileSync(path.join(__dirname,'validate-exce
 const SECT={S1:"ID 及引用",S2:"座標、導航及景點詳情",S3:"時間表／今日／地圖／搜尋一致性",S4:"J&J／T&D 版本完整性",S5:"公眾版內容過濾",S6:"時間順序、重疊及自動計時",S7:"渲染、狀態及容錯（架構基線）"};
 const R=[];// {s, level:'FAIL'|'WARN'|'EXC'|'KNOWN', code, msg}
 /* 已知失敗（修復前 baseline）：代碼開頭符合就列做「已知」，唔計入錯誤；修好之後要喺呢度刪走，否則會出提示。 */
-const KNOWN={'S7:todayd:':'階段 2：DOCX.dayTiles 改寫 TODAY.d','S7:drv:':'階段 3：總車程未統一'};
+const KNOWN={'S7:drv:':'階段 3：總車程未統一'};
 const knownOf=code=>Object.keys(KNOWN).find(k=>code.startsWith(k));
 const add=(s,level,code,msg)=>{const kn=level==='FAIL'&&!EXC[code]&&knownOf(code);R.push({s,level:EXC[code]?'EXC':kn?'KNOWN':level,code,msg,why:EXC[code]||(kn&&KNOWN[kn])})};
 
