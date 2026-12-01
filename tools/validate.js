@@ -163,7 +163,7 @@ const MARK={"AI 建議":/AI 建議/g,"🤖":/🤖/g,"原本時間":/原本 ?\d{1
       const inCard=shown.filter(([w])=>w!=='總覽'&&w!=='地圖路線卡'),vals=new Set(inCard.map(x=>x[1]));
       if(vals.size>1)add('S7','FAIL',`S7:drv:dup:${tag}:d${d}`,`${lab} D${d} 同一張卡顯示 ${vals.size} 個唔同總車程（${inCard.map(([w,v])=>`${w} ${v}`).join('、')}）`)}
     // 今日頁（模擬 D5）
-    await X.p.evaluate(NAV,['today']);const td=await X.p.evaluate(()=>{const t=document.querySelector('#today .thero');return t?{d:+t.dataset.d,v:document.querySelector('#today .tdsB .dhS span')?.textContent||''}:null});
+    await X.p.evaluate(NAV,['today']);const td=await X.p.evaluate(()=>{const t=document.querySelector('#today .thero');return t?{d:+t.dataset.d,v:document.querySelector('#today .thero .dhS span')?.textContent||''}:null});
     if(td&&exp[td.d]){const v=mins(td.v);if(v!=null&&Math.abs(v-exp[td.d])>1)add('S7','FAIL',`S7:drv:${tag}:today`,`${lab} 今日頁 D${td.d} 總車程 ${v} 分，應為 ${exp[td.d]} 分`)}
     else add('S7','WARN',`S7:notoday:${tag}`,`${lab} 未能讀取今日頁總車程`);
     if(X.errs.length)add('S7','FAIL',`S7:jserr:${tag}`,`${lab} JavaScript 出錯：${X.errs[0].slice(0,80)}`);

@@ -3127,7 +3127,7 @@ body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!importa
 /* 今日卡相片：要蓋過 #today／#homeToday 嘅透明底設定 */
 
 /* 今日卡：同行程頁一樣，淺色漸層淡入，日期深色 */
-#today .thero,#homeToday .thero{border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important;padding:0 16px 14px!important;overflow:hidden;background:linear-gradient(180deg,transparent 0,transparent 44px,color-mix(in srgb,var(--card) 70%,transparent) 78px,var(--card) 100px),var(--ph) center 35%/100% auto no-repeat,linear-gradient(135deg,#dfe8e6,#efe6d2)!important}
+#today .thero,#homeToday .thero{border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important;padding:80px 16px 14px!important;overflow:hidden;background:linear-gradient(180deg,transparent 0,transparent 44px,color-mix(in srgb,var(--card) 70%,transparent) 78px,var(--card) 100px),var(--ph) center 35%/100% auto no-repeat,linear-gradient(135deg,#dfe8e6,#efe6d2)!important}
 /* 行程頁出發通知：同今日頁一樣字眼同樣式 */
 .golin.g1 .gl-l{display:inline!important;font-style:normal}
 .golin.g1{margin:0!important;padding:0!important;border-radius:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:14px!important;width:auto!important}
@@ -3154,7 +3154,7 @@ article.day>h3,#panel article.day>h3,#panel .day.dtonly>h3{padding-left:16px!imp
 #today .viewbox,#homeToday .viewbox{margin:0 0 var(--gap-card,14px)!important;padding:10px 16px!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important}
 /* 今日卡相片：固定 200px 相片帶，日期下面唔再留大段空白 */
 #today .thero,#homeToday .thero{padding-bottom:6px!important}
-#today .thero .tsub,#homeToday .thero .tsub{padding-top:92px!important;color:var(--gold)!important;text-shadow:none!important}
+#today .thero .tsub,#homeToday .thero .tsub{padding-top:0!important;color:var(--gold)!important;text-shadow:none!important}
 #today .thero>*:last-child,#homeToday .thero>*:last-child{margin-bottom:0!important}
 /* 行程細項：全文顯示，唔再「…」截斷 */
 .sched .tl-d,.sched .tl-d *,.sched .tl-m,.sched .tl-more,.sched .tl-more *{white-space:normal!important;text-overflow:clip!important}
@@ -3205,10 +3205,10 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 .tseg{display:flex;gap:2px;margin:6px 0 12px;padding:3px;background:var(--fill);border-radius:999px;width:100%;box-sizing:border-box}
 .tseg button{flex:1;border:0;background:transparent;border-radius:999px;min-height:36px;font:inherit;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer}
 .tseg button[aria-pressed="true"]{background:var(--moss);color:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-#home > .pghead,#view-trip > .pghead.pgtrip,#today .thero .tdrow{display:block!important}
+#home > .pghead,#view-trip > .pghead.pgtrip{display:block!important}
 /* 今日：唔顯示日子掣；日期一行，連結放下一行 */
 #today .tchips,#today [data-tgo],.bnav #tab-home:not([hidden]),.bnav #tab-budget:not([hidden]){display:none!important}
-#today .thero .tdate{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:clamp(20px,6.4vw,30px)!important}
+#today .thero .tdate{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:clamp(18px,5.6vw,24px)!important}
 #today .thero .tbtns{position:static!important;flex-wrap:wrap;justify-content:flex-start!important;gap:6px 16px;margin:4px 0 2px!important;width:auto!important}
 /* 明日行程 */
 .tmr .thd2{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -3225,7 +3225,7 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 [data-hgo].dpast,[data-goday].dpast,.ovdays .ovrow.dpast{opacity:.55}
 #today .thero{display:block!important}
 #today .thero .tbtns{display:flex!important;margin-top:6px!important}
-#today .thero .tdrow,#today .thero .tdate{width:100%!important;max-width:none!important}
+#today .thero .tdrow{width:100%!important;max-width:none!important}
 .ovdays{padding:14px 12px!important}
 .ovdays .ovdh{margin:0 4px 8px;font-family:var(--serif);font-size:18px}
 .ovdays .ov{display:flex;flex-direction:column;gap:6px}
@@ -3489,18 +3489,20 @@ details.dmore .dmm .dmseg .seg button[aria-pressed="true"]{background:var(--card
 .flc>summary::before,.tipcard>summary::before{inset:-10px 0}  /* 高 21／27 → 41／47 */
 
 /* ===== UX P2：今日頁層次（下一項卡、快捷列、版本標籤） ===== */
-.tnx{justify-content:space-between}
-.tnxb{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.tnx{flex-direction:column;align-items:stretch;gap:10px}
+.tnxtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tnxb{flex:1 1 160px;min-width:0;display:grid;gap:2px}
 .tnxm{font-size:16px;font-weight:600;line-height:1.4;color:var(--fg)}
 .tnxm small,.tnxd{font-size:var(--fs-meta);font-weight:500;color:var(--muted)}
 .tnxd b{color:var(--fg)}
-.tnxgo{flex:none;gap:6px;height:40px;min-height:40px;padding:0 14px;font-size:14px;font-weight:600;text-decoration:none;align-items:center;max-width:46%}
+.tnxgo{flex:none;gap:6px;height:40px;min-height:40px;padding:0 14px;font-size:14px;font-weight:600;text-decoration:none;align-items:center;max-width:100%;margin-left:auto}
 .tnxgo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tnxgo svg{flex:none;fill:currentColor}
 .tqlinks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 var(--gap-card,14px)}
 .tqlinks a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:var(--fs-meta);font-weight:600}
 .tqlinks .lic{width:18px;height:18px;margin:0;color:var(--route)}
-.tver{flex:0 0 100%;margin:6px 0 0;padding:0;min-height:32px;border:0;background:none;color:var(--muted);font:inherit;font-size:var(--fs-meta);text-align:left;cursor:pointer}
+.tver{position:relative;flex:none;margin:0;padding:var(--tag-pad);border:0;border-radius:var(--tag-r);background:var(--fill);color:var(--muted);font:inherit;font-size:var(--tag-fs);font-weight:var(--tag-fw);line-height:var(--tag-lh);white-space:nowrap;cursor:pointer}
+.tver::before{content:"";position:absolute;inset:-8px -4px}
 .tver b{color:var(--fg);font-weight:600}
 
 .tnxm small{display:block;font-size:var(--fs-meta);font-weight:500;color:var(--muted)}
@@ -3512,4 +3514,19 @@ details.dmore .dmm .dmseg .seg button[aria-pressed="true"]{background:var(--card
 .tnxrow>.navbtn{flex:none;height:40px;min-height:40px;padding:0 14px;gap:6px;font-size:14px;margin-left:auto}
 .tnxrow>.navbtn span{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tnxrow>.navbtn svg{width:16px;height:16px;fill:currentColor}
+
+/* ===== 今日頁 Dashboard：日期列、當日摘要、1＋2 下一項、環境 ===== */
+#today .thero .tdrow{display:flex;align-items:center;gap:8px}
+#today .thero .tdate{flex:1 1 auto;min-width:0}
+.thero>.dhL{margin-top:4px}
+#today .thero .dhR{white-space:normal;font-size:17px}
+.tnxm small.soon{color:var(--warn,#c2410c);font-weight:600}
+.tnxl{list-style:none;margin:0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.tnxl b{color:var(--fg);font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums}
+.tnxa{margin:0;gap:16px}
+.tnxa>a.troute.tlink{margin-left:0}
+.tnxa .tfull2{margin-left:0}
+.tenvr{min-height:0;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.tsun{display:inline-flex;gap:14px;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.tsun>span{display:inline-flex;align-items:center}
 
