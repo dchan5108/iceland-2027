@@ -139,7 +139,7 @@ function xlsOpt(raw){if(!XLS||!raw||!raw.xls)return null;const cl=x=>String(x).r
 function PIN(b,fn){let sel=null,t0=0;try{const a=["data-xls","data-xhl","data-view","data-scen"].find(n=>b.hasAttribute(n));sel=`[${a}="${CSS.escape(b.getAttribute(a))}"]`;t0=b.getBoundingClientRect().top}catch(e){}
   const y=window.scrollY;fn();try{window.scrollTo(0,y);if(sel){const c=[...document.querySelectorAll(sel)].filter(x=>x.offsetParent);if(c.length){const d=x=>Math.abs(x.getBoundingClientRect().top-t0);c.sort((p,q)=>d(p)-d(q));window.scrollBy(0,c[0].getBoundingClientRect().top-t0)}}}catch(e){}}
 function xlsBar(raw){if(!raw||!raw.xls||(!REAL&&!DT))return "";return `<div class="scenbox viewbox noen" role="group" aria-label="行程版本"><span class="sl">版本</span><div class="seg"><button type="button" data-xls="0" aria-pressed="${!XLS}">T&amp;D</button><button type="button" data-xls="1" aria-pressed="${XLS}">J&amp;J</button></div><div class="seg"${XLS?"":" style=\"visibility:hidden\" aria-hidden=\"true\""}><button type="button" data-xhl="1" aria-pressed="${XHL}"${XLS?"":" tabindex=\"-1\""}>標示不同</button></div></div>`}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-xls],[data-xhl]");if(!b)return;if(b.dataset.xls!=null){XLS=b.dataset.xls==="1";store.set("iceland-xls",XLS?"1":"0")}else{XHL=!XHL;store.set("iceland-xhl",XHL?"1":"0")}PIN(b,()=>{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}})});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-xls],[data-xhl]");if(!b)return;if(b.dataset.xls!=null){XLS=b.dataset.xls==="1";store.set("iceland-xls",XLS?"1":"0")}else{XHL=!XHL;store.set("iceland-xhl",XHL?"1":"0")}PIN(b,()=>{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}})});
 function viewOpt(raw){const xo=xlsOpt(raw);if(xo)return xo;try{if(!raw||!raw.view)return null;const o=raw.view.opts.find(x=>x.id===viewId(raw));if(!o)return null;let plan=o.plan,arrive=o.arrive;
   if(o.fn&&CHOICE_FN[o.fn]){const x=CHOICE_FN[o.fn](raw,{...raw,plan:o.base||raw.plan});plan=x.plan;arrive=x.arrive||raw.arrive}
   if(!plan&&!o.legs&&!arrive&&!o.notes)return null;const r={};if(plan)r.plan=plan;if(o.legs)r.legs=o.legs;if(arrive)r.arrive=arrive;if(o.notes)r.notes=o.notes;return r}catch(e){return null}}
@@ -151,7 +151,7 @@ function aiEarly(raw){try{const vo=viewOpt(raw),p=(vo&&vo.plan)||(raw.v?((raw.v[
   const e=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);return xs.map(([tm,t])=>`<div class="tmeta aisug noen">🤖 ${e(tm)}｜${e(t)}</div>`).join("")}catch(e){return ""}}
 function viewBar(raw){if(!REAL&&!DT)return "";/* 公眾版：唔顯示版本切換 */const xb=xlsBar(raw);if(XLS&&raw.xls)return xb;if(!raw.view||raw.view.inline||(raw.v&&scen!=="ok"))return xb;const cur=viewId(raw);
   return xb+`<div class="scenbox viewbox noen" role="group" aria-label="${escA(raw.view.label)}"><span class="sl">${raw.view.label}</span><div class="seg">${raw.view.opts.map(o=>`<button type="button" data-view="${raw.d}|${o.id}" aria-pressed="${o.id===cur}">${o.t}</button>`).join("")}</div></div>${raw.d===6&&cur==="tide"?tideH(raw):""}`}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-view]");if(!b)return;const k=b.dataset.view,q=k.indexOf("|");VIEW[k.slice(0,q)]=k.slice(q+1);store.set("iceland-view",JSON.stringify(VIEW));PIN(b,()=>{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}})});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-view]");if(!b)return;const k=b.dataset.view,q=k.indexOf("|");VIEW[k.slice(0,q)]=k.slice(q+1);store.set("iceland-view",JSON.stringify(VIEW));PIN(b,()=>{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}})});
 const ALL=99;
 let sel=+(store.get("iceland-day2")??ALL);
 /* time display */
@@ -1207,7 +1207,7 @@ function mselGet(d,m){let S={};try{S=JSON.parse(store.get("iceland-meal")||"{}")
 function MSEL(d){try{const M=d&&MO[d.d];if(!M||!d.plan)return d;
   const plan=d.plan.map(r=>{const p=String(r[1]),mt=/^(早午餐|早餐|午餐|晚餐)/.exec(p);if(r[2]!=="m"||!mt||!M[mt[1]])return r;const c=mselGet(d.d,mt[1]),o=M[mt[1]].o.find(x=>oid(x)===c);return [r[0],o?`${mt[1]}：${o.n} ▾`:`${mt[1]}（可選） ▾`,r[2]]});
   return {...d,plan}}catch(e){return d}}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-meal]");if(!b)return;e.preventDefault();e.stopPropagation();const [d,m,v]=b.dataset.meal.split("|");let S={};try{S=JSON.parse(store.get("iceland-meal")||"{}")||{}}catch(x){}S[d+"|"+m]=v;store.set("iceland-meal",JSON.stringify(S));{const sh=$("mealsheet");if(sh)sh.hidden=true}const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-meal]");if(!b)return;e.preventDefault();e.stopPropagation();const [d,m,v]=b.dataset.meal.split("|");let S={};try{S=JSON.parse(store.get("iceland-meal")||"{}")||{}}catch(x){}S[d+"|"+m]=v;store.set("iceland-meal",JSON.stringify(S));{const sh=$("mealsheet");if(sh)sh.hidden=true}drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}},true);
 /* 揀餐廳：Bottom Sheet（行程表只顯示時段、已揀餐廳、導航同「揀／更改」掣） */
 function mealSheet(a){if(!REAL&&!DT)return false;/* 公眾版唯讀 */const SD=(a.closest&&a.closest("#today")&&typeof TODAY.d==="number")?TODAY.d:sel;/* 今日頁用今日嗰日，唔用行程頁選緊嘅日 */const t=a.textContent||"",mt=/(早午餐|早餐|午餐|晚餐)/.exec(t);if(!mt)return false;const M=MO[SD];if(!M||!M[mt[1]])return false;
  let sh=$("mealsheet");if(!sh){sh=document.createElement("div");sh.id="mealsheet";sh.className="msheet";sh.hidden=true;document.body.appendChild(sh);sh.addEventListener("click",e=>{if(e.target===sh||e.target.closest(".mpclose"))sh.hidden=true})}
@@ -1254,7 +1254,7 @@ function tideD6(raw,day){
   return warn(`退潮 ${v} 太遲，和獨木舟和日落撞，選「一般時間」（沒有倒影）`)}
 function tideH(raw){if(raw.d!==6||!DT)return "";const v=String(store.get("iceland-tide-6")||"");/* 管理者：填了就取代預計時間 */
   return `<p class="rhint">Stokksnes 退潮時間（9/17；不填就用預計 ${TIDE_EST}）：<input type="time" data-tide="6" value="${escA(v)}" aria-label="Stokksnes 退潮時間"> <small>出發前大約一個月在 tide-forecast.com（Hornafjörður）查；網站時間是 GMT，即是冰島時間。只存在這部機。</small></p>`}
-document.addEventListener("change",e=>{const c=e.target;if(!c.dataset||!c.dataset.tide)return;store.set("iceland-tide-"+c.dataset.tide,c.value||"");const y=window.scrollY;{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
+document.addEventListener("change",e=>{const c=e.target;if(!c.dataset||!c.dataset.tide)return;store.set("iceland-tide-"+c.dataset.tide,c.value||"");const y=window.scrollY;{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
 function choicePlan(raw,day){
   const id=cPicked(raw),o=DT&&raw.choice&&(!raw.choice.onlyView||viewId(raw)===raw.choice.onlyView)&&raw.choice.opts.find(x=>x.id===id);if(!o)return day;
   let plan=day.plan.filter(r=>!(o.drop||[]).some(re=>re.test(r[1])));
@@ -1315,13 +1315,13 @@ function recPlan(raw,day){
   const i=day.plan.findIndex(r=>/^自由活動/.test(r[1]));if(i<0)return day;
   const plan=[...day.plan];plan.splice(i,1,...rows);return {...day,plan,recAuto:1};
 }
-document.addEventListener("change",e=>{const c=e.target;if(!c.dataset||!c.dataset.recpick)return;const k=c.dataset.recpick,q=k.indexOf("|"),d=k.slice(0,q),id=k.slice(q+1);const a=new Set(RECP[d]||[]);if(c.checked)a.add(id);else a.delete(id);RECP[d]=[...a];store.set("iceland-recp",JSON.stringify(RECP));const y=window.scrollY;{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
-document.addEventListener("change",e=>{const c=e.target;if(!c.dataset||!c.dataset.cpick)return;const k=c.dataset.cpick,q=k.indexOf("|"),d=k.slice(0,q),id=k.slice(q+1);RECP[d]=[...(RECP[d]||[]).filter(x=>!x.startsWith("c:")),"c:"+id];store.set("iceland-recp",JSON.stringify(RECP));const y=window.scrollY;{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cclear]");if(!b)return;const d=b.dataset.cclear;RECP[d]=(RECP[d]||[]).filter(x=>!x.startsWith("c:"));store.set("iceland-recp",JSON.stringify(RECP));const y=window.scrollY;{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
+document.addEventListener("change",e=>{const c=e.target;if(!c.dataset||!c.dataset.recpick)return;const k=c.dataset.recpick,q=k.indexOf("|"),d=k.slice(0,q),id=k.slice(q+1);const a=new Set(RECP[d]||[]);if(c.checked)a.add(id);else a.delete(id);RECP[d]=[...a];store.set("iceland-recp",JSON.stringify(RECP));const y=window.scrollY;{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
+document.addEventListener("change",e=>{const c=e.target;if(!c.dataset||!c.dataset.cpick)return;const k=c.dataset.cpick,q=k.indexOf("|"),d=k.slice(0,q),id=k.slice(q+1);RECP[d]=[...(RECP[d]||[]).filter(x=>!x.startsWith("c:")),"c:"+id];store.set("iceland-recp",JSON.stringify(RECP));const y=window.scrollY;{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cclear]");if(!b)return;const d=b.dataset.cclear;RECP[d]=(RECP[d]||[]).filter(x=>!x.startsWith("c:"));store.set("iceland-recp",JSON.stringify(RECP));const y=window.scrollY;{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
 document.addEventListener("change",e=>{const sl=e.target.closest&&e.target.closest("select[data-sim]");if(!sl)return;SIMN[+sl.dataset.sim]=+sl.value;const y0=window.scrollY;renderPanel();try{window.scrollTo(0,y0)}catch(err){}});
 document.addEventListener("click",e=>{const v=e.target.closest&&e.target.closest("[data-simb]");if(!v)return;const [d,bs]=v.dataset.simb.split("|");SIMB[+d]=bs;const y0=window.scrollY;renderPanel();try{window.scrollTo(0,y0)}catch(err){}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-simreset]");if(!b)return;SIMN[+b.dataset.simreset]=0;SIMB[+b.dataset.simreset]="buf";const y0=window.scrollY;renderPanel();try{window.scrollTo(0,y0)}catch(err){}});
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-recclear]");if(!b)return;{const k=b.dataset.recclear,keep=(RECP[k]||[]).filter(x=>/^sun/.test(x));if(keep.length)RECP[k]=keep;else delete RECP[k]}store.set("iceland-recp",JSON.stringify(RECP));const y=window.scrollY;{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-recclear]");if(!b)return;{const k=b.dataset.recclear,keep=(RECP[k]||[]).filter(x=>/^sun/.test(x));if(keep.length)RECP[k]=keep;else delete RECP[k]}store.set("iceland-recp",JSON.stringify(RECP));const y=window.scrollY;{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
 /* collapsible sections in each day card; open state remembered on this device */
 let SECSHUT=new Set();   /* 旅程期間自己收起「注意事項」就保持收起（只限今次打開網頁） */
 let SECOPEN=new Set();try{SECOPEN=new Set(JSON.parse(store.get("iceland-sec")||"[]"))}catch(e){}
@@ -1558,7 +1558,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.id==="edauto"){EDAU
     const dEnd=oe&&ne?tmE(ne[1])-tmE(oe[1]):d;ev[i][0]=nv;if(EDAUTO&&dEnd){for(let j=i+1;j<ev.length;j++)ev[j][0]=shiftT(ev[j][0],dEnd)}}
   if(t.classList.contains("ea")){ev[i][1]=t.value;if(!ev[i][3]){const k=autoKey(t.value);if(k)ev[i][3]=k}}
   if(t.classList.contains("ek")){ev[i][3]=t.value;EDPICK=null}
-  OPTR=null;edSave();const y=window.scrollY;{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
+  OPTR=null;edSave();const y=window.scrollY;{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-ed]");if(!b)return;const act=b.dataset.ed;
   const raw=days.find(x=>x.d===(b.dataset.d!=null?+b.dataset.d:EDITING));
   if(act==="start")edStart(raw);
@@ -1583,7 +1583,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
     if(act==="delloc"){const k=b.dataset.k;if(!confirm("刪除這個自訂地點？用了它的行會變回「不在地圖」。"))return;delete UPTS[k];delete pts[k];AKN=null;store.set("iceland-upts",JSON.stringify(UPTS));Object.values(EDITS).forEach(rows=>(rows||[]).forEach(r=>{if(r[3]===k)r[3]=""}))}
     if(act==="del")ev.splice(i,1);
     if(act==="add"){const lt=ev.length?tmE(String(ev[ev.length-1][0]).split(/[–-]/).pop()):null;ev.push([lt!=null?ttE(lt+15):"",'新行程',"",""])}}
-  edSave();const y=window.scrollY;{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
+  edSave();const y=window.scrollY;{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
 /* 按住 ≡ 拖動調次序（滑鼠和手機都得）；放手後由改動位置開始重新計時 */
 let DRG=null;
 document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".edrag");if(!h||EDITING==null)return;const row=h.closest(".er");if(!row)return;e.preventDefault();
@@ -1593,7 +1593,7 @@ document.addEventListener("pointermove",e=>{if(!DRG||e.pointerId!==DRG.id)return
   const rows=[...document.querySelectorAll(".editor .er")].filter(r=>r!==DRG.row);let to=0;rows.forEach(r=>{const b=r.getBoundingClientRect();if(e.clientY>b.top+b.height/2)to++});DRG.to=to;
   rows.forEach((r,i)=>{r.classList.toggle("dropb",i===to);r.classList.toggle("dropa",to===rows.length&&i===rows.length-1)})},{passive:false});
 function dragEnd(e){if(!DRG||(e&&e.pointerId!==DRG.id))return;const {from,to}=DRG;DRG.row.style.transform="";DRG.row.classList.remove("drg");document.querySelectorAll(".editor .er").forEach(r=>r.classList.remove("dropb","dropa"));DRG=null;
-  if(EDITING==null||to===from)return;const ev=EDITS[EDITING],sn=gapSnap(ev),[it]=ev.splice(from,1);ev.splice(to,0,it);retime(ev,Math.min(from,to),sn);OPTR=null;edSave();const y=window.scrollY;{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}}try{window.scrollTo(0,y)}catch(err){}}
+  if(EDITING==null||to===from)return;const ev=EDITS[EDITING],sn=gapSnap(ev),[it]=ev.splice(from,1);ev.splice(to,0,it);retime(ev,Math.min(from,to),sn);OPTR=null;edSave();const y=window.scrollY;{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}}try{window.scrollTo(0,y)}catch(err){}}
 document.addEventListener("pointerup",dragEnd);document.addEventListener("pointercancel",e=>{if(!DRG)return;DRG.to=DRG.from;dragEnd(e)});
 function card(raw){
   const day=edPlan(raw,autoTime(recPlan(raw,R(raw)))),tot=day.legs.filter(l=>!l.c2&&!l.walk&&!l.ride).reduce((s,l)=>s+dT(l.m,l.b),0),wkm=day.legs.reduce((s,l)=>s+(l.walk||0),0),k=sunKey[day.d],Nd=254+day.d,du=dayUrl(day);
@@ -1694,7 +1694,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 /* 自訂行程：和原本行程分開儲存（iceland-custom-dN）；登入了會同步，沒有登入就只存在這部機 */
 var ADDOPEN=new Set();
 /* 加入日出（可選日出行程）：按一下加入／取消 */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-suntog]");if(!b)return;const k=b.dataset.suntog,q=k.indexOf("|"),d=k.slice(0,q),id=k.slice(q+1);const a=new Set(RECP[d]||[]);if(a.has(id))a.delete(id);else a.add(id);RECP[d]=[...a];store.set("iceland-recp",JSON.stringify(RECP));const y=window.scrollY;{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-suntog]");if(!b)return;const k=b.dataset.suntog,q=k.indexOf("|"),d=k.slice(0,q),id=k.slice(q+1);const a=new Set(RECP[d]||[]);if(a.has(id))a.delete(id);else a.add(id);RECP[d]=[...a];store.set("iceland-recp",JSON.stringify(RECP));const y=window.scrollY;{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}}try{window.scrollTo(0,y)}catch(err){}});
 /* 可選行程：浮動視窗 */
 /* 今日重點：撳景點開一段小簡介 */
 const SPV={skafv:{t:"斯卡夫塔山遊客中心",d:"瓦特納冰川國家公園南面的遊客中心，有餐飲、廁所和停車場；Svartifoss 和冰川舌步道都由這裡出發。"},fjallf:{t:"Fjallsárlón 冰浮",d:"穿上防水浮力衣，在 Fjallsárlón 浮冰之間的湖水仰臥漂浮；導遊講解並在旁看顧。"}};
@@ -1782,7 +1782,7 @@ $("zin").addEventListener("click",()=>zoomAt(.7,...ctr()));$("zout").addEventLis
 
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-scen]");if(b)PIN(b,()=>setScen(b.dataset.scen))});
 function mapHint(){const e=$("maphint1");if(e)e.textContent=(REAL||DT)?(drv==="raw"?"現在顯示導航時間（Google Maps 原始車程）；點擊景點查看詳情。":"現在顯示行程預算（導航時間加緩衝）；點擊景點查看詳情。"):"點擊景點查看詳情；車程為約數。"}
-function setDrv(v){drv=v;try{DRV.on=v==="buf"}catch(e){}mapHint();store.set("iceland-drvbuf",v==="buf"?"1":"0");$("dv-buf").setAttribute("aria-pressed",String(v==="buf"));$("dv-raw").setAttribute("aria-pressed",String(v==="raw"));{const td0=TODAY.d;drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent){TODAY.d=td0;TODAY.render()}}catch(err){}}}
+function setDrv(v){drv=v;try{DRV.on=v==="buf"}catch(e){}mapHint();store.set("iceland-drvbuf",v==="buf"?"1":"0");$("dv-buf").setAttribute("aria-pressed",String(v==="buf"));$("dv-raw").setAttribute("aria-pressed",String(v==="raw"));{drawMap();renderPanel();dim();try{if(TODAY.box&&TODAY.box.offsetParent)TODAY.render()}catch(err){}}}
 $("dv-buf").addEventListener("click",()=>setDrv("buf"));$("dv-raw").addEventListener("click",()=>setDrv("raw"));
 if(REAL){$("drvgrp").hidden=false;document.querySelectorAll(".rawonly").forEach(e=>e.hidden=false)}$("dv-buf").setAttribute("aria-pressed",String(drv==="buf"));$("dv-raw").setAttribute("aria-pressed",String(drv==="raw"));
 {const TD=todayDay();if(TD)sel=TD.d}if(!days.some(x=>x.d===sel))sel=(days.find(x=>x.d>=1)||days[0]).d;setScen(scen);select(sel);
@@ -2909,7 +2909,7 @@ const TODAY={d:null,docMode:"date",
     return `<div class="tgrid2">${stayT}${wx}${sun}</div>`},
   wx(raw,day){const k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null);if(!k||!pts[k])return;
     const date=new Date(Date.UTC(2027,8,11+raw.d)).toISOString().slice(0,10),diff=(Date.parse(date)-nowIS())/864e5;if(diff>15||diff<-1)return;
-    const [,lon,lat]=pts[k];try{TODAY.aur(raw,day,lat,lon,date,diff)}catch(e){}fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&wind_speed_unit=ms&timezone=Atlantic%2FReykjavik&start_date=${date}&end_date=${date}`).then(r=>r.json()).then(j=>{const D=j&&j.daily;if(!D||!D.time||!D.time.length||TODAY.d!==raw.d)return;
+    const [,lon,lat]=pts[k];try{TODAY.aur(raw,day,lat,lon,date,diff)}catch(e){}fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&wind_speed_unit=ms&timezone=Atlantic%2FReykjavik&start_date=${date}&end_date=${date}`).then(r=>r.json()).then(j=>{const D=j&&j.daily;if(!D||!D.time||!D.time.length||TODAY.wxd!==raw.d)return;
       const a=$("twx");if(a)a.innerHTML=`<b title="${WXC[D.weather_code[0]]||""}">${TODAY.wxIcon(D.weather_code[0])}</b><span>${Math.round(D.temperature_2m_max[0])}° / ${Math.round(D.temperature_2m_min[0])}°</span><small>風 ${Math.round(D.wind_speed_10m_max[0])} m/s</small>`;
       try{const tp=wxTips(D),bx=TODAY.box;if(tp.length&&bx){let sec=bx.querySelector(".tnotes");if(!sec){const q=bx.querySelector(".tquick")||bx.querySelector(".tdsB");if(!q)return;q.insertAdjacentHTML("afterend",`<section class="tcard tnotes noen"><div class="thd2"><b>⚠️ 今日注意</b></div><ul></ul></section>`);sec=bx.querySelector(".tnotes")}
         sec.querySelector("ul").insertAdjacentHTML("afterbegin",tp.map(x=>`<li class="twxtip">${DOCX.esc(x)}</li>`).join(""))}}catch(e){}}).catch(()=>{})},
@@ -2919,7 +2919,7 @@ const TODAY={d:null,docMode:"date",
     const cl=fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=cloud_cover&timezone=GMT&start_date=${date}&end_date=${nx}`).then(r=>r.json()).then(j=>{const h=j&&j.hourly;if(!h||!h.time)return null;const v=h.time.map((t,i)=>[t,h.cloud_cover[i]]).filter(([t])=>t>=ca&&t<=cb).map(x=>x[1]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null}).catch(()=>null);
     const kp=diff>3?Promise.resolve(null):fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json").then(r=>r.json()).then(j=>{const rows=(Array.isArray(j)?j:[]).map(r=>Array.isArray(r)?{t:r[0],k:r[1]}:{t:r.time_tag,k:r.kp}).filter(r=>/^\d{4}-/.test(String(r.t)));
       const a=Date.parse(date+"T21:00:00Z"),b=Date.parse(nx+"T03:00:00Z"),v=rows.filter(r=>{const t=Date.parse(String(r.t).replace(" ","T")+(String(r.t).endsWith("Z")?"":"Z"));return t>=a&&t<b}).map(r=>+r.k).filter(x=>!isNaN(x));return v.length?Math.max(...v):null}).catch(()=>null);
-    Promise.all([cl,kp]).then(([c,k])=>{try{AUR.fill(raw.d,c,k)}catch(e){}if(AURFX){if(TODAY.d===raw.d&&TODAY.live&&TODAY.live())AUR.status(box,c,k,dk,raw.d);return}if(c==null&&k==null||TODAY.d!==raw.d)return;
+    Promise.all([cl,kp]).then(([c,k])=>{try{AUR.fill(raw.d,c,k)}catch(e){}if(AURFX){if(TODAY.wxd===raw.d&&TODAY.live&&TODAY.live())AUR.status(box,c,k,dk,raw.d);return}if(c==null&&k==null||TODAY.wxd!==raw.d)return;
       const lv=c!=null&&c>=80?0:k==null?(c<40?1:0):k>=4&&(c==null||c<50)?2:k>=3&&(c==null||c<70)?1:k>=2&&(c==null||c<40)?1:0;
       const word=k==null?(lv?"天空清，有機會":"雲多，機會低"):["機會低","有機會","機會高"][lv];
       box.innerHTML=`🌌 今晚極光 <b class="${["al","am","ah"][lv]}">${word}</b><small>${[k!=null?`Kp ${Math.round(k*10)/10}`:"",c!=null?`雲量 ${c}%`:""].filter(Boolean).join(" · ")}${k==null?" · 極光指數 3 日內才有":""}</small>`;box.hidden=false})},
@@ -2972,7 +2972,7 @@ const TODAY={d:null,docMode:"date",
     box.querySelectorAll("[data-tgo]").forEach(b=>b.onclick=()=>{TODAY.d=td.d;TODAY.render()});
     box.querySelectorAll("[data-tfull]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.tfull);window.scrollTo(0,0)});
     try{if(window.BADGES){const tk=[...new Set((day.legs||[]).flatMap(l=>[l.a,l.b]))],qk=box.querySelector(".tquick");if(qk)BADGES.merge(qk,tk,(day.plan||[]).map(r=>r[1]).join(" "))}}catch(e){}
-    TODAY.wx(raw,day)}
+    TODAY.wxd=raw.d;TODAY.wx(raw,day)}
 };
 const E0=s=>DOCX.esc(s);
 /* ===== 導航：3 個主分頁（準備／今日／行程）；行程分「旅程總覽／詳細時間表」；按日期自動揀頁 ===== */
@@ -3003,7 +3003,7 @@ const TRIPLINKS=()=>`<section class="hlinks dlinks"><div class="hicons noen">
     <a href="tel:112"><i>📞</i><span>112</span></a><a href="https://en.vedur.is/" target="_blank" rel="noopener"><i>🌤️</i><span>天氣</span></a>
     <a href="https://umferdin.is/en" target="_blank" rel="noopener"><i>🛣️</i><span>路況</span></a><a href="https://safetravel.is/" target="_blank" rel="noopener"><i>⚠️</i><span>安全</span></a></div></section>`;
 DOCX.dayTiles=root=>{const art=root&&root.querySelector("article.day");if(!art||typeof sel!=="number"||art.querySelector(".dhB"))return;const raw=days.find(x=>x.d===sel);if(!raw)return;
-  TODAY.d=sel;const day=TODAY.dayOf(raw);const ds=art.querySelector(".dsum2");if(ds){ds.classList.add("dsB");ds.insertAdjacentHTML("afterbegin",TODAY.headB(raw,day,ds))}else{const h3=art.querySelector("h3");if(h3)h3.insertAdjacentHTML("afterend",`<div class="dsum2 dsB">${TODAY.headB(raw,day,null)}</div>`)}
+  /* 行程頁頭條借用今日頁天氣／極光：只設定天氣目標日（TODAY.wxd），唔改今日頁狀態 TODAY.d */TODAY.wxd=sel;const day=TODAY.dayOf(raw);const ds=art.querySelector(".dsum2");if(ds){ds.classList.add("dsB");ds.insertAdjacentHTML("afterbegin",TODAY.headB(raw,day,ds))}else{const h3=art.querySelector("h3");if(h3)h3.insertAdjacentHTML("afterend",`<div class="dsum2 dsB">${TODAY.headB(raw,day,null)}</div>`)}
   /* 版本／情境掣統一放喺出發通知下面（所有日子同一位置） */try{const an=art.querySelector(".golin.g1")||art.querySelector(".tdep");if(an)[...art.querySelectorAll(".scenbox")].reverse().forEach(b=>an.after(b))}catch(e){}
   if(HPHASE()>=2)art.insertAdjacentHTML("beforeend",TRIPLINKS());try{TODAY.wx(raw,day)}catch(e){}try{tripHero()}catch(e){}};
 {const _m=DOCX.mark;DOCX.mark=function(r){_m.call(DOCX,r);try{DOCX.dayTiles(r)}catch(e){ERR("後處理 DOCX.dayTiles",e)}}}
