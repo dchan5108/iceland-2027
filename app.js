@@ -2989,6 +2989,7 @@ DOCX.dayTiles=root=>{const art=root&&root.querySelector("article.day");if(!art||
   /* 版本／情境掣統一放喺出發通知下面（所有日子同一位置） */try{const an=art.querySelector(".golin.g1")||art.querySelector(".tdep");if(an)[...art.querySelectorAll(".scenbox")].reverse().forEach(b=>an.after(b))}catch(e){}
   if(HPHASE()>=2)art.insertAdjacentHTML("beforeend",TRIPLINKS());try{TODAY.wx(raw,day)}catch(e){}try{tripHero()}catch(e){}};
 {const _m=DOCX.mark;DOCX.mark=function(r){_m.call(DOCX,r);try{DOCX.dayTiles(r)}catch(e){}}}
+/* 首次載入：第 1772 行嘅渲染早過 TIDY／DOCX 後處理接上，所以全部接好之後再渲染一次面板（同轉日子後一致） */try{renderPanel()}catch(e){}
 try{tripHero()}catch(e){}
 /* 得一個 tab（大眾版）就收起底部導航 */
 try{const vt=[...document.querySelectorAll(".bnav [role=tab]")].filter(b=>!b.hidden);if(vt.length<=1)document.documentElement.classList.add("nonav")}catch(e){}
