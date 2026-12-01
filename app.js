@@ -187,8 +187,14 @@ if(!REAL){
   const isNote=v=>Array.isArray(v)&&typeof v[0]==="string"&&v.length<=2&&(v.length===1||typeof v[1]!=="string");
   const walk=o=>{if(Array.isArray(o)){for(let i=o.length-1;i>=0;i--){const v=o[i];if(typeof v==="string")o[i]=safe(v);else if(isNote(v)&&INT.test(v[0]))o.splice(i,1);else if(v&&typeof v==="object"&&!(v instanceof RegExp))walk(v)}}
     else if(o&&typeof o==="object"&&!(o instanceof RegExp)){for(const k of Object.keys(o)){const v=o[k];if(typeof v==="string")o[k]=safe(v);else if(v&&typeof v==="object"&&!(v instanceof RegExp))walk(v)}}};
-  T.days.forEach(walk);days.forEach(walk);
-  if(window.DATA&&DATA.SP)walk(DATA.SP);if(window.DATA&&DATA.DLY)walk(DATA.DLY);if(T.DLY)walk(T.DLY);
+  /* 遍歷本身出錯（未完成過濾）：嗰部分改用只認內部字眼嘅後備清理；後備都失敗就唔顯示嗰部分（寧可少顯示） */
+  const isObj=v=>v&&typeof v==="object"&&!(v instanceof RegExp);
+  const strip=o=>{if(Array.isArray(o)){for(let i=o.length-1;i>=0;i--){const v=o[i];if(typeof v==="string"){if(FALL.test(v))o[i]=""}else if(isNote(v)&&(INT.test(v[0])||FALL.test(v[0])))o.splice(i,1);else if(isObj(v))strip(v)}}
+    else if(isObj(o)){for(const k of Object.keys(o)){const v=o[k];if(typeof v==="string"){if(FALL.test(v))o[k]=""}else if(isObj(v))strip(v)}}};
+  const guard=(o,lab)=>{try{walk(o);return true}catch(e){ERR("公眾版過濾 "+lab,e);try{strip(o);return true}catch(e2){ERR("公眾版過濾後備 "+lab,e2);return false}}};
+  const drop=new Set();T.days.forEach(d=>{if(!guard(d,"D"+d.d))drop.add(d)});days.forEach(d=>{if(!drop.has(d)&&!guard(d,"D"+d.d))drop.add(d)});
+  if(drop.size){for(let i=T.days.length-1;i>=0;i--)if(drop.has(T.days[i]))T.days.splice(i,1);days=days.filter(d=>!drop.has(d))}
+  for(const L of [window.DATA&&DATA.SP,window.DATA&&DATA.DLY,T.DLY])if(isObj(L))for(const k of Object.keys(L)){if(typeof L[k]==="string")L[k]=safe(L[k]);else if(isObj(L[k])&&!guard(L[k],k))delete L[k]}
   }catch(e){ERR("公眾版過濾",e)}}
 /* 管理者版：D6 Ósland 日落、D7 鑽石沙灘、D5 T&D Stuðlagil 預設已加入（只做一次） */
 try{if(DT){let ch=0;[[6,"osland6"],[7,"dusk7"],[5,"stud5t"]].forEach(([d,id])=>{if(store.get("iceland-seed-"+id)&&id!=="osland6")return;if(id==="osland6"&&(RECP[d]||[]).includes(id))return;/* D6 日落已冇掣：Ósland 固定加入 */RECP[d]=[...new Set([...(RECP[d]||[]),id])];store.set("iceland-seed-"+id,"1");ch=1});if(ch)store.set("iceland-recp",JSON.stringify(RECP))}}catch(e){}
