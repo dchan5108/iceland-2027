@@ -36,11 +36,11 @@ const PAGE=([CAND,MODE,SCOPE])=>{const norm=s=>String(s).replace(/@media/g,'').r
   const restored=same(snap());return {bad:[...bad],missing,runs,restored}};
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const BASE=`http://localhost:${srv.address().port}/index.html`;
   const {chromium}=require(PW);const b=await chromium.launch(LAUNCH);const R={};const badAll=new Set();
-  for(const [role,cs,w,VIEWS] of CFG){const ctx=await b.newContext({viewport:{width:w,height:844},colorScheme:cs,serviceWorkers:'block'});
-    await ctx.addInitScript(role=>{localStorage.clear();if(role!=='pub'){localStorage.setItem('iceland-key','1');localStorage.setItem('iceland-role',role);localStorage.setItem('iceland-gsk','x')}localStorage.setItem('iceland-sim','2027-09-20T10:00');localStorage.setItem('iceland-build','2026-11-13-home3')},role);
-    for(const v of VIEWS){const p=await ctx.newPage();await p.clock.setFixedTime(new Date('2027-09-20T10:00:00'));p.on('dialog',d=>d.dismiss().catch(()=>{}));
+  for(const [role,cs,w,VIEWS,SIM='2027-09-20T10:00'] of CFG){const ctx=await b.newContext({viewport:{width:w,height:844},colorScheme:cs,serviceWorkers:'block'});
+    await ctx.addInitScript(([role,SIM])=>{localStorage.clear();if(role!=='pub'){localStorage.setItem('iceland-key','1');localStorage.setItem('iceland-role',role);localStorage.setItem('iceland-gsk','x')}localStorage.setItem('iceland-sim',SIM);localStorage.setItem('iceland-build','2026-11-13-home3')},[role,SIM]);
+    for(const v of VIEWS){const p=await ctx.newPage();await p.clock.setFixedTime(new Date(SIM+':00'));p.on('dialog',d=>d.dismiss().catch(()=>{}));
       await p.route(u=>!u.toString().startsWith('http://localhost:'),r=>r.abort());await p.goto(BASE,{waitUntil:'load'});await p.waitForTimeout(1500);await go(p,v);
-      const r=await p.evaluate(PAGE,[CAND,MODE,SCOPE]);R[`${role}_${cs}_${w}_${v}`]=r;r.bad.forEach(i=>badAll.add(i));await p.close();process.stderr.write('.')}
+      const r=await p.evaluate(PAGE,[CAND,MODE,SCOPE]);R[`${role}_${cs}_${w}_${v}`+(SIM==='2027-09-20T10:00'?'':'_'+SIM.replace(/\D/g,'').slice(4))]=r;r.bad.forEach(i=>badAll.add(i));await p.close();process.stderr.write('.')}
     await ctx.close()}
   const out={通過:CAND.filter((c,i)=>!badAll.has(i)),唔通過:CAND.filter((c,i)=>badAll.has(i)),畫面:R};
   fs.writeFileSync(process.argv[3],JSON.stringify(out,null,1));console.log(`通過 ${out.通過.length}／唔通過 ${out.唔通過.length}`);await b.close();srv.close()})().catch(e=>{console.error(e.message);process.exit(2)});
