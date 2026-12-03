@@ -945,8 +945,8 @@ html.dt .editor{border-radius:var(--r-m);border-style:solid;border-color:var(--l
 
   
 #view-trip{max-width:1400px;column-gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-auto-flow:row dense}
-.bnav{transform:none!important;width:auto!important;height:auto!important;inset:auto!important;flex-direction:row!important;align-items:center}
-.bnav button{display:flex;width:auto!important;flex:0 0 auto;align-items:center;gap:8px;font-size:14px;padding:8px 16px!important;box-shadow:none}
+.bnav{width:auto!important;inset:auto!important;align-items:center}
+.bnav button{display:flex;width:auto!important;flex:0 0 auto;align-items:center;gap:8px;font-size:14px;box-shadow:none}
 .bnav svg{width:20px;height:20px}
 .bnav .full{display:inline;font-style:normal}
 .bnav #tab-trip span{margin-left:6px;font-size:11px;font-weight:500;color:var(--muted);background:var(--bg);border-radius:999px;padding:1px 8px}
@@ -1434,9 +1434,8 @@ body{background:var(--bg);font-size:16px;-webkit-font-smoothing:antialiased}
 .bkb,.alrt{background:var(--fill);color:var(--muted);border:0;font-weight:var(--tag-fw)}
 .alrt.drvA,.alrt.bookA{background:var(--al-drvbg);color:var(--meal)}
 /* 底部分頁列：磨砂、小分隔線、已選＝強調色 */
-.bnav{background:var(--nav)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:0!important;border-top:.5px solid var(--line)!important;box-shadow:none!important;border-radius:0!important}
+.bnav{background:var(--nav)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);}
 .bnav button{background:none!important;color:var(--muted)!important}
-.bnav button[aria-selected="true"]{color:var(--route)!important;background:none!important}
 /* 地圖控制：白色磨砂小方塊 */
 .mapctl button,.rmode{color:var(--route)}
 @media (max-width:560px){
@@ -1446,8 +1445,6 @@ body{background:var(--bg);font-size:16px;-webkit-font-smoothing:antialiased}
 :root:not([data-theme="light"]) .navbtn{color:#000!important}
 }
 @media (min-width:820px){
-.bnav{border:0!important}
-.bnav button[aria-selected="true"]{border-radius:12px!important}
 }
 .mapbox{border-radius:var(--r-l)!important;overflow:hidden}
 /* 注意事項等 details 標題 */
@@ -1477,7 +1474,7 @@ body,button,input,select,textarea{font-family:var(--sans)!important}
 .day,.card2,.tcat,.stc,.pdash2,.mapbox,.prelist li,.bkchk li,.thd,.sd-t,.ovrow,.scenbox{border-radius:var(--r-l)!important}
 .ovrow{border:0!important;box-shadow:none}
 /* 分頁標題 */
-.pghead h2,#tips h2,#stays h2,#prep h2,.pg h2{font-size:24px!important;font-weight:700!important;letter-spacing:-.01em}
+.pghead h2,#tips h2,#stays h2,#prep h2,.pg h2{letter-spacing:-.01em}
 /* ---- 次級分頁（出發準備、注意事項分類）：iOS 分段／膠囊 ---- */
 .tcatnav .tct,.psub .tct{display:inline-flex!important;align-items:center;gap:6px;background:var(--fill)!important;color:var(--fg)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;padding:7px 14px!important;font-weight:600;min-height:36px}
 .tcatnav .tct svg{width:18px;height:18px;color:var(--muted)!important}
@@ -1534,12 +1531,11 @@ html.dt .hero h1{padding-right:52px}
 }
 @media (max-width:819px){
 /* 手機底部導航 */
-.bnav{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(16px)!important;backdrop-filter:saturate(180%) blur(16px)!important;border-top:.5px solid var(--glass-edge)!important;box-shadow:none!important;grid-auto-columns:1fr}
+.bnav{-webkit-backdrop-filter:saturate(180%) blur(16px)!important;backdrop-filter:saturate(180%) blur(16px)!important;border-top:.5px solid var(--glass-edge)!important;grid-auto-columns:1fr}
 .bnav .mtab:not([hidden]){display:grid!important}
 .bnav #tab-prep,.bnav #tab-tips,.bnav #tab-trip span{display:none!important}
 .bnav .mlab{display:inline!important}
 .bnav button,.bnav button[aria-selected="true"]{color:var(--muted)!important}
-.bnav button.msel{color:var(--route)!important}
 .bnav button svg{stroke-width:1.8}
 .bnav button.msel svg{stroke-width:2.3}
 .bnav #tab-more svg circle{fill:currentColor;stroke:none}
@@ -1734,13 +1730,12 @@ dialog.optdlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:12px 20px 
 /* ===== 26. 桌面頂部導航＋地圖控制分層 ===== */
 
   
-.bnav{position:sticky!important;z-index:30;background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(16px)!important;backdrop-filter:saturate(180%) blur(16px)!important;border-bottom:.5px solid var(--glass-edge)!important;border-radius:0!important;margin:0 -20px 10px!important;padding:6px 20px!important;display:flex!important;gap:4px}
+.bnav{z-index:30;-webkit-backdrop-filter:saturate(180%) blur(16px)!important;backdrop-filter:saturate(180%) blur(16px)!important;border-radius:0!important;gap:4px}
 .bnav #tab-trip span,.mvseg{display:none!important}
 .bnav button{border-radius:12px!important}
 #view-trip>.chips,.chips{top:52px!important}
 .mapcol{top:110px!important}
 .srow{justify-content:flex-end}
-.bnav{top:0!important;bottom:auto!important}
 }
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
 @media (min-width:820px){
@@ -1872,21 +1867,20 @@ html,body{overflow-x:clip!important;overflow-y:visible!important}
 @media (max-width:819px){
 .bnav button[aria-selected="true"]{color:var(--route)!important}
 .bnav button span{font-size:12px;font-weight:500}
-.srow{display:flex!important;justify-content:flex-start;padding-block:4px}
+.srow{justify-content:flex-start;padding-block:4px}
 }
 @media screen and (max-width:819px){
 /* ==== maptop ==== */
 /* ===== 28. 手機：地圖固定在上面（約三分一畫面），行程在下面；可以收起 ===== */
 
   
-.srow{display:flex!important;justify-content:flex-end;padding-block:4px;position:static!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.srow{justify-content:flex-end;padding-block:4px;-webkit-backdrop-filter:none!important;}
   
 /* ==== mapslim ==== */
 /* ===== 29. 手機地圖：精簡（不擠） ===== */
 
   
 .srow .mvseg,.mback,html[data-page="trip"] .hero:not(.compact) .sub.meta,html[data-page="trip"] .hero .ver,html[data-page="trip"] .hero .loginbtn{display:none!important}
-.srow .maptog{display:inline-flex!important}
 #view-trip:not(.nomap) .mapcol{display:block!important;position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:5;background:var(--bg);margin:0 -2px}
 #view-trip.nomap .mapcol{display:none!important}
 #view-trip .mapcol .mapbox svg#map{min-height:0!important}
@@ -1996,17 +1990,17 @@ html[data-page="trip"] .hero{padding-bottom:0!important}
 html.sbmin{--sbw:68px}
 .wrap>*{grid-column:2;min-width:0;width:auto;box-sizing:border-box;margin-left:32px!important;margin-right:32px!important}
 .wrap>.hero{padding-top:24px}
-.wrap>#home{margin-left:32px!important;margin-right:32px!important;max-width:none;width:auto}
+.wrap>#home{max-width:none;width:auto}
 .wrap>#prep,.wrap>#tips,.wrap>#stays{margin-left:32px!important;margin-right:32px!important;width:auto!important;max-width:none!important}
-.wrap>.bnav{grid-column:1;grid-row:1/span 30;position:sticky!important;top:0!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:auto!important;align-self:start;height:100vh!important;max-height:none;min-height:100vh;box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:stretch;gap:2px;margin:0!important;padding:12px!important;background:var(--side,#ececf0)!important;border:0!important;border-right:.5px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden}
-.wrap>.bnav button{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;align-self:stretch;width:100%;max-width:none;flex:0 0 auto;margin:0!important;padding:10px 12px!important;font-size:15px;text-align:left;border-radius:12px!important;white-space:nowrap;box-sizing:border-box}
+.wrap>.bnav{grid-column:1;grid-row:1/span 30;position:sticky!important;top:0!important;transform:none!important;align-self:start;max-height:none;min-height:100vh;box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:stretch;gap:2px;margin:0!important;padding:12px!important;background:var(--side,#ececf0)!important;border:0!important;border-right:.5px solid var(--line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden}
+.wrap>.bnav button{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;align-self:stretch;width:100%;max-width:none;flex:0 0 auto;padding:10px 12px!important;font-size:15px;text-align:left;white-space:nowrap;box-sizing:border-box}
 .wrap>.bnav button>*{margin:0!important}
-.wrap>.bnav button span,.wrap>.bnav button .mlab{font-size:15px!important;display:inline!important}
+.wrap>.bnav button span,.wrap>.bnav button .mlab{font-size:15px!important;}
 .wrap>.bnav button svg{width:20px;height:20px;flex:0 0 20px}
 .wrap > .bnav button:not([aria-selected="true"]):hover,.wrap > .bnav .sbtog:hover{background:var(--fill)!important}
 .wrap > .bnav .mtab,.wrap > .bnav #tab-stay,.wrap > .bnav button[hidden],.wrap > .bnav #tab-trip span,.wrap > .bnav #tab-trip .mlab,html.sbmin .wrap > .bnav button span,html.sbmin .wrap > .bnav button em,html.sbmin .wrap > .bnav button .mlab,html.sbmin .wrap > .bnav #tab-trip em.full{display:none!important}
 .wrap>.bnav #tab-trip em.full{display:inline;font-style:normal;font-size:15px}
-.wrap>.bnav .sbtog{color:var(--muted)!important;margin-bottom:8px!important;background:none!important;display:flex!important}
+.wrap>.bnav .sbtog{margin-bottom:8px!important;display:flex!important}
 html.sbmin .wrap>.bnav{padding:12px 10px!important}
 html.sbmin .wrap>.bnav button{justify-content:center!important;padding:10px 0!important;gap:0}
 #view-trip .mapcol{top:16px!important}
@@ -2219,8 +2213,8 @@ article.day>h3>.h3act{margin-left:auto;margin-top:0;display:inline-flex;gap:8px;
 #view-trip.mvmap .mapcol{display:block!important;position:static}
 #view-trip.mvmap #panel,#view-trip .dsum2 .mapbtn,#view-trip.mvmap .mback{display:none!important}
 #view-trip.mvmap .mapbox svg#map{height:calc(100dvh - 290px)!important;min-height:300px}
-body #view-trip>.srow.srow{display:flex!important;position:sticky!important;top:0;height:0;justify-content:flex-end;align-items:flex-start;z-index:7;margin:0;padding:0 16px 0 0;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;width:auto}   /* 行程／地圖切換放入日子列右邊（唔再浮喺內容上） */
-body #view-trip>.srow.srow .mvseg{display:inline-flex!important;margin-top:5px;background:var(--card)!important;box-shadow:0 0 0 1px var(--line),0 0 0 6px var(--bg),-20px 0 14px 6px var(--bg)!important;border-radius:999px!important;padding:2px!important}
+body #view-trip>.srow.srow{display:flex!important;position:sticky!important;top:0;height:0;justify-content:flex-end;align-items:flex-start;z-index:7;margin:0;padding:0 16px 0 0;-webkit-backdrop-filter:none!important;width:auto}   /* 行程／地圖切換放入日子列右邊（唔再浮喺內容上） */
+body #view-trip>.srow.srow .mvseg{display:inline-flex!important;margin-top:5px;background:var(--card)!important;box-shadow:0 0 0 1px var(--line),0 0 0 6px var(--bg),-20px 0 14px 6px var(--bg)!important;border-radius:999px!important;}
 body #view-trip>.srow.srow .mvseg button{border-radius:999px!important;min-height:34px;min-width:40px;justify-content:center;padding:0 10px}
 body #view-trip>.srow.srow .mvl{display:none}
 body #view-trip>.chips{padding-right:104px}
@@ -2244,7 +2238,7 @@ article.day>h3 .optbtn span{display:none}
 .hero.compact .hlogin{top:4px}
 .hero:has(#tools) .hlogin{right:124px}
 .hcard,.tcard,.bppl{background:var(--card)!important;border:0!important;border-radius:12px!important;padding:16px 18px!important;box-shadow:none!important}
-.pghead h2{font-size:var(--fs-page)!important;font-weight:700!important}
+.pghead h2{font-size:var(--fs-page);}
 .tdate{font-size:22px!important;font-weight:700!important;line-height:1.2}
    /* 同行程頁每日標題一樣大 */
 .thd2 b,.ddocs h4,#bookp h3.bkh,#bookp h3.bkday,.hrh b{font-size:var(--fs-sec)!important;font-weight:700!important}
@@ -3139,7 +3133,6 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 }
 .tdrow .tdate{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 /* ===== 導航：3 個主分頁 ===== */
-#tab-home,#tab-budget{display:none!important}
 .tseg{display:flex;gap:2px;margin:6px 0 12px;padding:3px;background:var(--fill);border-radius:999px;width:100%;box-sizing:border-box}
 .tseg button{flex:1;border:0;background:transparent;border-radius:999px;min-height:36px;font:inherit;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer}
 .tseg button[aria-pressed="true"]{background:var(--moss);color:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
