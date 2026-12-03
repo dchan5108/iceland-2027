@@ -23,8 +23,18 @@
 規則：三個高度（大 44／標準 36／細 28）；保留功能上嘅形狀分別（唔係全部膠囊形）；HKD／AUD 保留 8px、T&D／J&J 保留 32 高、「估／已確認」保留 4px；字重保留主次層次；細掣擴大點擊範圍但唔可以重疊。
 - 第一批（`c40877d`）：頭圖兩個掣 32×32 同一中線（形狀照舊）；⋯ 選單四個動作統一 44 高列表項目；準備頁 ⇅ 按期限 33→28 高。
 - 第二批：分段選擇分兩類——甲類（頁面導航／版本：旅程總覽／詳細時間表、T&D／J&J、準備頁三個分頁）米色軌道＋選中深綠白字；乙類（卡片內選項：未訂／已訂、HKD／AUD、車程顯示）米色軌道＋選中白卡。全部未選中 500、選中 600；卡片內 32 高 13px；「今日 ›」統一 40 高 15px 600。
-- 第三批（未做）：標籤、文字連結、字重、點擊範圍。
+- 第三批（已完成，`da40b8f`）：標籤、文字連結、字重、點擊範圍。
 
 ## 準備頁倒數／行程詳情車程（分支 `fix/prep-countdown-drive-row`，未 merge）
 - 準備頁：移除 `#prepHero` 倒數卡同容器，連帶刪咗 4 條只服務佢嘅規則（3 個 `!important`）。今日頁倒數照舊。
 - 詳情「車程」：改用詳情共用 `dl`／`dt`／`dd`（5.5em 標籤欄、13px、400），唔再有獨立底色框；「時間偏緊」獨立一行對齊數值。舊 `ul.drvdet` 只留畀「車程詳情」掣後備版。
+
+## `!important` 清理（branch `css-imp-pilot`）
+統計口徑：按個數計（`grep -o '!important' style.css | wc -l`），唔係按行數。
+驗收：管理者／公眾版 × 淺色／深色 × 首頁、今日、準備、預算、D2、D5、D9（390px），加電腦版 1280；全頁截圖逐 pixel 一樣＋所有元素（連 ::before／::after）computed style 一樣；修改前 baseline 跑兩次確認穩定；validate.js PASS。
+- 階段 0 死碼清理：刪 44 條空規則；刪 0 個元素符合嘅 `.dsum2 .navbtn`、`#view-trip .dsum2 .navbtn`、`.hlinks`、`.hicons`、`.dlinks`、`#home[data-mode=day]`（`data-mode` 一直係空字串）、`.tdsB`／`#todayIn .tdsB` 規則；多 selector 規則只刪死嗰個。`!important` 1,468 → 1,448。
+- 預算頁 A／B 試點（baseline＝階段 0）：喺瀏覽器 CSSOM 逐條試「拎走 `!important`」同「刪除宣告」，再比較 `#budget` 全部元素 computed style（管理者／公眾版 × 淺色／深色 × 390／800／1280 × 預設／全部展開＋切換貨幣）。
+  - 拎走 `!important`（13）：`#budget` padding-inline、margin-inline；`#budget .bsec` background、padding；`#budget li` border-radius、border、background；`details.bsec > summary…` font-family；`@media (max-width:760px) #budget` background、padding；`#budget .bctl input[type=number]` min-height、height、width。
+  - 刪除被覆蓋嘅宣告（5）：`#budget .bsec` border（被卡片外觀規則 `border:0!important` 蓋）、box-shadow（被 `#budget *:not(.you)` 蓋）、border-radius；`#budget li` box-shadow；`.bcur.seg` 已選 background（同共用分段選擇值一樣）。
+  - 保留（試咗會變）：`@media (min-width:820px) #budget` padding-inline、`#budget .bctl` display、`.bctl input[type=number]` border-radius／padding／background／font-size（輸給共用 input `!important` 規則，屬 C 類）、`.bcur.seg` 已選 box-shadow。
+  - `!important` 1,448 → 1,430。
