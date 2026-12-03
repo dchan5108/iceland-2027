@@ -121,6 +121,8 @@ const {pts,N,ROUTES}=window.TRIP;let days=window.TRIP.days;
 let UPTS={};try{UPTS=JSON.parse(store.get("iceland-upts")||"{}")||{}}catch(e){UPTS={}}
 Object.keys(UPTS).forEach(k=>{const v=UPTS[k];if(/^u\d+$/.test(k)&&Array.isArray(v)&&isFinite(v[1])&&isFinite(v[2]))pts[k]=v});
 const nm=k=>N[k]||pts[k][0].replace(/（.*）/,"");
+/* 活動關鍵字判斷用：先刪走「唔做…」（例如「唔做冰浮」），避免當成有做嗰個活動 */
+const actTx=s=>String(s).replace(/唔做[^，、；：。）)\s]*/g,"");
 const L=(a,b,m,o={})=>({a,b,m,...o});
 /* plan rows: [time, activity, flag]  flag: "m" meal, "c" changed.  Days 9 and 10 have two versions: ok = D8 hike went ahead, redo = D8 cancelled and redone on D9 */
 (PRIV.Y||[]).forEach(([d,path,i,row])=>{const day=days.find(x=>x.d===d);let t=day;for(const k of (path||[]))t=t&&t[k];if(t&&t[i]&&t[i][2]==="y"&&!t[i][1])t[i]=row});
@@ -1048,7 +1050,7 @@ function autoTime(day){try{
   /* 固定時間：基底行程（時間＋內容同 trip.js 一樣）用 day.lk；改動過或者冇 lk 嘅行先用關鍵字 */
   const BD=(window.TRIP.days||[]).find(x=>x.d===day.d),BLK=BD&&BD.lk?new Set(BD.plan.filter(r=>BD.lk.includes(r[0])).map(r=>r[0]+"|"+r[1])):null,
     BALL=BD&&BD.lk?new Set(BD.plan.map(r=>r[0]+"|"+r[1])):null,
-    isLk=i=>{const r0=day.plan[i],key=r0[0]+"|"+r0[1];if(BALL&&BALL.has(key))return BLK.has(key);const s=String(plan[i][1]);return AT.lock.test(s)&&!/出發/.test(s)};
+    isLk=i=>{const r0=day.plan[i],key=r0[0]+"|"+r0[1];if(BALL&&BALL.has(key))return BLK.has(key);const s=String(plan[i][1]);return AT.lock.test(actTx(s))&&!/出發/.test(s)};
   let delta=0,prevEnd=null,prevK=ks[dep]||stopsOf(day)[0],busy=0,mealX=0,mealN="",warn=[],moved=0;const map={};
   plan.forEach((r,i)=>{if(i<dep||r[2]==="y"||/第二部車/.test(r[1]))return;const sp=AT.span(r[0]);if(!sp)return;
     const k=ks[i];
@@ -1476,7 +1478,7 @@ function opHTML(){if(!OPTR||OPTR.d!==EDITING)return "";const o=OPTR,ev=EDITS[o.d
    趕唔切先按次序建議：休息／自由時間 → 略過可選景點 → 縮短景點（最多縮到約六成）→ 縮短用餐（最少 30 分鐘）。 */
 const SIMN={},SIMB={};   /* SIMB：車程基準，預設「行程預算」(buf)；可轉「導航時間」(nav) */
 const SIM={
-  fx:a=>AT.lock.test(a)&&!/出發/.test(a),
+  fx:a=>AT.lock.test(actTx(a))&&!/出發/.test(a),
   rest:a=>/休息|自由活動|自訂行程|空檔|自選/.test(a),
   r5:x=>Math.round(x/5)*5,
   hm:x=>{x=((x%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")},
@@ -2126,7 +2128,7 @@ function taskAll(){const L=[],dn=n=>{const m=String(n).match(/D(-?\d+)/);return 
 function tStat(t){const x=TASK[t.id],now=+todayISO();let s=x&&x.s?x.s:t.na0?"na":t.legacy?"done":"todo",auto="";
   if(s==="done"){const cx=CANC[t.id]||CANCDEF()[t.id];let from=null;
     if(cx){const c=new Date(cx+"T00:00:00Z"),left=Math.round((c-now)/864e5);if(left>=0&&left<=14){auto=`${mdD(c)} 前可以免費取消，確認要不要保留`;from=+c-14*864e5}}
-    if(!auto&&t.day!=null&&TWX.test(t.name)){const dd=new Date(Date.UTC(2027,8,11+t.day)),left=Math.round((dd-now)/864e5);if(left>=0&&left<=7){auto="出發前 7 日：看天氣，確認有團和集合時間";from=+dd-7*864e5}}
+    if(!auto&&t.day!=null&&TWX.test(actTx(t.name))){const dd=new Date(Date.UTC(2027,8,11+t.day)),left=Math.round((dd-now)/864e5);if(left>=0&&left<=7){auto="出發前 7 日：看天氣，確認有團和集合時間";from=+dd-7*864e5}}
     if(auto&&x&&x.t&&x.t>=from)auto="";if(auto)s="recheck"}
   return {s,auto}}
 const TST={todo:["未訂","todo"],done:["已訂","ok"],recheck:["要再確認","chg"],na:["不用訂","na"]},TSTP={todo:"未做",done:"已做",recheck:"要再確認",na:"不用做"};
@@ -2672,7 +2674,7 @@ const DOCX={
   /* 時間表分類 emoji：景點用地圖編號；其他行用 emoji */
   cat(a,t){const x=t.replace(/\s+/g," ");if(a.classList.contains("m")||/^(早餐|午餐|晚餐|早午餐)/.test(x))return "🍽️";if(/起飛|抵達 KEF|下機|航班|機場/.test(x))return "✈️";if(/入住|住處|退房|返回.*住|回.*住處|酒店休息/.test(x))return "🏨";
     if(/溫泉|Lagoon|泳池|浸|Baths|GeoSea/.test(x))return "♨️";if(/超市|Bónus|Krónan|補給|買|入油|油站/.test(x))return "🛒";if(/取車|還車/.test(x))return "🔑";if(/^(出發|開車|前往|開去|沿|返|回)/.test(x)||a.classList.contains("c")&&/約 ?\d+ ?(小時|分鐘)/.test(x))return "🚗";
-    if(/賞鯨|浮潛|騎馬|獨木舟|冰川健行|冰浮|隧道|團|報到|集合/.test(x))return "🎟️";if(/徒步|第 \d 日/.test(x))return "🥾";if(/自由活動|自訂|自選|休息|散步|行街|逛街/.test(x))return "🚶";return ""},
+    if(/賞鯨|浮潛|騎馬|獨木舟|冰川健行|冰浮|隧道|團|報到|集合/.test(actTx(x)))return "🎟️";if(/徒步|第 \d 日/.test(x))return "🥾";if(/自由活動|自訂|自選|休息|散步|行街|逛街/.test(x))return "🚶";return ""},
   mark(root){try{root&&root.querySelectorAll(".sched.rich").forEach(x=>{x.classList.add("simp");
     /* 沒有可展開的內容（只得「約 40 分鐘」這類時長，時間欄已經有）就不顯示 › */
     x.querySelectorAll(":scope>.a").forEach(a=>{const dur=t=>/^(停留)?約 ?[\d小時分鐘 ]+$/.test(t),has=[...a.querySelectorAll(".tl-more,details.dsx")].some(e=>e.textContent.trim())||[...a.querySelectorAll(".tl-m,.tl-d")].some(e=>{const t=e.textContent.trim();return t&&!dur(t)});a.classList.toggle("noexp",!has);
@@ -2965,7 +2967,7 @@ const TODAY={d:null,docMode:"date",
   ver(raw){if(!REAL&&!DT)return "";const P=[];if(raw.xls)P.push(XLS?"J&amp;J":"T&amp;D");if(!(XLS&&raw.xls)&&raw.view&&!raw.view.inline&&!(raw.v&&scen!=="ok")){const o=raw.view.opts.find(o=>o.id===viewId(raw));if(o)P.push(o.t)}
     return P.length?`<button type="button" class="tver noen" data-tfull="${raw.d}">版本 <b>${P.join(" · ")}</b> ›</button>`:""},
   /* 同一地點：當日做活動用活動插畫，只是路過／停留用景點插畫 */
-  art(k,day){const tx=(day.plan||[]).map(r=>r[1]).join(" ");if(k==="skaf"&&!/攀冰|健行/.test(tx))return "skafv";if(k==="fjall"&&/冰浮/.test(tx.replace(/唔做冰浮/g,"")))return "fjallf";return k},
+  art(k,day){const tx=(day.plan||[]).map(r=>r[1]).join(" ");if(k==="skaf"&&!/攀冰|健行/.test(tx))return "skafv";if(k==="fjall"&&/冰浮/.test(actTx(tx)))return "fjallf";return k},
   quick(raw,day){try{const E=DOCX.esc,rt=TODAY.routeLat(raw,day),pl=day.plan||[],di=depI(pl),dep=REAL&&day.firmT?day.firmT:di>=0?(String(pl[di][0]).match(/\d{1,2}:\d{2}/)||[""])[0]:"";
     const ks=[...new Set((day.legs||[]).filter(l=>!l.c2&&!l.hide).flatMap(l=>[l.a,l.b]))].filter((k,i,A)=>pts[k]&&pts[k][3]!=="stay"&&!(i===A.length-1&&i>0)),st=ks.map(k=>String(nm(k)).replace(/（.*?）/g,"").trim()).filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,5);
     let kk=ks.filter(k=>Q[k]||pts[k]);try{const RS=new Set(rowStops(day,pl).filter(Boolean));if(RS.size)kk=kk.filter(k=>RS.has(k))}catch(e){}/* 今日重點只列時間表入面有嘅地點（途經地方唔計） */
