@@ -39,3 +39,31 @@
 - 喺 `validate.js` 頂部 `KNOWN` 列出：代碼開頭符合就列做「◇ 已知失敗」並寫明預計修復階段，唔計入錯誤，結果仍然可以 PASS。
 - 用嚟建立修復前 baseline：修復某項之後，將對應代碼由 `KNOWN` 刪走。如果已知失敗冇再出現但仍然留喺 `KNOWN`，報告會出提示提醒刪走。
 - `KNOWN` 只用於已確認、有修復計劃嘅問題；合理而唔需要修嘅情況繼續用 `validate-exceptions.json`。
+
+# CSS 外觀驗收工具（`snap2.js`／`cmp.js`／`trial.js`）
+
+用嚟證明 CSS 清理「外觀零變化」：比較全頁截圖（逐 pixel）同所有元素嘅 computed style（連 `::before`／`::after`）。全部只讀，唔會改網站檔案。
+
+- 依賴：Node 18+、Playwright。`PW`＝playwright 路徑（預設 `require('playwright')`），`CHROME`＝Chrome 路徑（唔設就用 Playwright 自帶）。
+- `SITE`＝要測試嘅網站目錄（預設 repo 根目錄）。比較舊版本：`git archive <commit> | tar x -C <目錄>`，再用 `SITE=<目錄>`。
+- 輸出（截圖、`r.json`）一定要放 repo 以外，`snap2.js` 會拒絕 repo 入面嘅輸出目錄。網站唔會載入 `tools/`，Service Worker 亦唔會快取（`sw.js` 只快取網站本身請求嘅檔案）。
+- 穩定措施：固定時間 2027-09-20 10:00、封鎖外部網絡、唔用 Service Worker、每個畫面用新分頁、暫停動畫、computed style 排序、去走伺服器 port。
+- 測試資料只放喺測試瀏覽器 localStorage（假角色），冇登入憑證。
+
+| 工具 | 用途 |
+|---|---|
+| `snap2.js <輸出目錄> [設定.json]` | 影快照。預設 41 個畫面：管理者／公眾版 × 淺色／深色 390px（首頁、今日、準備、預算、預算展開、D2、D5、D9）＋ 1280／800px |
+| `cmp.js <baseline1> <baseline2> <修改後>` | baseline 兩次要一樣（穩定），修改後要同 baseline 一樣；全部通過 exit 0 |
+| `trial.js <候選.json> <結果.json> [設定.json]` | 喺瀏覽器 CSSOM 暫時改規則（`op`：`flag` 拎走 `!important`、`del` 刪宣告），篩選邊啲候選唔影響 computed style。`MODE=group` 成批試、有差異就對半拆；`SCOPE=<selector>` 只比較某部分。**只係篩選，最後一定要改 style.css 再用 snap2／cmp 驗收** |
+| `snap-views.js` | 共用：打開指定畫面（`home`、`today`、`dN`、`budgetx`、`budgetedit`、`<畫面>@hover=<CSS>` 等） |
+
+設定格式：`[["owner","light",390,["home","d5"]],["pub","dark",1280,["budget"]]]`
+
+典型流程：
+```
+SITE=/tmp/base node tools/snap2.js /tmp/s/b1
+SITE=/tmp/base node tools/snap2.js /tmp/s/b2
+node tools/snap2.js /tmp/s/after          # 改咗 style.css 之後
+node tools/cmp.js /tmp/s/b1 /tmp/s/b2 /tmp/s/after
+node tools/validate.js
+```
