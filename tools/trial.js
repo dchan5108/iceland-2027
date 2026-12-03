@@ -6,7 +6,7 @@
    模式（環境變數 MODE）：
      each（預設）：逐條試
      group：成批一齊試，有差異就對半拆開再試，直至搵出有問題嘅候選
-   SCOPE＝CSS selector：只比較嗰個元素同佢入面嘅元素（預設成份文件）
+   SCOPE＝CSS selector：只比較嗰個元素同佢入面嘅元素；SCOPE=@cand：只比較候選規則配對到嘅元素、佢哋嘅父元素同子孫（較快）；預設成份文件
    設定格式同 tools/snap2.js；SITE、PW、CHROME 環境變數同 snap2.js 一樣。
    注意：結果只係篩選，最後一定要改 style.css 再用 snap2.js／cmp.js 驗收。 */
 const fs=require('fs'),path=require('path'),http=require('http');
@@ -19,7 +19,9 @@ const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
 const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html'));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});
 const go=require('./snap-views.js');
 const PAGE=([CAND,MODE,SCOPE])=>{const norm=s=>String(s).replace(/@media/g,'').replace(/[\s"']/g,'');
-  const els=()=>SCOPE?[...document.querySelectorAll(SCOPE)].flatMap(e=>[e,...e.querySelectorAll('*')]):[...document.querySelectorAll('*')];
+  const host=x=>x.replace(/::?(before|after|placeholder|marker|selection|-webkit-[\w-]+)/g,'').replace(/:(hover|focus|focus-visible|focus-within|active)/g,'');
+  const roots=()=>{if(SCOPE!=='@cand')return [...document.querySelectorAll(SCOPE)];const set=new Set();CAND.forEach(c=>{try{document.querySelectorAll(host(c.sel)).forEach(e=>set.add(e))}catch(x){}});return [...set]};
+  const els=()=>SCOPE?[...new Set(roots().flatMap(e=>[e.parentElement||e,e,...e.querySelectorAll('*')]))]:[...document.querySelectorAll('*')];
   const snap=()=>{try{document.getAnimations().forEach(a=>{a.pause();a.currentTime=0})}catch(e){}const one=c=>{const a=[];for(let i=0;i<c.length;i++)a.push(c[i]+':'+c.getPropertyValue(c[i]));return a.sort().join(';')};
     return els().map(e=>{let s=one(getComputedStyle(e));for(const p of ['::before','::after']){const c=getComputedStyle(e,p);if(c.content&&c.content!=='none')s+=p+one(c)}return s})};
   const sh=[...document.styleSheets].find(x=>/style\.css/.test(x.href||''));const rules=[];const walk=(rs,m)=>{for(const r of rs){if(r.type===4){walk(r.cssRules,m.concat(r.media.mediaText));continue}if(r.type===1)rules.push([r,m.join(' & ')])}};walk(sh.cssRules,[]);
