@@ -1717,8 +1717,10 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* 可選行程：浮動視窗 */
 /* 今日重點：撳景點開一段小簡介 */
 const SPV={skafv:{t:"斯卡夫塔山遊客中心",d:"瓦特納冰川國家公園南面的遊客中心，有餐飲、廁所和停車場；Svartifoss 和冰川舌步道都由這裡出發。"},fjallf:{t:"Fjallsárlón 冰浮",d:"穿上防水浮力衣，在 Fjallsárlón 浮冰之間的湖水仰臥漂浮；導遊講解並在旁看顧。"}};
+/* 今日重點地點名：有座標用 nm()；只喺時間表文字搵到（例如 Diamond Beach、Þingvellir，冇 pts）就用景點簡介標題 */
+const spNm=k=>N[k]||pts[k]?nm(k):(SP[k]&&SP[k].t)||k;
 function spDlg(k,v){const old=document.querySelector("dialog.spdlg");if(old){old.close();old.remove()}const dlg=document.createElement("dialog");dlg.className="optdlg spdlg";
-  const E=DOCX.esc,sv=SPV[v],name=sv?sv.t:String(nm(k)).replace(/（.*?）/g,"").trim(),d=sv?sv.d:SP[k]&&SP[k].d?SP[k].d:"未有簡介。",art=window.LANDING?`<div class="spart">${LANDING.badge(v||k,112)}</div>`:"";
+  const E=DOCX.esc,sv=SPV[v],name=sv?sv.t:String(spNm(k)).replace(/（.*?）/g,"").trim(),d=sv?sv.d:SP[k]&&SP[k].d?SP[k].d:"未有簡介。",art=window.LANDING?`<div class="spart">${LANDING.badge(v||k,112)}</div>`:"";
   dlg.innerHTML=`<div class="odh"><h3>${E(name)}</h3><button type="button" class="odx">完成</button></div><div class="odb">${art}<p class="spdesc">${d}</p></div>`;
   document.body.appendChild(dlg);dlg.querySelector(".odx").onclick=()=>dlg.close();dlg.addEventListener("close",()=>dlg.remove());dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","")}
@@ -2975,7 +2977,7 @@ const TODAY={d:null,docMode:"date",
     if(!kk.length){const sk=/^(早餐|午餐|晚餐|入住|退房)/;(pl||[]).forEach(r=>{const tx=cl(String(r[1]||"")).split("｜")[0];if(!tx||r[2]==="m"||sk.test(tx))return;
       const hit=Object.keys(SPKW).find(k=>SPKW[k].test(tx))||Object.keys(SP).find(k=>pts[k]&&pts[k][3]!=="stay"&&(()=>{const n=String(pts[k][0]).split(/[ （(]/)[0];return n.length>=4&&tx.includes(n)})());
       if(hit&&!kk.includes(hit))kk.push(hit)});kk=kk.slice(0,5)}
-    const bd=kk.map(k=>{const v=TODAY.art(k,day);return [k,SPV[v]?SPV[v].t:String(nm(k)).replace(/（.*?）/g,"").trim(),v]});
+    const bd=kk.map(k=>{const v=TODAY.art(k,day);return [k,SPV[v]?SPV[v].t:String(spNm(k)).replace(/（.*?）/g,"").trim(),v]});
     if(!bd.length)return "";
     return `<section class="tcard tquick noen"><div class="thd2"><b>📍 今日重點</b><small class="bc-cnt"></small></div>${bd.length?`<div class="bdgs noen" style="--n:${bd.length}">${bd.map(([k,n,v])=>`<button type="button" class="bdg" data-k="${k}" data-spk="${k}" data-art="${v}">${window.LANDING?LANDING.badge(v,72):""}<span>${E(n)}</span></button>`).join("")}</div>`:""}</section>`}catch(e){return ""}},
   render(bx){const box=bx||TODAY.box||$("homeToday");if(!box)return;TODAY.box=box;if(nowIS()<Date.UTC(2027,8,12)){box.innerHTML=bpassHTML()+`<section class="ovdc" aria-label="每日重點"><h3 class="ovmt">每日重點</h3><div class="ovdcs">${DAYCARDS()}</div></section>`;box.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{store.set("iceland-tsub","trip");view("trip");select(+b.dataset.dc);window.scrollTo(0,0)});return}const L=TODAY.ids();if(TODAY.d==null||(!L.includes(TODAY.d)&&!(L.length===0&&days.some(x=>x.d===TODAY.d))))TODAY.d=TODAY.start();
