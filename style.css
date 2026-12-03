@@ -2212,7 +2212,7 @@ body #view-trip>.srow.srow{display:flex!important;position:sticky!important;top:
 body #view-trip>.srow.srow .mvseg{display:inline-flex!important;margin-top:5px;background:var(--card)!important;box-shadow:0 0 0 1px var(--line),0 0 0 6px var(--bg),-20px 0 14px 6px var(--bg)!important;border-radius:999px!important;}
 body #view-trip>.srow.srow .mvseg button{border-radius:999px!important;min-height:34px;min-width:40px;justify-content:center;padding:0 10px}
 body #view-trip>.srow.srow .mvl{display:none}
-body #view-trip>.chips{padding-right:104px}
+body #view-trip>.chips{--mvseg-room:104px;padding-right:var(--mvseg-room);scroll-padding-inline-end:var(--mvseg-room)}
 body #view-trip>.srow.srow .mvseg button[aria-pressed="true"]{background:var(--route)!important;color:#fff!important}
 #view-trip{padding-bottom:64px}
 /* 標題列：日子、早起／日出掣、⋯ 同一行 */
@@ -2271,7 +2271,7 @@ article.day>h3 .optbtn span{display:none}
 .pghead h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
 .pghead:not(.budhead){margin:0;min-height:0}
 /* 日子掣：圓角和其他掣一致 */
-.chips{border-radius:12px!important;padding:6px!important}
+.chips{border-radius:12px!important;padding:6px}
 /* 今日時間表：時間欄固定闊度（用 px，不跟行內字體大小變），內容頂部對齊 */
 .tlist li{grid-template-columns:64px minmax(0,1fr) auto!important;align-items:start!important;column-gap:12px!important}
 .tlist li .tt0{padding-top:2px;line-height:1.35}
