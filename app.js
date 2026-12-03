@@ -2965,7 +2965,7 @@ const TODAY={d:null,docMode:"date",
   ver(raw){if(!REAL&&!DT)return "";const P=[];if(raw.xls)P.push(XLS?"J&amp;J":"T&amp;D");if(!(XLS&&raw.xls)&&raw.view&&!raw.view.inline&&!(raw.v&&scen!=="ok")){const o=raw.view.opts.find(o=>o.id===viewId(raw));if(o)P.push(o.t)}
     return P.length?`<button type="button" class="tver noen" data-tfull="${raw.d}">版本 <b>${P.join(" · ")}</b> ›</button>`:""},
   /* 同一地點：當日做活動用活動插畫，只是路過／停留用景點插畫 */
-  art(k,day){const tx=(day.plan||[]).map(r=>r[1]).join(" ");if(k==="skaf"&&!/攀冰|健行/.test(tx))return "skafv";if(k==="fjall"&&/冰浮/.test(tx))return "fjallf";return k},
+  art(k,day){const tx=(day.plan||[]).map(r=>r[1]).join(" ");if(k==="skaf"&&!/攀冰|健行/.test(tx))return "skafv";if(k==="fjall"&&/冰浮/.test(tx.replace(/唔做冰浮/g,"")))return "fjallf";return k},
   quick(raw,day){try{const E=DOCX.esc,rt=TODAY.routeLat(raw,day),pl=day.plan||[],di=depI(pl),dep=REAL&&day.firmT?day.firmT:di>=0?(String(pl[di][0]).match(/\d{1,2}:\d{2}/)||[""])[0]:"";
     const ks=[...new Set((day.legs||[]).filter(l=>!l.c2&&!l.hide).flatMap(l=>[l.a,l.b]))].filter((k,i,A)=>pts[k]&&pts[k][3]!=="stay"&&!(i===A.length-1&&i>0)),st=ks.map(k=>String(nm(k)).replace(/（.*?）/g,"").trim()).filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,5);
     let kk=ks.filter(k=>Q[k]||pts[k]);try{const RS=new Set(rowStops(day,pl).filter(Boolean));if(RS.size)kk=kk.filter(k=>RS.has(k))}catch(e){}/* 今日重點只列時間表入面有嘅地點（途經地方唔計） */
