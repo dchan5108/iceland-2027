@@ -39,3 +39,4 @@
   - 保留（試咗會變）：`@media (min-width:820px) #budget` padding-inline、`#budget .bctl` display、`.bctl input[type=number]` border-radius／padding／background／font-size（輸給共用 input `!important` 規則，屬 C 類）、`.bcur.seg` 已選 box-shadow。
   - `!important` 1,448 → 1,430。
 - 階段 2 批次 1（A 類：導航、地圖、首頁、準備、今日、日子選擇、卡片、按鈕、對話框、其他）：199 個候選用 `tools/trial.js`（`MODE=group`、`SCOPE=@cand`）成批試，57 個畫面全部一次通過，冇需要拆分；1 個（`#view-trip:not(.nomap)>*:not(.mapcol)` grid-column，電腦版）因為 CSSOM 序列化同原文唔同（`*` 被省略）配對唔到，保留原規則。實際寫入 198 個（只刪 `!important` 字眼，冇改其他內容），`!important` 1,430 → 1,232。
+- 階段 2 批次 2（A 類：每日頭格、時間表）：116 個候選成批試（61 個畫面：D0–D12 全部日子 × 管理者淺色／深色、公眾版淺色；今日頁 06:00／10:00／22:00、9/12、出發前 9/1、最後一日 22:00；1280／800px），有差異就對半拆。通過 113 個；保留 3 個：`body .wrap>.hero` padding-inline（電腦版，拎走會變）、`.day,.card2,…` `-webkit-backdrop-filter` 同 `#today .thero>*:last-child…` margin-bottom（CSSOM 配對唔到，未能試）。實際寫入 113 個（只刪 `!important` 字眼），`!important` 1,232 → 1,119。

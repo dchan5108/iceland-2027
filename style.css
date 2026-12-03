@@ -1057,7 +1057,7 @@ a.sos{color:var(--warn)}
 .alrt{display:inline-flex;align-items:center;gap:3px;margin-left:var(--tag-gap);border-radius:var(--tag-r);font-size:var(--tag-fs);line-height:var(--tag-lh);white-space:nowrap;vertical-align:1px}
 .alrt::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .darkA{color:var(--al-dark);background:var(--al-darkbg)}
-.sched.rich .bkb{color:var(--al-book)!important;background:var(--al-bookbg)!important}
+.sched.rich .bkb{color:var(--al-book);background:var(--al-bookbg)}
 .sched.rich .a.drv.longd{font-weight:600}
 .s-ok{background:var(--s-ok)}
 .s-quote{background:var(--s-quote)}
@@ -1273,13 +1273,13 @@ a.sos{color:var(--warn)}
 .rcw{max-height:46vh;overflow:auto;margin:8px 0}
 .rcw td{font-size:13px}
 /* ===== 18. 小相片點綴、工具按鈕、每日摘要、自訂行程 ===== */
-.hero:not(.compact){min-height:0!important;padding:20px 22px!important;position:relative;justify-content:center!important}
+.hero:not(.compact){min-height:0!important;padding:20px 22px!important;position:relative;justify-content:center}
 .hero:not(.compact)::before{position:absolute;right:64px;top:23px;bottom:23px;width:auto;aspect-ratio:16/10;max-width:30%;border-radius:12px;background:var(--hero-img) center 55%/cover no-repeat;box-shadow:var(--shadow)}
-.hero .pvbar:not(.on){position:static!important;max-width:none!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
+.hero .pvbar:not(.on){position:static;max-width:none;margin:0;padding:0;background:none;border:0}
 .hero:not(.compact) h1{text-shadow:none!important}
 .hero:not(.compact) .sub.meta{color:var(--muted)!important}
 .hero .heroart{display:none!important}
-.hero .tools{position:absolute!important;z-index:45}
+.hero .tools{position:absolute;z-index:45}
 .hero .tools>summary svg{width:20px;height:20px;fill:none;stroke:var(--fg);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .hero .tools[open]>summary svg{stroke:var(--card)}
 .hero .tools .tmenu{left:auto!important;right:0}
@@ -1334,7 +1334,7 @@ html,body{overflow-x:hidden}
 :root:not([data-theme="light"]) .navbtn{background:var(--route)!important}
 :root:not([data-theme="light"]) .cuopen{color:var(--route)!important}
 }
-.sched.rich .tod{color:var(--ok2)!important;letter-spacing:.18em}
+.sched.rich .tod{color:var(--ok2);letter-spacing:.18em}
 .sched.rich .tod::after{background:var(--line);opacity:.7}
 /* 加入行程面板 */
 .addp{display:grid;gap:10px;margin:0 0 14px;padding:12px 14px;border-radius:var(--r-l);background:color-mix(in srgb,var(--sage) 12%,var(--card));border:1px solid color-mix(in srgb,var(--sage) 40%,transparent)}
@@ -1370,13 +1370,13 @@ html,body{overflow-x:hidden}
 .prelist .flc .gtw{margin-top:6px}
 .prelist li.done .flc b{color:inherit;text-decoration:none}
 /* 長途駕駛提醒：圖示和上面幾行對齊 */
-.dsum2 .dlong{background:none!important;padding:0!important;gap:5px;align-items:flex-start;line-height:1.5}
+.dsum2 .dlong{background:none;padding:0;gap:5px;align-items:flex-start;line-height:1.5}
 .dsum2 .dlong svg{width:15px;height:15px;margin-top:2.5px;stroke-width:1.9}
 /* 景點／餐廳 Google Maps 連結 */
 .sched .gpin{justify-content:center}
 .sched .gpin svg{fill:none;stroke:currentColor;stroke-width:2}
 .sched .gml a{font-weight:600;text-decoration:none}
-.hero .ver{display:block;margin:3px 0 0!important;white-space:normal}
+.hero .ver{display:block;margin:3px 0 0;white-space:normal}
 /* 每日卡按鈕：同一高度、圓角、字級 */
 .dsum2 .dact{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 @media (max-width:560px){
@@ -1394,7 +1394,7 @@ html,body{overflow-x:hidden}
 .day h3 .h3act .cuopen,.day h3 .h3act .sunbtn{box-sizing:border-box;min-height:32px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;line-height:1;margin:0;font-family:inherit;cursor:pointer;height:34px!important;font-size:14px!important;font-weight:600!important;padding:0 14px!important}
 .addp .edbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0}
 /* 頂部小圖已刪 */
-.hero:not(.compact)::before{content:none!important;display:none!important}
+.hero:not(.compact)::before{content:none;display:none}
 .hero:not(.compact)>*:not(.pvbar):not(.heroart){max-width:calc(100% - 60px)!important}
 html:not(.dt) .hero:not(.compact)>*:not(.pvbar):not(.heroart){max-width:none!important}
 /* ==== ios ==== */
@@ -1411,13 +1411,13 @@ body{background:var(--bg);font-size:16px;-webkit-font-smoothing:antialiased}
 .dsum2{background:none!important;border:0!important;border-radius:0!important;padding:0 0 14px!important;margin:0 0 14px!important;border-bottom:.5px solid var(--line)!important}
 .dsum2 ul,.dstat2{font-size:15px!important}
 .dsum2 svg,.dstat2 svg{stroke:var(--muted)!important}
-.dsum2 .dlong{font-size:14px!important}
+.dsum2 .dlong{font-size:14px}
 /* 掣：主要＝實色；次要＝淡色底＋強調色字；統一高度 */
 .navbtn{background:var(--route)!important;color:#fff!important;border:0!important}
 .dsum2 .mapbtn,.day h3 .h3act .cuopen,.cuopen,.mini,.cpday,.mapbtn{background:var(--tint)!important;color:var(--route)!important;border:0!important;box-shadow:none!important}
 .day h3 .h3act .sunbtn{background:var(--al-drvbg)!important;color:var(--meal)!important;border:0!important}
 .day h3 .h3act .sunbtn[aria-pressed="true"]{background:var(--meal)!important;color:var(--card)!important}
-.dsum2 .mapbtn{height:40px!important;min-height:40px!important;padding:0 16px!important;font-size:15px!important;font-weight:600!important}
+.dsum2 .mapbtn{height:40px;min-height:40px;padding:0 16px;font-size:15px;font-weight:600}
 .mini,.cpday{border-radius:999px!important;font-weight:600!important;padding:5px 12px!important}
 /* 日子選擇：膠囊，已選＝實色 */
 .chips button{background:var(--fill)!important;border:0!important;box-shadow:none!important;color:var(--fg)!important}
@@ -1438,7 +1438,7 @@ body{background:var(--bg);font-size:16px;-webkit-font-smoothing:antialiased}
 .bnav button{background:none!important;color:var(--muted)!important}
 .bnav button[aria-selected="true"]{color:var(--route)!important;background:none!important}
 /* 地圖控制：白色磨砂小方塊 */
-.mapctl button,.rmode{color:var(--route)!important}
+.mapctl button,.rmode{color:var(--route)}
 @media (max-width:560px){
 .day h3 .h3act{margin-left:0;width:100%}
 }
@@ -1456,7 +1456,7 @@ details.sec{border:0!important;background:var(--fill)!important;border-radius:12
 /* ==== ios2 ==== */
 /* iOS：補充 */
 .dsum2{background:none!important}
-.daynav button,.scenbox{box-shadow:none!important}
+.daynav button,.scenbox{box-shadow:none}
 .daynav button.ghost{visibility:hidden}
 .ovrow .r small{color:var(--muted)!important}
 .golin{background:var(--fill)!important;border:0!important}
@@ -1480,7 +1480,7 @@ body,button,input,select,textarea{font-family:var(--sans)!important}
 .pghead h2,#tips h2,#stays h2,#prep h2,.pg h2{font-size:24px!important;font-weight:700!important;letter-spacing:-.01em}
 /* ---- 次級分頁（出發準備、注意事項分類）：iOS 分段／膠囊 ---- */
 .tcatnav .tct,.psub .tct{display:inline-flex!important;align-items:center;gap:6px;background:var(--fill)!important;color:var(--fg)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;padding:7px 14px!important;font-weight:600;min-height:36px}
-.tcatnav .tct svg{width:18px!important;height:18px!important;color:var(--muted)!important}
+.tcatnav .tct svg{width:18px;height:18px;color:var(--muted)!important}
 .tcatnav .tct small{display:none!important}
 @media (prefers-color-scheme: dark){
 :root:not([data-theme="light"]) .dsum2{background:none!important}
@@ -1491,8 +1491,8 @@ body,button,input,select,textarea{font-family:var(--sans)!important}
 .tcatnav .tct[aria-selected="true"] svg{color:#fff!important}
 #tips .tcat::before,#tips [class*="tcbar"]{display:none!important}
 /* 官方資訊：iOS 分組列表 */
-.thoff{display:grid!important;grid-template-columns:1fr!important;gap:0!important;background:var(--card);border-radius:12px;overflow:hidden;border:.5px solid var(--line)}
-.thoff a,.thoff .sos{display:flex!important;align-items:baseline;justify-content:space-between;gap:10px;border:0!important;border-radius:0!important;background:none!important;border-bottom:.5px solid var(--line)!important;box-shadow:none!important;text-decoration:none}
+.thoff{display:grid;grid-template-columns:1fr;gap:0;background:var(--card);border-radius:12px;overflow:hidden;border:.5px solid var(--line)}
+.thoff a,.thoff .sos{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border:0!important;border-radius:0!important;background:none;border-bottom:.5px solid var(--line)!important;box-shadow:none;text-decoration:none}
 .thoff>:last-child{border-bottom:0!important}
 .thoff b{font-weight:600;color:var(--fg)}
 .thoff small,.mleg{color:var(--muted)}
@@ -1549,14 +1549,14 @@ html.dt .hero h1{padding-right:52px}
 .rmode button[aria-pressed="true"]{background:var(--card)!important}
 /* 景點詳情面板 */
 .pop{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(20px)!important;backdrop-filter:saturate(180%) blur(20px);border:.5px solid var(--glass-edge)!important;box-shadow:inset 0 .5px 0 var(--glass-hi),var(--glass-sh)}
-.day,.card2,.ovrow,.scenbox,.prelist li,.thoff,.dnote,.addp,.mvseg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.day,.card2,.ovrow,.scenbox,.prelist li,.thoff,.dnote,.addp,.mvseg{-webkit-backdrop-filter:none!important;backdrop-filter:none}
 /* ==== tabsearch ==== */
 /* ===== 24. 手機 Tab Bar＋搜尋 ===== */
 .hero{position:relative}
 .hsearch{position:absolute;top:14px;right:14px;z-index:46;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--fg);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 .5px var(--line)}
 .hsearch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .hsearch:hover{background:var(--fill)}
-.hero .tools{right:62px!important;top:14px!important}
+.hero .tools{right:62px;top:14px!important}
 .hero.compact .hsearch{top:4px}
 .hero.compact .tools{top:4px!important}
 .hero h1{padding-right:100px}
@@ -1751,7 +1751,7 @@ dialog.optdlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:12px 20px 
 .mpanel[hidden],#view-trip .mapcol > .mleg,#view-trip .mapcol > #maphint1{display:none}
 .mpanel .mph{font-size:12px;font-weight:600;color:var(--muted);margin:8px 2px 6px}
 .mpanel .mph:first-child{margin-top:0}
-.mpanel .rmode{position:static!important;display:flex!important;width:100%;box-shadow:none!important;border:0!important;background:var(--fill)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.mpanel .rmode{position:static;display:flex;width:100%;box-shadow:none!important;border:0!important;background:var(--fill)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mpanel .rmode button{flex:1}
 .mpanel #zcity{width:100%;text-align:left;border:0;background:var(--card);color:var(--route);font:inherit;font-weight:600;padding:9px 12px;border-radius:12px;cursor:pointer;box-shadow:none!important;display:block!important;height:auto!important}
 .mpanel .mleg{margin:0;gap:6px 12px;font-size:13px}
@@ -1790,13 +1790,13 @@ dialog.optdlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:12px 20px 
 /* ==== toolsfix ==== */
 
   
-.hero .tools>:not(summary){position:fixed!important;left:12px!important;right:12px!important;top:calc(64px + env(safe-area-inset-top,0px))!important;width:auto!important;max-width:none!important;max-height:calc(100dvh - 170px);overflow:auto;z-index:60;border-radius:12px!important;background:var(--thick)!important;-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);box-shadow:0 16px 48px rgba(0,0,0,.22),0 0 0 .5px var(--glass-edge)!important;border:0!important}
+.hero .tools>:not(summary){position:fixed;left:12px!important;right:12px!important;top:calc(64px + env(safe-area-inset-top,0px));width:auto;max-width:none;max-height:calc(100dvh - 170px);overflow:auto;z-index:60;border-radius:12px!important;background:var(--thick);-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);box-shadow:0 16px 48px rgba(0,0,0,.22),0 0 0 .5px var(--glass-edge);border:0}
 }
 @media (max-width:400px){
 .hero h1{font-size:21px!important;letter-spacing:.04em!important;gap:8px}
 .hero h1 .logo{width:28px;height:28px}
 }
-.hero .tools>summary{width:40px;height:40px;border-radius:50%!important;display:grid!important;place-items:center;padding:0!important;border:0!important;background:var(--card)!important;box-shadow:0 0 0 .5px var(--line)!important}
+.hero .tools>summary{width:40px;height:40px;border-radius:50%!important;display:grid;place-items:center;padding:0;border:0!important;background:var(--card)!important;box-shadow:0 0 0 .5px var(--line)}
 .hero .tools[open]>summary{background:var(--route)!important;color:#fff!important}
 .editor .edtop{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:8;background:var(--thick);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-radius:12px;padding:8px 10px!important;margin:0 0 10px!important;display:flex;flex-wrap:wrap;gap:6px;align-items:center;box-shadow:0 0 0 .5px var(--glass-edge)}
 .editor .edtop .eauto{flex:1 1 100%;order:9;font-size:13px;color:var(--muted)}
@@ -1866,7 +1866,7 @@ dialog.optdlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:12px 20px 
 html,body{overflow-x:clip!important;overflow-y:visible!important}
 }
 @media (min-width:561px){
-.sched.rich{grid-template-columns:7.4em minmax(0,1fr)!important;column-gap:12px!important}
+.sched.rich{grid-template-columns:7.4em minmax(0,1fr)!important;column-gap:12px}
 .sched.rich>.t{font-variant-numeric:tabular-nums}
 }
 @media (max-width:819px){
@@ -1943,7 +1943,7 @@ html[data-page="trip"] .hero{padding-bottom:0!important}
 .hrem dd .hul{padding-left:16px}
 .prelist li,.optdlg .opick label{padding:12px 14px}
 .prelist label{gap:12px}
-.thoff a,.thoff .sos{padding:13px 16px!important}
+.thoff a,.thoff .sos{padding:13px 16px}
 .tipsdl dt,.tipsdl dd{padding-inline:2px}
 .tgrid > div,.stc > summary{padding:12px 14px!important}
 .stc-b{padding:0 14px 14px}
@@ -1964,11 +1964,11 @@ html[data-page="trip"] .hero{padding-bottom:0!important}
 #panel .secb>*{margin:0!important}
 #panel .secb>*+*{margin-top:12px!important}
 #panel .secb>.leg+.leg{margin-top:0!important}
-#panel .dnote{background:none!important;padding:0!important;border:0!important;border-radius:0!important}
+#panel .dnote{background:none;padding:0!important;border:0!important;border-radius:0!important}
 #panel .dnote .dnh{margin:0 0 4px}
 #panel .dnote ul{margin:0;padding-left:18px}
 #panel .dnote p,#panel .secb .links{margin:0}
-#panel .sched,#panel .golin:not(.g1){padding-left:16px!important;padding-right:16px!important}
+#panel .sched,#panel .golin:not(.g1){padding-left:16px;padding-right:16px}
 .tc-home .tgrid dt a{font-size:15px;font-weight:700;color:var(--c-sos)}
 .tc-home h3.tht{margin-top:22px}
 .tc-home h3.tht:first-child{margin-top:0}
@@ -2165,7 +2165,7 @@ details.cmpx .gtw{margin-top:10px}
 /* 每日卡：導航掣放右上 */
 .dsum2{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
 .dsum2>*{grid-column:1;min-width:0}
-.dsum2>.dact{grid-column:2;grid-row:1/span 2;align-self:start;justify-content:flex-end;width:auto!important;margin-top:0!important}
+.dsum2>.dact{grid-column:2;grid-row:1/span 2;align-self:start;justify-content:flex-end;width:auto;margin-top:0!important}
 .hhero .hdate{font-size:22px}
 /* 電腦：地圖小一點 */
 #home .mapcol .mapbox svg#map{height:min(var(--mapH),480px)!important}
@@ -2177,7 +2177,7 @@ details.cmpx .gtw{margin-top:10px}
 .hstay .hsrow small{font-size:var(--fs-body);color:var(--muted)}
 .hstay .hsrow .stlink{margin-left:auto}
 .hstay .hbar i{background:var(--ok,#2e7d5b)}
-body:has(#home:not([hidden])) .hero .sub.meta{display:none!important}
+body:has(#home:not([hidden])) .hero .sub.meta{display:none}
 /* ==== 手機行程頁：底部「行程｜地圖」切換、固定導航掣、小字收起 ==== */
 article.day>h3 .dwx{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--fill);color:var(--fg);font-size:13px;font-weight:500;vertical-align:middle;white-space:nowrap}
 article.day>h3 .dwx[hidden]{display:none}
@@ -2200,7 +2200,7 @@ details.dmore .dmm button{all:unset;box-sizing:border-box;padding:10px 12px;bord
 details.dmore .dmm button,details.dmore .dmm button.cuopen,details.dmore .dmm button.cpday{display:block!important;width:100%!important;text-align:left!important;background:none!important;color:var(--fg)!important;border:0!important;box-shadow:none!important;padding:10px 12px!important;font-size:14px!important;font-weight:500!important;border-radius:8px!important;min-height:0!important;height:auto!important;opacity:1!important}
 details.dmore .dmm button:hover{background:var(--fill)!important}
 article.day>h3{display:flex;align-items:center!important;flex-wrap:wrap;gap:6px 10px}
-article.day>h3>.h3act{margin-left:auto!important;margin-top:0!important;display:inline-flex!important;gap:8px;width:auto!important}
+article.day>h3>.h3act{margin-left:auto;margin-top:0;display:inline-flex;gap:8px;width:auto}
 .spd p.spx0{font-weight:600}
 /* ==== 排版：時間和標題同一行（手機）、沒有「預計」、一個圓掣、標題列、底部留位 ==== */
 .sched small.est{display:none}
@@ -2266,7 +2266,7 @@ article.day>h3 .optbtn span{display:none}
 }
 @media (max-width:560px){
 .sched.rich .snin{font-weight:700;font-style:normal}
-.sched.rich>.a[data-sn]::before{content:""!important;width:10px;height:10px;left:-6px!important;margin-top:0!important}
+.sched.rich>.a[data-sn]::before{content:""!important;width:10px;height:10px;left:-6px!important;margin-top:0}
 }
 #g-book{background:var(--card);border-radius:12px;padding:16px 18px}
 #g-book h3.bkh{margin-top:0}
@@ -2355,7 +2355,7 @@ article.day>h3 .optbtn span{display:none}
 .sched.rich.simp .snin{place-items:center;width:20px;height:20px;border-radius:50%;background:var(--route);color:#fff;font-size:11px;font-style:normal;font-weight:700;flex:none}
 .sched.rich.simp .a.open .tl-d,.sched.rich.simp .a.open .tl-m,.sched.rich.simp .a.open .tl-more,.sched.rich.simp .a.open details.dsx{display:block!important}
 .sched.rich.simp .a.open .tl-d,.sched.rich.simp .a.open .tl-m{margin-top:6px;font-weight:400}
-.sched.rich.simp .a .tl-h::after{content:"›";color:var(--muted);font-size:18px;line-height:1;transition:transform .15s;position:absolute;right:2px;top:13px;margin:0!important}
+.sched.rich.simp .a .tl-h::after{content:"›";color:var(--muted);font-size:18px;line-height:1;transition:transform .15s;position:absolute;right:2px;top:13px;margin:0}
 .tsdl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;align-items:baseline}
 .tsdl dt{font-size:12px;font-weight:600;color:var(--muted)}
 .tsdl dd{margin:0;font-size:var(--fs-item);font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
@@ -2472,10 +2472,10 @@ article.day>h3 .optbtn span{display:none}
 .tk-a .tkdet:focus-visible{outline:2px solid var(--route);outline-offset:2px}
 .tk-a .tkmore{flex-basis:100%;min-width:0}
 /* 加入日出／早起：縮小，和日子同一行 */
-.day h3 .h3act .sunbtn{height:28px!important;min-height:28px!important;padding:0 10px!important;font-size:13px!important;font-weight:600!important;gap:4px!important;line-height:1!important}
-.day h3 .h3act .sunbtn svg{width:13px!important;height:13px!important}
+.day h3 .h3act .sunbtn{height:28px!important;min-height:28px;padding:0 10px!important;font-size:13px!important;font-weight:600!important;gap:4px!important;line-height:1}
+.day h3 .h3act .sunbtn svg{width:13px;height:13px}
 .day h3 .h3act{gap:6px!important}
-.day h3 .h3act .optbtn,.day h3 .h3act .dmore>summary{height:28px!important;min-height:28px!important;width:28px!important;min-width:28px!important;padding:0!important;display:inline-grid!important;place-items:center}
+.day h3 .h3act .optbtn,.day h3 .h3act .dmore>summary{height:28px!important;min-height:28px!important;width:28px!important;min-width:28px!important;padding:0;display:inline-grid;place-items:center}
 .day h3 .h3act .optbtn > span,.sched.rich.simp .a .tl-m.durx{display:none!important}
 /* 小按鈕：同一高度，文字上下置中（中文字型偏上，頂部多留 1px） */
 .tk-a .tkln,.tk-a .tkdet{box-sizing:border-box;height:28px;display:inline-flex;align-items:center;line-height:1;padding:0 10px}
@@ -2483,7 +2483,7 @@ article.day>h3 .optbtn span{display:none}
 .scenbox .seg button,.viewbox .seg button,#bookp .tkseg button,.tkseg button{display:inline-flex!important;align-items:center!important;justify-content:center;gap:4px;line-height:1!important;padding-top:0!important;padding-bottom:0!important;min-height:32px}
 .tkseg button b{line-height:1}
 .sched.rich.simp>.a.noexp{cursor:default}
-.sched.rich.simp .a.noexp .tl-h::after{content:none!important;display:none!important}
+.sched.rich.simp .a.noexp .tl-h::after{content:none;display:none}
 .bkprog .bklocal{font-size:12px;color:var(--muted);font-weight:500}
 /* 時間表展開後：ⓘ 改成「詳情 ▾」小按鈕，放在內容下面，不再和 › 重疊（和預訂頁一樣） */
 
@@ -2646,7 +2646,7 @@ article.day>h3 .optbtn span{display:none}
 .dhB{min-height:84px}
 .dhL{flex:1}
 .dhR{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dhS{display:grid!important;gap:3px}
+.dhS{display:grid;gap:3px}
 .dhS>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 封面：淡入、卡片上升、背景慢推；關閉時淡出 */
 .landing{animation:lfade .5s ease both;transition:opacity .45s ease,transform .45s ease}
@@ -2717,7 +2717,7 @@ article.day>h3 .optbtn span{display:none}
 .tpn button{width:36px;height:36px;font-size:18px;display:inline-grid;place-items:center;padding:0}
 .tdate{font-size:24px}
 /* 今日頁日子條（與行程頁同款） */
-.tchips{position:static!important;margin:10px -4px 4px!important;padding:2px 4px 6px!important;background:none!important;display:flex!important;overflow-x:auto!important;max-width:calc(100% + 8px);min-width:0}
+.tchips{position:static;margin:10px -4px 4px!important;padding:2px 4px 6px!important;background:none!important;display:flex!important;overflow-x:auto;max-width:calc(100% + 8px);min-width:0}
 .tchips button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:5px 11px}
 .tchips button.istoday:not([aria-pressed="true"]){border-color:var(--route);color:var(--route)}
 .tdrow .tdate,#panel h3 > span:first-child{min-width:0}
@@ -2758,7 +2758,7 @@ article.day>h3 .optbtn span{display:none}
 /* 「當日路線」「完整時間表」都是文字連結 */
 
 /* 今日卡：「當日路線 ›」「完整時間表 ›」同款、一齊靠右 */
-.tbtns>a.troute.tlink{height:auto;border:0!important;background:none!important;color:var(--route)!important;font-weight:600;margin-left:auto;padding:0!important}
+.tbtns>a.troute.tlink{height:auto;border:0!important;background:none!important;color:var(--route)!important;font-weight:600;margin-left:auto;padding:0}
 .tbtns>a.troute.tlink svg{display:none}
 .tbtns .tfull2{margin-left:auto}
 .tcard,.hcard,.glance,.fcd,.dsum2.dsB,#panel .dsum2.dsB,#budget .bsec,#mroute,#homeMapSlot{border:0!important}
@@ -2782,7 +2782,7 @@ article.day>h3 .optbtn span{display:none}
 .sched.rich .dtm.bufd{color:#b5651d!important}
 /* 日子標題（D2 · 9月13日）做主標題；卡內地點名細一級 */
 .day h3>span:first-child{font-size:1.3rem}
-.dsum2 .dhR{font-size:17px!important;font-weight:700!important}
+.dsum2 .dhR{font-size:17px;font-weight:700}
 /* 出發＋車程：同一個緊湊區域 */
 .golin.g1.drvc{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .golin.g1.drvc>span:first-child:not(.drvseg){flex:1 1 auto;min-width:0}
@@ -2916,12 +2916,12 @@ dialog.optdlg.spdlg .odb{padding-bottom:18px}
 /* 今日頭部：跟行程頁一樣——日子列在上、日期標題在下，不用卡底 */
 
 /* 日期標題與「當日路線／完整時間表」同一行 */
-#today .thero,#homeToday .thero{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;column-gap:10px}
+#today .thero,#homeToday .thero{display:flex!important;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px}
 #today .thero .tchips,#homeToday .thero .tchips{order:-2;margin:0 0 6px!important}
 #today .thero .tsub,#homeToday .thero .tsub{order:-1;margin-top:4px}
 #today .thero .tdrow,#homeToday .thero .tdrow{margin:0 0 4px}
 #today .thero>*,#homeToday .thero>*{flex:0 0 100%}
-#today .thero>.tdrow,#homeToday .thero>.tdrow{flex:1 1 0;min-width:0;margin:0!important}
+#today .thero>.tdrow,#homeToday .thero>.tdrow{flex:1 1 0;min-width:0;margin:0}
 #today .thero>.tbtns,#homeToday .thero>.tbtns{flex:0 0 auto;margin:0!important;gap:12px}
 #today .thero .tbtns>a.troute.tlink,#today .thero .tbtns .tfull2,#homeToday .thero .tbtns>a.troute.tlink,#homeToday .thero .tbtns .tfull2{height:auto;min-height:32px;margin-left:0!important;font-size:13px}
 #today .thero .tbtns>[hidden],#homeToday .thero .tbtns>[hidden]{display:none!important}
@@ -2971,12 +2971,12 @@ mark.xmiss{background:#ffd0d0;color:#1c1c1c}
 .tmeta.aisug{margin-top:6px;padding:7px 10px;border-left:3px solid var(--ai-bd);border-radius:8px;background:var(--ai-bg);color:var(--ai-fg);font-weight:400;font-size:var(--fs-meta);line-height:1.5;grid-column:1/-1}
 .sched.rich .a.hasdoc:has(>.depgo:not(.depline)) .tl-h{padding-right:152px}
 /* 2026-11-24 audit：步行／巴士導航掣只留 emoji；詳情內文唔用粗體 */
-.drvpill.emo::before{content:none!important;display:none!important}
+.drvpill.emo::before{content:none;display:none}
 .sched.rich details.stinfo>p{font-weight:400!important;font-size:13px!important;color:var(--muted)!important}
 /* 標題：襯線；內文維持無襯線 */
 h1,.hero h1,.tdate,.pghead h1,.day>h3>span:first-child,.hcard h3,.tcard h2,.tcard h3,.tiph{font-family:var(--serif)!important;letter-spacing:-.005em}
 .tdate,.day>h3>span:first-child{font-weight:700!important}
-.tsub,.pd-h,.hk{letter-spacing:.14em;text-transform:uppercase;color:var(--gold)!important;font-family:var(--sans)}
+.tsub,.pd-h,.hk{letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-family:var(--sans)}
 /* 卡片：統一圓角、邊框、陰影、間距 */
 .tcard,.hcard,.card2,.day,.gfood,.glance,.ppanel>.tcard{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important}
 .day{overflow:hidden;margin-bottom:var(--gap-card,14px)}
@@ -3002,7 +3002,7 @@ h1,.hero h1,.tdate,.pghead h1,.day>h3>span:first-child,.hcard h3,.tcard h2,.tcar
 @media (max-width:560px){
 #budget .btot{grid-template-columns:1fr 1fr}
 #budget .btable .item{min-width:10em}
-body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!important;column-gap:var(--s3)!important}
+body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!important;column-gap:var(--s3)}
 }
 @media (prefers-reduced-motion:reduce){
 .sunbar .aurg,.aurw .aurh{animation:none}
@@ -3033,16 +3033,16 @@ body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!importa
 .dhS>span,.sunlab>span{display:inline-flex;align-items:center}
 .aurx>summary{display:flex;align-items:center;padding:4px 0}
 /* 1 版本標籤 */
-.vtag{color:var(--moss)!important;border:1px solid color-mix(in srgb,var(--moss) 55%,transparent)!important;background:color-mix(in srgb,var(--moss) 8%,transparent)!important;border-radius:999px!important;padding:1px 9px!important;font-family:var(--sans);font-size:12px!important;font-weight:600}
+.vtag{color:var(--moss);border:1px solid color-mix(in srgb,var(--moss) 55%,transparent);background:color-mix(in srgb,var(--moss) 8%,transparent);border-radius:999px;padding:1px 9px;font-family:var(--sans);font-size:12px;font-weight:600}
 /* 2 標題右邊掣：半透明底，唔會壓住相 */
-.day>h3 .h3act button,.day>h3 .h3act a{background:rgba(255,252,245,.88)!important;border:1px solid var(--line)!important;color:var(--fg)!important;box-shadow:0 1px 3px rgba(0,0,0,.08);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.day>h3 .h3act button,.day>h3 .h3act a{background:rgba(255,252,245,.88)!important;border:1px solid var(--line)!important;color:var(--fg)!important;box-shadow:0 1px 3px rgba(0,0,0,.08);-webkit-backdrop-filter:none!important;backdrop-filter:none}
 /* 4 預報：細標籤 */
-.dhW{width:auto!important;min-width:0!important;display:inline-flex!important;align-items:center;gap:4px;align-self:flex-start;padding:3px 10px;border-radius:999px;background:var(--fill);font-size:12px;color:var(--muted)}
+.dhW{width:auto;min-width:0;display:inline-flex;align-items:center;gap:4px;align-self:flex-start;padding:3px 10px;border-radius:999px;background:var(--fill);font-size:12px;color:var(--muted)}
 .dhW b{font-size:14px;line-height:1}
 .dhW b:empty,.thero::before{display:none}
 /* 5 收窄留白 */
 .dhB{gap:8px}
-.dhS{margin-top:4px!important}
+.dhS{margin-top:4px}
 .sunlab{margin:10px 0 4px}
 .aurx{margin-top:6px}
 .day .dsum2{padding-top:10px!important;padding-bottom:10px!important}
@@ -3076,7 +3076,7 @@ body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!importa
 /* 每日相片位置：顯示多啲上半部（山頂） */
 .day>h3{padding-left:16px!important;padding-right:12px!important;box-sizing:border-box;background-position:0 0,center 30%,0 0!important}
 /* 收窄留白：導航掣浮動後留低嘅空行 */
-#view-trip .dsum2 .dact{margin:0!important;padding:0!important;min-height:0!important}
+#view-trip .dsum2 .dact{margin:0!important;padding:0;min-height:0}
 #view-trip .dsum2 .dact:not(:has(.mapbtn:not([hidden]))){display:none!important}
 #panel .dsum2.dsB{padding-bottom:8px!important;margin-bottom:0!important}
 /* 版本掣：所有日子都靠右 */
@@ -3095,7 +3095,7 @@ article.day>h3,#panel article.day>h3,#panel .day.dtonly>h3{padding-left:16px!imp
 #today .thero .tsub,#homeToday .thero .tsub{padding-top:0!important;color:var(--gold)!important;text-shadow:none!important}
 #today .thero>*:last-child,#homeToday .thero>*:last-child{margin-bottom:0!important}
 /* 行程細項：全文顯示，唔再「…」截斷 */
-.sched .tl-d,.sched .tl-d *,.sched .tl-m,.sched .tl-more,.sched .tl-more *{white-space:normal!important;text-overflow:clip!important}
+.sched .tl-d,.sched .tl-d *,.sched .tl-m,.sched .tl-more,.sched .tl-more *{white-space:normal;text-overflow:clip}
 /* 今日頁日子掣：放喺卡片外面（同行程頁一樣） */
 #today>.tchips,#homeToday>.tchips,#todayIn>.tchips,.tchips:not(.thero .tchips){margin:0 0 10px!important;padding:2px 0!important;background:none!important;border:0!important;box-shadow:none!important}
 /* 模擬日子提示條 */
@@ -3163,7 +3163,7 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 [data-hgo].dpast,[data-goday].dpast,.ovdays .ovrow.dpast{opacity:.55}
 #today .thero{display:block!important}
 #today .thero .tbtns{display:flex!important;margin-top:6px!important}
-#today .thero .tdrow{width:100%!important;max-width:none!important}
+#today .thero .tdrow{width:100%;max-width:none}
 .ovdays{padding:14px 12px!important}
 .ovdays .ovdh{margin:0 4px 8px;font-family:var(--serif);font-size:18px}
 .ovdays .ov{display:flex;flex-direction:column;gap:6px}
@@ -3177,10 +3177,10 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 .scenbox.viewbox>.sl{grid-column:1;grid-row:1}
 .scenbox.viewbox>.seg{grid-column:2;grid-row:1;margin-left:0!important}
 .scenbox.viewbox>.seg~.seg{grid-row:2;justify-self:end;background:none!important;padding:0!important}
-.scenbox.viewbox>.seg~.seg button{min-height:28px!important;font-size:13px!important;padding:0 12px!important;border:1px solid var(--line)!important}
-#panel article.day>.scenbox.viewbox,#today .scenbox.viewbox,#homeToday .scenbox.viewbox{display:grid!important;grid-template-columns:1fr auto!important;align-items:center;row-gap:8px}
-#panel article.day>.scenbox.viewbox>.seg~.seg,#today .scenbox.viewbox>.seg~.seg,#homeToday .scenbox.viewbox>.seg~.seg{grid-column:2!important;grid-row:2!important;justify-self:end}
-#panel article.day>.scenbox.viewbox>.seg:first-of-type,#today .scenbox.viewbox>.seg:first-of-type,#homeToday .scenbox.viewbox>.seg:first-of-type{grid-column:2!important;grid-row:1!important}
+.scenbox.viewbox>.seg~.seg button{min-height:28px;font-size:13px;padding:0 12px!important;border:1px solid var(--line)!important}
+#panel article.day>.scenbox.viewbox,#today .scenbox.viewbox,#homeToday .scenbox.viewbox{display:grid!important;grid-template-columns:1fr auto;align-items:center;row-gap:8px}
+#panel article.day>.scenbox.viewbox>.seg~.seg,#today .scenbox.viewbox>.seg~.seg,#homeToday .scenbox.viewbox>.seg~.seg{grid-column:2;grid-row:2;justify-self:end}
+#panel article.day>.scenbox.viewbox>.seg:first-of-type,#today .scenbox.viewbox>.seg:first-of-type,#homeToday .scenbox.viewbox>.seg:first-of-type{grid-column:2;grid-row:1}
 /* 出發通知、今日提示：同版本格一樣款（象牙底、細框、圓角） */
 .tnxrow,.tdep{background:var(--card)!important;border:1px solid var(--line)!important;border-left:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;margin:8px 16px!important;padding:10px 12px!important}
 #today .tdep{margin:0!important;padding:12px 16px!important;border-radius:18px!important;box-shadow:var(--shadow)!important}
@@ -3245,8 +3245,8 @@ body:not(#_) .sched.rich .tl-sub{display:block;margin-top:2px;font-size:var(--fs
 /* 標籤：AI 建議、預約等同一款，唔再變大圓 */
 body:not(#_) .sched.rich .ost,body:not(#_) .sched.rich .bkb,body:not(#_) .sched.rich .ytag,body:not(#_) .sched.rich .cutag,body:not(#_) .sched.rich .carchip{display:inline-block}
 /* 導航掣：全部同一闊度、同一右邊線 */
-body:not(#_) .sched.rich .drvpill{width:var(--pillw)!important;min-height:0;padding:0;justify-content:center;flex:none}
-body:not(#_) .sched.rich .a .depgo:not(.depline){position:absolute;right:0!important}
+body:not(#_) .sched.rich .drvpill{width:var(--pillw);min-height:0;padding:0;justify-content:center;flex:none}
+body:not(#_) .sched.rich .a .depgo:not(.depline){position:absolute;right:0}
 body:not(#_) .sched.rich .a>.docb.docr{position:absolute!important;right:0!important;margin:0!important}
 body:not(#_) .sched.rich .a:has(>details.dsx)>.docb.docr{right:32px!important}
 body:not(#_) .sched.rich .a:has(details.dsx):not(:has(>.depgo:not(.depline))) .tl-h{padding-right:12px}
@@ -3282,12 +3282,12 @@ body:not(#_) .sched.rich>.t .tend{font-weight:400}
 body:not(#_) .sched.rich .tl-m,body:not(#_) .sched.rich .tl-d,body:not(#_) .sched.rich .dgo,body:not(#_) .sched.rich .drvdur,body:not(#_) .sched.rich .depm,body:not(#_) .sched.rich .a.drv .drvt{font-size:var(--fs-sub);font-weight:400;line-height:var(--lh-s)}
   /* 開車行／早上出發行：文字靠左、導航掣靠右（同其他導航掣同一條線） */
   
-body:not(#_) .sched.rich .a.drv>.drvgo,body:not(#_) .sched.rich .a .depgo.depline{display:flex;align-items:center;justify-content:flex-start;margin:var(--s1) 0 0 0;padding:0!important}
+body:not(#_) .sched.rich .a.drv>.drvgo,body:not(#_) .sched.rich .a .depgo.depline{display:flex;align-items:center;justify-content:flex-start;margin:var(--s1) 0 0 0;padding:0}
 body:not(#_) .sched.rich .a .depgo.depline{margin-right:-22px}
-body:not(#_) .sched.rich .drvdur{display:inline!important}
+body:not(#_) .sched.rich .drvdur{display:inline}
 body:not(#_) .sched.rich .a.drv>.drvgo>svg,body:not(#_) .sched.rich .depm>svg{flex:none}
 body:not(#_) .sched.rich .a.drv .drvt,body:not(#_) .sched.rich .depm{flex:1 1 auto;min-width:0}
-body:not(#_) .sched.rich .a.drv>.drvgo>.drvpill,body:not(#_) .sched.rich .a .depgo.depline>.drvpill{position:static!important;transform:none!important;margin-left:auto}
+body:not(#_) .sched.rich .a.drv>.drvgo>.drvpill,body:not(#_) .sched.rich .a .depgo.depline>.drvpill{position:static;transform:none;margin-left:auto}
 body:not(#_) .sched.rich .drvtog,body:not(#_) .sched.rich .stlink,body:not(#_) .sched.rich .plink,body:not(#_) .recpick{font-size:var(--fs-xs);font-weight:600}
 body:not(#_) .sched.rich ul.drvdet{font-size:var(--fs-sub);margin:var(--s1) 0 0}
   /* 今日行程：同一套規則 */
@@ -3307,7 +3307,7 @@ body:not(#_) .sched.rich .ost,body:not(#_) .sched.rich .bkb,body:not(#_) .sched.
 body:not(#_) .sched.rich .drvpill{height:24px;font-size:var(--fs-xs);font-weight:500;gap:3px}
 body:not(#_) .sched.rich .drvpill svg{width:9px;height:9px}
 /* 掣細咗，但連結本身保留 36px 觸控範圍 */
-body:not(#_) .sched.rich .a .depgo:not(.depline){top:5px!important;padding:6px 0 6px 6px}
+body:not(#_) .sched.rich .a .depgo:not(.depline){top:5px;padding:6px 0 6px 6px}
 body:not(#_) .sched.rich .a>details.dsx>summary.dsm{top:9px}
 body:not(#_) .sched.rich .a>.docb.docr{top:12px!important}
 body:not(#_) .sched.rich .a:has(>.depgo:not(.depline))>.docb.docr{right:72px!important}
@@ -3349,11 +3349,11 @@ body:not(#_) .sched.rich>.a.drv{padding-top:0;padding-bottom:8px}
 body:not(#_) .sched.rich .tl-n{font-weight:400!important;line-height:var(--lh-row)!important}
 body:not(#_) .sched.rich .a:has(.snin,.snum) .tl-n,body:not(#_) .sched.rich .a.pri .tl-n{font-weight:600!important}
 body:not(#_) .sched.rich .tl-h{line-height:var(--lh-row)!important}
-body:not(#_) .sched.rich .tl-h>.tcat{font-size:12px!important;width:16px;margin:0 5px 0 0;vertical-align:0}
-body:not(#_) .sched.rich .tl-h>.snin{width:16px;height:16px;line-height:16px;font-size:10px!important;margin-right:5px;vertical-align:-1px}
+body:not(#_) .sched.rich .tl-h>.tcat{font-size:12px;width:16px;margin:0 5px 0 0;vertical-align:0}
+body:not(#_) .sched.rich .tl-h>.snin{width:16px;height:16px;line-height:16px;font-size:10px;margin-right:5px;vertical-align:-1px}
 /* 名稱下面嘅動作（更改、住宿預訂）：對齊名稱文字（圖示 16px＋間距 5px），名稱換行都一樣（第三批 E） */
 body:not(#_) .sched.rich .a>.mpick,body:not(#_) .sched.rich .a>.stlink{margin-left:21px}
-body:not(#_) .sched.rich .tl-m,body:not(#_) .sched.rich .tl-d{margin-top:2px!important}
+body:not(#_) .sched.rich .tl-m,body:not(#_) .sched.rich .tl-d{margin-top:2px}
 body:not(#_) .sched.rich .a.drv>.drvgo,body:not(#_) .sched.rich .a .depgo.depline{min-height:36px;gap:6px}
 body:not(#_) .sched.rich .a.drv>.drvgo>svg,body:not(#_) .sched.rich .depm>svg{width:13px;height:13px}
 body:not(#_) .tlist .tt0{font-weight:500!important;line-height:var(--lh-row)}
