@@ -33,3 +33,8 @@
 統計口徑：按個數計（`grep -o '!important' style.css | wc -l`），唔係按行數。
 驗收：管理者／公眾版 × 淺色／深色 × 首頁、今日、準備、預算、D2、D5、D9（390px），加電腦版 1280；全頁截圖逐 pixel 一樣＋所有元素（連 ::before／::after）computed style 一樣；修改前 baseline 跑兩次確認穩定；validate.js PASS。
 - 階段 0 死碼清理：刪 44 條空規則；刪 0 個元素符合嘅 `.dsum2 .navbtn`、`#view-trip .dsum2 .navbtn`、`.hlinks`、`.hicons`、`.dlinks`、`#home[data-mode=day]`（`data-mode` 一直係空字串）、`.tdsB`／`#todayIn .tdsB` 規則；多 selector 規則只刪死嗰個。`!important` 1,468 → 1,448。
+- 預算頁 A／B 試點（baseline＝階段 0）：喺瀏覽器 CSSOM 逐條試「拎走 `!important`」同「刪除宣告」，再比較 `#budget` 全部元素 computed style（管理者／公眾版 × 淺色／深色 × 390／800／1280 × 預設／全部展開＋切換貨幣）。
+  - 拎走 `!important`（13）：`#budget` padding-inline、margin-inline；`#budget .bsec` background、padding；`#budget li` border-radius、border、background；`details.bsec > summary…` font-family；`@media (max-width:760px) #budget` background、padding；`#budget .bctl input[type=number]` min-height、height、width。
+  - 刪除被覆蓋嘅宣告（5）：`#budget .bsec` border（被卡片外觀規則 `border:0!important` 蓋）、box-shadow（被 `#budget *:not(.you)` 蓋）、border-radius；`#budget li` box-shadow；`.bcur.seg` 已選 background（同共用分段選擇值一樣）。
+  - 保留（試咗會變）：`@media (min-width:820px) #budget` padding-inline、`#budget .bctl` display、`.bctl input[type=number]` border-radius／padding／background／font-size（輸給共用 input `!important` 規則，屬 C 類）、`.bcur.seg` 已選 box-shadow。
+  - `!important` 1,448 → 1,430。

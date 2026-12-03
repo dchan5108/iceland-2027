@@ -2739,7 +2739,7 @@ article.day>h3 .optbtn span{display:none}
 #todayIn{--gap-card:16px;gap:var(--gap-card)}   /* 今日頁卡片間距 16px：只用容器 gap，子元素唔加 margin */
 .dsum2.dsB,#bookp > section,#prep section.tcard,#prep .hcard,#panel .dsum2.dsB{border-radius:12px!important;padding:var(--pad-card)!important}
 #prep>*+*,#budget>*+*{margin-top:var(--gap-card)}
-#budget{padding-inline:0!important;margin-inline:0!important}
+#budget{padding-inline:0;margin-inline:0}
 .thd2+*{margin-top:0}
 .tbtns{gap:8px;align-items:center}
 .thero .tbtns{margin-bottom:0!important}
@@ -2748,8 +2748,8 @@ article.day>h3 .optbtn span{display:none}
    主卡（頁面上的卡片）：卡片底色、1px 實線邊、無陰影、圓角 20px、內距 18px
    次級（卡片內的項目／列）：1px 實線邊、無陰影、圓角 12px
    浮動控制（地圖上的切換、黏頂日子條）：保留輕陰影，因為浮在內容上面 */
-#budget .bsec{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:12px!important;padding:var(--pad-card)!important}
-#budget li{box-shadow:none!important;border-radius:12px!important;border:0!important;background:var(--bg)!important}
+#budget .bsec{background:var(--card);padding:var(--pad-card)}
+#budget li{border-radius:12px;border:0;background:var(--bg)}
 #mroute{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:0 4px 14px rgba(20,40,58,.10)!important;backdrop-filter:none!important;padding:14px 16px!important}
 #budget *:not(.you){box-shadow:none!important}
 .tbtns>button,.tbtns>a.troute{height:40px;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;line-height:1}
@@ -2873,7 +2873,7 @@ details.dmore .dmm button[data-dlyopen]{display:flex!important;align-items:cente
 .sched.rich .drvdur{font-size:inherit;font-weight:500;white-space:nowrap}
 #map.farzoom:has(text.lbl.dim) text.lbl:not(.stay):not(.dim){display:none}
 /* 7 浮動導航掣縮細 */
-details.bsec > summary,details.bsec > summary span,details.bsec > summary small{font-family:var(--sans)!important}
+details.bsec > summary,details.bsec > summary span,details.bsec > summary small{font-family:var(--sans)}
 /* Dorcas & Tebe 獨有：紫色表示，唔寫名 */
 #budget tr.dtr td.item,#budget tr.dtr td.item > small,#b-me li.dtr,h3.dtc,.tk.tkdt .bkn{color:var(--chg)}
 #budget tr.dtr td:first-child,.tk.tkdt{box-shadow:inset 3px 0 0 var(--chg)}
@@ -2900,7 +2900,7 @@ dialog.optdlg.spdlg .odb{padding-bottom:18px}
 /* 1 預算頁：同其他分頁一樣，用頁面底色＋獨立卡片 */
 
  
-#budget{background:none!important;border:0!important;padding:0!important}
+#budget{background:none;border:0!important;padding:0}
 #budget>.bnote{padding:0 4px}
 #budget .btot>div{border:0!important}
 #b-settle{background:var(--card);border-radius:12px;padding:18px;margin-top:14px}
@@ -3237,7 +3237,7 @@ body .wrap>.hero{padding-inline:16px!important}
 /* 旅行費用：人數、車數一行排好，數字框細啲 */
 #budget .bctl{display:flex!important;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;margin:8px 0 12px}
 #budget .bctl label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-#budget .bctl input[type=number]{border:1px solid var(--line);color:var(--fg);box-sizing:border-box;-moz-appearance:textfield;appearance:textfield;min-height:0!important;height:30px!important;line-height:28px;border-radius:8px!important;padding:0 8px!important;background:var(--card)!important;font-size:14px!important;width:56px!important}
+#budget .bctl input[type=number]{border:1px solid var(--line);color:var(--fg);box-sizing:border-box;-moz-appearance:textfield;appearance:textfield;min-height:0;height:30px;line-height:28px;border-radius:8px!important;padding:0 8px!important;background:var(--card)!important;font-size:14px!important;width:56px}
 #budget .bctl input[type=number]::-webkit-inner-spin-button{opacity:.6}
 #budget .bctl input[type=number]::-webkit-outer-spin-button,#budget .bctl input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 body:not(#_) .sched.rich .tl-n,body:not(#_) .tlist .tnm{line-break:strict;overflow-wrap:break-word;text-wrap:pretty}
@@ -3396,7 +3396,7 @@ details.dmore .dmm > button,details.dmore .dmm > button.cuopen,details.dmore .dm
 #bookp .tkseg button[aria-pressed="true"]{font-weight:600}
 #budget .bcur.seg{padding:2px;border-radius:12px;background:var(--fill)}
 #budget .bcur.seg button{min-height:32px;padding:0 12px;font-size:13px;font-weight:500}
-#budget .bcur.seg button[aria-pressed="true"]{background:var(--card)!important;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+#budget .bcur.seg button[aria-pressed="true"]{font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
 details.dmore .dmm .dmseg .seg button{min-height:32px;height:32px;font-size:13px!important;font-weight:500!important;background:transparent!important}
 details.dmore .dmm .dmseg .seg button[aria-pressed="true"]{background:var(--card)!important;font-weight:600!important}
 /* ===== 準備頁：預訂清單排版（標題唔再被「重要」同狀態擠窄；按期限同分段同高） ===== */
