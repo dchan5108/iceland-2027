@@ -38,3 +38,4 @@
   - 刪除被覆蓋嘅宣告（5）：`#budget .bsec` border（被卡片外觀規則 `border:0!important` 蓋）、box-shadow（被 `#budget *:not(.you)` 蓋）、border-radius；`#budget li` box-shadow；`.bcur.seg` 已選 background（同共用分段選擇值一樣）。
   - 保留（試咗會變）：`@media (min-width:820px) #budget` padding-inline、`#budget .bctl` display、`.bctl input[type=number]` border-radius／padding／background／font-size（輸給共用 input `!important` 規則，屬 C 類）、`.bcur.seg` 已選 box-shadow。
   - `!important` 1,448 → 1,430。
+- 階段 2 批次 1（A 類：導航、地圖、首頁、準備、今日、日子選擇、卡片、按鈕、對話框、其他）：199 個候選用 `tools/trial.js`（`MODE=group`、`SCOPE=@cand`）成批試，57 個畫面全部一次通過，冇需要拆分；1 個（`#view-trip:not(.nomap)>*:not(.mapcol)` grid-column，電腦版）因為 CSSOM 序列化同原文唔同（`*` 被省略）配對唔到，保留原規則。實際寫入 198 個（只刪 `!important` 字眼，冇改其他內容），`!important` 1,430 → 1,232。
