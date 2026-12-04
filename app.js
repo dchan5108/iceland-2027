@@ -500,8 +500,8 @@ function legAdj(raw,d){
     if(o.k)ins(o.k,o)});
   if(raw.rec){const sel=raw.rec.filter(o=>o.k&&pts[o.k]&&ids.includes(o.id)).sort((a,b)=>a.ord-b.ord).map(o=>o.k);
     if(sel.length){const ch=["rvk",...sel,"rvk"];legs=ch.slice(1).map((k,i)=>L(ch[i],k,estM(ch[i],k,1),{pk:1,city:1}));extra.bus=1}}
-  if(raw.wpick&&ids.includes("c:nowhale")){const wOn=w=>ids.includes("w:"+w.id)||(w.id==="geosea"&&ids.includes("geosea"));const M=raw.wpick.filter(w=>w.at==="m"&&wOn(w)).map(w=>w.id).filter(k=>pts[k]),Hn=raw.wpick.some(w=>w.at==="h"&&wOn(w));
-    const gP=ids.includes("goda"),gS=ids.includes("geosea")||ids.includes("w:geosea");const ch=!Hn?["akur",...(gP?["goda"]:[]),...M,"hver"]:["husa",...(gS?["geosea"]:[]),...M,"hver"];
+  if(raw.wpick&&ids.includes("c:nowhale")){const wOn=w=>ids.includes("w:"+w.id);const M=raw.wpick.filter(w=>w.at==="m"&&wOn(w)).map(w=>w.id).filter(k=>pts[k]),Hn=raw.wpick.some(w=>w.at==="h"&&wOn(w));
+    const gP=ids.includes("goda");const ch=!Hn?["akur",...(gP?["goda"]:[]),...M,"hver"]:["husa",...M,"hver"];
     if(ch){/* 不觀鯨：replace the whale-day legs from the first stop to Hverir (keep the legs before it and the Hverir→Mývatn leg) */
       const a0=legs.findIndex(l=>l.a===ch[0]),hv=legs.findIndex(l=>l.a==="hver");
       const pre=(a0>=0?legs.slice(0,a0):[]).map(l=>({...l,c2:1})),post=hv>=0?legs.slice(hv):[];
@@ -1168,7 +1168,7 @@ function richRows(day){
 }
 const rows=p=>`<div class="sched">${EP(p).map(([t,a,f])=>{const kd=kindOf(t,a,f),kb="";return `<span class="t${TAGS[f]?" y":""}">${t}</span><span class="a${f?" "+f:""}${f==="n"||f==="w"||f==="g"?" y":""}">${TAGS[f]?`<span class="ytag">${TAGS[f]}</span>`:""}${kb}${a}</span>`}).join("")}</div>`;
 /* D0 (Dorcas & Tebe): picked recommendations become the 10:00–18:00 timetable; picks saved on this device */
-function wpickH(raw){if(!DT||!raw.wpick||cPicked(raw)!=="nowhale")return "";return raw.wpick.filter(w=>w.id!=="geosea").map(w=>{const on=(RECP[raw.d]||[]).includes("w:"+w.id);return `<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|w:${w.id}"${on?" checked":""}><span class="vh">選</span></label><details><summary>${w.row}<span class="add">約 ${w.dur} 分鐘</span></summary><p>${w.at==="h"?"胡薩維克一帶":"米湖區"}（不觀鯨時第二部車可以去）</p></details>`}).join("")}
+function wpickH(raw){if(!DT||!raw.wpick||cPicked(raw)!=="nowhale")return "";return raw.wpick.map(w=>{const on=(RECP[raw.d]||[]).includes("w:"+w.id);return `<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|w:${w.id}"${on?" checked":""}><span class="vh">選</span></label><details><summary>${w.row}<span class="add">約 ${w.dur} 分鐘</span></summary><p>${w.at==="h"?"胡薩維克一帶":"米湖區"}（不觀鯨時第二部車可以去）</p></details>`}).join("")}
 const recPicked=raw=>(RECP[raw.d]||[]).filter(id=>(raw.rec||[]).some(o=>o.id===id));
 const optPicked=raw=>(RECP[raw.d]||[]).filter(id=>(raw.opt||[]).some(o=>o.id===id));
 function optPlan(raw,day){
@@ -1270,7 +1270,7 @@ function choicePlan(raw,day){
   if(o.swap){const i=plan.findIndex(r=>o.swap.re.test(r[1]));if(i>=0)plan.splice(i,1,...o.swap.rows.map(r=>[r[0],r[1],r[2]||"pk"]))}
   if(o.build&&raw.wpick){
     const tm=x=>{const [h,m]=x.split(":").map(Number);return h*60+m},tt=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
-    const ids=[...(RECP[raw.d]||[]).filter(x=>x.startsWith("w:")).map(x=>x.slice(2)),...((RECP[raw.d]||[]).includes("geosea")?["geosea"]:[])],sel=raw.wpick.filter(w=>ids.includes(w.id));
+    const ids=[...(RECP[raw.d]||[]).filter(x=>x.startsWith("w:")).map(x=>x.slice(2))],sel=raw.wpick.filter(w=>ids.includes(w.id));
     const H=sel.filter(w=>w.at==="h"),M=sel.filter(w=>w.at==="m"),rows=[],warn=[],direct=!H.length;let t=tm(direct?"09:00":"10:45");const MEET=tm("17:10");const gP=(RECP[raw.d]||[]).includes("goda");
     const push=(a,b,txt,f)=>rows.push([b==null?tt(a):`${tt(a)}–${tt(b)}`,txt,f||"pk"]);
     const mvn=(lunch=false)=>{
@@ -1837,10 +1837,10 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;c
 /* Dorcas & Tebe 自己嘅項目：唔寫名，用紫色表示 */
 const DTBUD=(DT?(PRIV.BUDDT||[]):[]).map(x=>({...x,dt:true,name:String(x.name).replace(/^Dorcas\s*&\s*Tebe[：:]\s*/,"")}));
 const BUD=[
- ["溫泉（自選，只計參加的人）",[B_("hvamm","Hvammsvík 溫泉 Classic（D1）",6900,1,"a",{note:"起價，以官網為準"}),B_("sky","Sky Lagoon Saman（D10）",13990,1,"a",{note:"2026 年起價；Pure 通行證已改名"})]],
- ["活動（自選，只計參加的人）",[B_("geosea","GeoSea 海水溫泉（D5）",7490,1,"a",{src:"",note:"成人價；學生價 5,190"}),B_("kayak","冰河湖獨木舟（D7）",18400,1,"a",{note:"列明 5–9 月開團，要向公司確認 9/18 09:00–09:30 有團"}),B_("glac","Troll 冰川健行＋攀冰（D7）",31729,1,"a",{src:"",note:"ISK 31,290＋國家公園費 ISK 439；14:00 集合"}),B_("horse","Skálakot 騎馬（D9）",18000,1,"a",{est:1,src:"",note:"官網未列價錢，要查詢"}),B_("silf","Silfra 浮潛（D11）",22900,1,"a",{note:"現場集合，不含接送"})]],
+ ["溫泉（自選，只計參加的人）",[B_("hvamm","Hvammsvík 溫泉 Classic（D1）",6900,1,"a",{note:"起價，以官網為準"}),B_("sky","Sky Lagoon Saman（D10）",13990,1,"a",{note:"2026 年起價；Pure 通行證已改名"}),B_("myvb","Mývatn Nature Baths（D4，可選）",0,1,"a",{on:false,def:false,note:"可選行程；價錢以官網為準，未填"})]],
+ ["活動（自選，只計參加的人）",[B_("kayak","冰河湖獨木舟（D8）",18400,1,"a",{note:"列明 5–9 月開團，要向公司確認 9/19 11:00 有團（補做版 09:00）"}),B_("glac","Troll 冰川健行＋攀冰（D7）",31729,1,"a",{src:"",note:"ISK 31,290＋國家公園費 ISK 439；14:00 集合"}),B_("horse","Polar Hestar 騎馬（D4）",18000,1,"a",{est:1,src:"",note:"價錢待確認，以官網為準"}),B_("silf","Silfra 浮潛（D11）",22900,1,"a",{note:"現場集合，不含接送"})]],
  ["飲食和入場（每人都有）",[B_("stok","西角山入場費（D6）",800,1,"p"),B_("bf","早餐（超市）",1500,12,"p",{est:1,src:"",note:"每日"}),B_("lunch","午餐（出外吃）",3500,11,"p",{est:1,src:"food",note:"每餐，咖啡店午餐約 3,000"}),B_("dinner","晚餐（出外吃）",6500,10,"p",{est:1,src:"food",note:"每餐，中價主菜約 4,500–5,000，另加飲品"}),B_("lob","赫本小龍蝦晚餐（D6）",11000,1,"p",{est:1,src:""})]],
- ["交通（每車，全組平均分攤）",[B_("car","租車 Zero Car（9/12 市區取車，Fiskislóð 22；9/22 市區還車，11 日）",18000,11,"c",{est:1,src:"",note:"每日價錢，9 月下旬 SUV／大旅行車估價，待報價；7 人加行李要較大的車"}),B_("carins","租車保險（SCDW＋碎石 GP＋沙塵 SAAP）",4500,11,"c",{est:1,src:"",note:"每日；碎石和沙塵是冰島最常見損壞，不要省；有些公司已包在日租，比較時看總價"}),B_("drv2","第二司機",1000,12,"c",{est:1,src:"",note:"每日；有些公司免費，取車時加名；每部車最少 2 個人可以駕駛"}),B_("km","道路里程費（每公里）",7,2000,"c",{src:"km",note:"2026 年起每公里約 6.95 ISK，數量 = 公里；有些租車公司已計入日租，這麼就剔走"}),B_("fuel","油費（約 2,000 公里）",29000,1,"c",{est:1,src:"km",note:"約 2,000 km × 每百公里 7 公升 × 約 205 ISK/L（2026 年油稅減了）；Costco 入油較便宜（要會員卡）"}),B_("tun","Vaðlaheiðargöng 隧道費",2200,1,"c",{est:1,note:"約 USD 17，網上繳"}),B_("parka","Parka 月費",490,1,"c",{src:"",note:"每部車開一個月費，免每次約 89 ISK 手續費；用完取消續訂"}),B_("park","停車費和雜費",6000,1,"c",{est:1,src:""})]],
+ ["交通（每車，全組平均分攤）",[B_("car","租車 Zero Car（9/12 市區取車，Fiskislóð 22；9/22 市區還車，11 日）",18000,11,"c",{est:1,src:"",note:"每日價錢，9 月下旬 SUV／大旅行車估價，待報價；7 人加行李要較大的車"}),B_("carins","租車保險（SCDW＋碎石 GP＋沙塵 SAAP）",4500,11,"c",{est:1,src:"",note:"每日；碎石和沙塵是冰島最常見損壞，不要省；有些公司已包在日租，比較時看總價"}),B_("drv2","第二司機",1000,11,"c",{est:1,src:"",note:"每日；有些公司免費，取車時加名；每部車最少 2 個人可以駕駛"}),B_("km","道路里程費（每公里）",7,2000,"c",{src:"km",note:"2026 年起每公里約 6.95 ISK，數量 = 公里；有些租車公司已計入日租，這麼就剔走"}),B_("fuel","油費（約 2,000 公里）",29000,1,"c",{est:1,src:"km",note:"約 2,000 km × 每百公里 7 公升 × 約 205 ISK/L（2026 年油稅減了）；Costco 入油較便宜（要會員卡）"}),B_("tun","Vaðlaheiðargöng 隧道費",2200,1,"c",{est:1,note:"約 USD 17，網上繳"}),B_("parka","Parka 月費",490,1,"c",{src:"",note:"每部車開一個月費，免每次約 89 ISK 手續費；用完取消續訂"}),B_("park","停車費和雜費",6000,1,"c",{est:1,src:""})]],
  ["住宿（全組平均分攤，按上面「住宿」切換）",[B_("midh","D2 Miðhraun - Lava Resort（4 房 apartment，已確定）",108900,1,"g",{src:"",conf:1,note:"已確定；按每人 HKD 1,000 × 7 人、1 ISK = 0.0643 HKD 計；酒店早餐要另外付費（每人約 EUR 18），預算按自己解決計"}),B_("air1","D1 9/12 雷克雅維克 Reykjavík",90000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費；市中心較貴；選有停車位"}),B_("air3","D3 9/14 Old farm – Íslandsbærinn（Akureyri 附近，已訂）",100700,1,"g",{on:false,conf:1,src:"",note:"Agoda 總價 HKD 6,475，按 1 ISK = 0.0643 HKD 換算；不可退款"}),B_("air4","D4 9/15 米湖 Mývatn",75000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}),B_("air5","D5 9/16 埃伊爾斯塔濟 Egilsstaðir",60000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}),B_("air6","D6 9/17 赫本 Höfn",60000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}),B_("air7","D7 9/18 Hótel Jökulsárlón",70000,1,"g",{on:false,est:1,src:"",note:"估價，以酒店報價為準"}),B_("air8","D8 9/19 維克 Vík（Vík Apartments／Hotel Vík í Mýrdal）",70000,1,"g",{on:false,est:1,src:"",note:"整間屋（7 人）估價，已計服務費"}),B_("air9","D9 9/20 Brún（Austurbyggð 3, Laugarás；未定）",55000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}),B_("air10","D10 9/21 雷克雅維克 Reykjavík",90000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費；和 D11 連住 2 晚"}),B_("air11","D11 9/22 雷克雅維克 Reykjavík（第 2 晚）",90000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}),B_("clean","Airbnb 清潔費",10000,9,"g",{on:false,est:1,src:"",note:"每次預訂收一次；冰河湖附近連住兩晚算一次"}),B_("hotel","酒店（7 人約 4 間房，Miðhraun 以外 10 晚）",90000,10,"g",{on:true,est:1,src:"food",note:"每晚，每間雙人房約 20,000–25,000；部分包早餐；Hótel Jökulsárlón 等可能更貴"}),...DTBUD.filter(x=>x.id!=="dthike")]],
  ...(DT?[["個人預算：出發前（只有你看到）",[B_("tins","旅遊保險",8000,1,"p",{est:1,src:"",note:"包醫療、行程取消、租車自負額（CDW excess）；約 HKD 500，按自己保單改"}),B_("sim","eSIM／漫遊數據",3000,1,"p",{est:1,src:"",note:"12 日約 5–10 GB；Síminn、Nova 當地卡或 eSIM"})]]]:[]),
  ...(DTBUD.some(x=>x.id==="dthike")?[["個人預算：額外（只計參加的人）",DTBUD.filter(x=>x.id==="dthike")]]:[]),
@@ -2053,7 +2053,7 @@ let STAYS=[
 /* booking checklist: ticks are saved on this device */
 let BKC={};try{BKC=JSON.parse(store.get("iceland-bkc")||"{}")}catch(e){BKC={}}
 /* booking → budget: once ticked, type the real price and who paid; the budget row switches from 估 to 已訂 */
-const BKBUD=[[/^Hvammsvík/,"hvamm"],[/^胡薩維克.*賞鯨/,"whale"],[/^冰河湖 Jökulsárlón 獨木舟/,"kayak"],[/^Troll 冰川健行/,"glac"],[/^Skálakot 騎馬/,"horse"],[/^Silfra/,"silf"],[/^Sky Lagoon/,"sky"],[/^Vök/,"vok"],[/^GeoSea/,"geosea"],[/^租車/,"car"],[/^旅遊保險/,"tins"],[/^Laugavegur 高地徒步團/,"dthike"]];
+const BKBUD=[[/^Hvammsvík/,"hvamm"],[/^胡薩維克.*賞鯨/,"whale"],[/^冰河湖 Jökulsárlón 獨木舟/,"kayak"],[/^Troll 冰川健行/,"glac"],[/^Polar Hestar 騎馬/,"horse"],[/^Silfra/,"silf"],[/^Sky Lagoon/,"sky"],[/^Vök/,"vok"],[/^租車/,"car"],[/^旅遊保險/,"tins"],[/^Laugavegur 高地徒步團/,"dthike"]];
 if(OV.stays&&OV.stays.length){STAYS=OV.stays;
  STAYS.forEach(st=>{const m=String(st[0]).match(/D(\d+)(?:[–-]D?(\d+))?/);if(!m)return;const a=+m[1],b=m[2]?+m[2]:a;
   for(let n=a;n<=b;n++){const dy=days.find(x=>x.d===n);if(dy)dy.stay=st[1]}
