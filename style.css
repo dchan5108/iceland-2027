@@ -1168,7 +1168,7 @@ a.sos{color:var(--warn)}
 /* ===== 15. 時間軸「詳情」改做小圖示 ===== */
 .sched.rich .a,.tl-card{position:relative}
 .sched.rich details.dsx>summary.dsm{top:5px;right:0;height:28px;place-items:center}
-.sched.rich details.dsx>summary.dsm::before,.sched.rich details.dsx>summary.dsm::after{content:none!important;display:none}
+.sched.rich details.dsx>summary.dsm::before,.sched.rich details.dsx>summary.dsm::after{content:none;display:none}
 .sched.rich details.dsx>summary.dsm::-webkit-details-marker{display:none}
 .sched.rich details.dsx>summary.dsm:hover{background:color-mix(in srgb,var(--route) 18%,transparent)}
 .sched.rich summary.dsm svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -1851,7 +1851,7 @@ dialog.optdlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:12px 20px 
 html,body{overflow-x:clip!important;overflow-y:visible!important}
 }
 @media (min-width:561px){
-.sched.rich{grid-template-columns:7.4em minmax(0,1fr)!important;column-gap:12px}
+.sched.rich{column-gap:12px}
 .sched.rich>.t{font-variant-numeric:tabular-nums}
 }
 @media (max-width:819px){
@@ -1937,7 +1937,6 @@ html[data-page="trip"] .hero{padding-bottom:0!important}
 .mgrp button{padding:14px 18px}
 .bkchk li{padding:12px 14px}
 .cutag,.bkb,.alrt{padding:var(--tag-pad)}
-.dnote{padding:12px 14px!important}
 .hrem a{color:var(--route);text-decoration:none;font-weight:600}
 /* ==== pad5 ==== */
 /* 日程詳情：所有內容和標題一樣距離邊框 16px */
@@ -1945,7 +1944,7 @@ html[data-page="trip"] .hero{padding-bottom:0!important}
 #panel .secb>*{margin:0!important}
 #panel .secb>*+*{margin-top:12px!important}
 #panel .secb>.leg+.leg{margin-top:0!important}
-#panel .dnote{background:none;padding:0!important;border:0!important;border-radius:0!important}
+#panel .dnote{background:none;border-radius:0!important}
 #panel .dnote .dnh{margin:0 0 4px}
 #panel .dnote ul{margin:0;padding-left:18px}
 #panel .dnote p,#panel .secb .links{margin:0}
@@ -2105,8 +2104,8 @@ html .wrap > .bnav button span,html .wrap > .bnav button em,html .wrap > .bnav b
 .tkl .bkx input[type=date]{min-width:150px!important;width:auto!important;height:32px;padding:0 8px!important}
 /* 時間表字體統一：標題 15px（重點 600、其他 500）、小字 12.5px、時間 13px */
 .sched.rich .a:not(.drv) .tl-n,.sched.rich .a:not(.drv):not(:has(.tl-n)) > .tl-h,.sched.rich .a.m .tl-h,.sched.rich .a.meal .tl-h{font-size:15px!important;line-height:1.4!important}
-.sched.rich .a .tl-n,.sched.rich .a .tl-h{font-weight:500!important}
-.sched.rich .a.pri .tl-n,.sched.rich .a.key .tl-n,.sched.rich .a.pri .tl-h,.sched.rich .a.key .tl-h{font-weight:600!important}
+.sched.rich .a .tl-n,.sched.rich .a .tl-h{font-weight:500}
+.sched.rich .a.pri .tl-n,.sched.rich .a.key .tl-n,.sched.rich .a.pri .tl-h,.sched.rich .a.key .tl-h{font-weight:600}
 .sched.rich .a .tl-m,.sched.rich .a .tl-d{font-size:13px}
 /* 標題列：每頁一樣大 */
 .hero h1 .logo,.hero.compact h1 .logo{width:30px!important;height:30px!important}
@@ -2454,7 +2453,7 @@ article.day>h3 .optbtn span{display:none}
 .day h3 .h3act .sunbtn{min-height:28px;padding:0 10px!important;font-size:13px!important;font-weight:600!important;gap:4px!important;line-height:1}
 .day h3 .h3act .sunbtn svg{width:13px;height:13px}
 .day h3 .h3act{gap:6px!important}
-.day h3 .h3act .optbtn,.day h3 .h3act .dmore>summary{height:28px!important;min-height:28px!important;width:28px!important;min-width:28px!important;padding:0;display:inline-grid;place-items:center}
+.day h3 .h3act .optbtn,.day h3 .h3act .dmore>summary{padding:0;display:inline-grid;place-items:center}
 .day h3 .h3act .optbtn > span,.sched.rich.simp .a .tl-m.durx{display:none!important}
 /* 小按鈕：同一高度，文字上下置中（中文字型偏上，頂部多留 1px） */
 .tk-a .tkln,.tk-a .tkdet{box-sizing:border-box;height:28px;display:inline-flex;align-items:center;line-height:1;padding:0 10px}
@@ -2469,8 +2468,8 @@ article.day>h3 .optbtn span{display:none}
 
 /* 一按就看到全部：不用再按「詳情」 */
 .sched.rich.simp .a details.dsx>summary.dsm{gap:3px;box-sizing:border-box;margin:8px 0 0;padding:0 10px;border-radius:999px;background:var(--fill);color:var(--route);font-size:13px;font-weight:600;line-height:1;display:none}
-.sched.rich.simp .a details.dsx>summary.dsm .vh{position:static!important;width:auto;height:auto;clip:auto;overflow:visible}
-.sched.rich.simp .a details.dsx>summary.dsm::after{content:"▾"!important;display:inline}
+.sched.rich.simp .a details.dsx>summary.dsm .vh{position:static;width:auto;height:auto;clip:auto;overflow:visible}
+.sched.rich.simp .a details.dsx>summary.dsm::after{content:"▾";display:inline}
 .sched.rich.simp .a details.dsx[open]>summary.dsm::after{content:"▴"!important}
 .sched.rich.simp .a.open .spd>.spx0{display:block!important;font-weight:600;color:var(--fg);margin:6px 0 4px}
 /* 開車行可以按：導航 */
@@ -2763,7 +2762,7 @@ article.day>h3 .optbtn span{display:none}
 .day h3>span:first-child{font-size:1.3rem}
 .dsum2 .dhR{font-size:17px;font-weight:700}
 /* 出發＋車程：同一個緊湊區域 */
-.golin.g1.drvc{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.golin.g1.drvc{flex-wrap:wrap;align-items:center;gap:6px 10px}
 .golin.g1.drvc>span:first-child:not(.drvseg){flex:1 1 auto;min-width:0}
 .drvseg{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
 .drvseg .dsl{font-size:12px;color:var(--muted)}
@@ -3026,9 +3025,9 @@ body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!importa
 .tdep{font-size:14px;width:auto}
 .tdep .tdi{display:inline-flex}
 /* 版本選擇：標籤細字，掣靠右，揀中用苔綠 */
-.scenbox{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:8px 16px!important;padding:8px 12px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--card)!important}
-.scenbox .sl{font-size:12px!important;letter-spacing:.12em;color:var(--gold)!important;font-weight:700}
-.scenbox .seg{margin-left:auto;background:var(--fill)!important;border-radius:999px!important;padding:3px!important;display:inline-flex;gap:2px}
+.scenbox{align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line)!important;background:var(--card)!important}
+.scenbox .sl{letter-spacing:.12em;font-weight:700}
+.scenbox .seg{margin-left:auto;border-radius:999px!important;padding:3px!important;display:inline-flex;gap:2px}
 .scenbox .seg button{border-radius:999px!important;border:0!important;background:transparent!important;min-height:32px;padding:0 14px!important;font-weight:600;color:var(--muted)!important}
 .scenbox .seg button[aria-pressed="true"]{background:var(--moss)!important;color:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 /* 相片顯示多啲（2026-11-24）*/
@@ -3146,9 +3145,9 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 #panel .today.tdl b{color:var(--fg)}
 /* 浮動導航掣：唔好長過畫面一半 */
 /* 版本掣：T&D／J&J 永遠固定喺右上；「標示不同」放第二行 */
-.scenbox.viewbox{display:grid!important;grid-template-columns:1fr auto;align-items:center;row-gap:8px}
+.scenbox.viewbox{grid-template-columns:1fr auto;align-items:center;row-gap:8px}
 .scenbox.viewbox>.sl{grid-column:1;grid-row:1}
-.scenbox.viewbox>.seg{grid-column:2;grid-row:1;margin-left:0!important}
+.scenbox.viewbox>.seg{grid-column:2;grid-row:1;}
 .scenbox.viewbox>.seg~.seg{grid-row:2;justify-self:end;background:none!important;padding:0!important}
 .scenbox.viewbox>.seg~.seg button{min-height:28px;font-size:13px;padding:0 12px!important;border:1px solid var(--line)!important}
 #panel article.day>.scenbox.viewbox,#today .scenbox.viewbox,#homeToday .scenbox.viewbox{display:grid!important;grid-template-columns:1fr auto;align-items:center;row-gap:8px}
@@ -3350,7 +3349,7 @@ article.day > h3:has(> .h3act) > span:first-child{flex:1 1 0;min-width:0}
 /* 頭圖兩個掣：同一高度、垂直置中對齊；形狀照舊（可選行程＝圓形，⋯＝圓角方形） */
 article.day > h3 > .h3act > details{display:inline-flex;align-items:center;margin:0}
 #panel article.day > h3 > .h3act .optbtn,#panel article.day > h3 > .h3act .dmore > summary,
-article.day > h3 > .h3act .optbtn,article.day > h3 > .h3act .dmore > summary{height:32px!important;min-height:32px!important;width:32px!important;min-width:32px!important;margin-top:0!important;margin-bottom:0!important;box-sizing:border-box}
+article.day > h3 > .h3act .optbtn,article.day > h3 > .h3act .dmore > summary{height:32px!important;min-height:32px!important;width:32px!important;min-width:32px!important;box-sizing:border-box}
 /* ⋯ 選單：四個動作統一做同一款列表項目（44 高、米白底、細框、8px 圓角）；「車程顯示」分段選擇留待第二批 */
 details.dmore .dmm > button,details.dmore .dmm > button.cuopen,details.dmore .dmm > button.cpday{display:flex!important;align-items:center;gap:8px;width:100%;height:44px!important;min-height:44px!important;padding:0 12px!important;margin:0 0 6px!important;box-sizing:border-box;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--pill)!important;color:var(--fg)!important;font-size:14px!important;font-weight:500!important;text-align:left}
 /* 準備頁細掣：⇅ 按期限同「去訂」「詳情」一樣 28 高 */
