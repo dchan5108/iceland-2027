@@ -500,8 +500,8 @@ function legAdj(raw,d){
     if(o.k)ins(o.k,o)});
   if(raw.rec){const sel=raw.rec.filter(o=>o.k&&pts[o.k]&&ids.includes(o.id)).sort((a,b)=>a.ord-b.ord).map(o=>o.k);
     if(sel.length){const ch=["rvk",...sel,"rvk"];legs=ch.slice(1).map((k,i)=>L(ch[i],k,estM(ch[i],k,1),{pk:1,city:1}));extra.bus=1}}
-  if(raw.wpick&&ids.includes("c:nowhale")){const wOn=w=>ids.includes("w:"+w.id)||(w.id==="geosea"&&ids.includes("geosea"));const M=raw.wpick.filter(w=>w.at==="m"&&wOn(w)).map(w=>w.id).filter(k=>pts[k]),Hn=raw.wpick.some(w=>w.at==="h"&&wOn(w));
-    const gP=ids.includes("goda"),gS=ids.includes("geosea")||ids.includes("w:geosea");const ch=!Hn?["akur",...(gP?["goda"]:[]),...M,"hver"]:["husa",...(gS?["geosea"]:[]),...M,"hver"];
+  if(raw.wpick&&ids.includes("c:nowhale")){const wOn=w=>ids.includes("w:"+w.id);const M=raw.wpick.filter(w=>w.at==="m"&&wOn(w)).map(w=>w.id).filter(k=>pts[k]),Hn=raw.wpick.some(w=>w.at==="h"&&wOn(w));
+    const gP=ids.includes("goda");const ch=!Hn?["akur",...(gP?["goda"]:[]),...M,"hver"]:["husa",...M,"hver"];
     if(ch){/* 不觀鯨：replace the whale-day legs from the first stop to Hverir (keep the legs before it and the Hverir→Mývatn leg) */
       const a0=legs.findIndex(l=>l.a===ch[0]),hv=legs.findIndex(l=>l.a==="hver");
       const pre=(a0>=0?legs.slice(0,a0):[]).map(l=>({...l,c2:1})),post=hv>=0?legs.slice(hv):[];
@@ -1168,7 +1168,7 @@ function richRows(day){
 }
 const rows=p=>`<div class="sched">${EP(p).map(([t,a,f])=>{const kd=kindOf(t,a,f),kb="";return `<span class="t${TAGS[f]?" y":""}">${t}</span><span class="a${f?" "+f:""}${f==="n"||f==="w"||f==="g"?" y":""}">${TAGS[f]?`<span class="ytag">${TAGS[f]}</span>`:""}${kb}${a}</span>`}).join("")}</div>`;
 /* D0 (Dorcas & Tebe): picked recommendations become the 10:00–18:00 timetable; picks saved on this device */
-function wpickH(raw){if(!DT||!raw.wpick||cPicked(raw)!=="nowhale")return "";return raw.wpick.filter(w=>w.id!=="geosea").map(w=>{const on=(RECP[raw.d]||[]).includes("w:"+w.id);return `<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|w:${w.id}"${on?" checked":""}><span class="vh">選</span></label><details><summary>${w.row}<span class="add">約 ${w.dur} 分鐘</span></summary><p>${w.at==="h"?"胡薩維克一帶":"米湖區"}（不觀鯨時第二部車可以去）</p></details>`}).join("")}
+function wpickH(raw){if(!DT||!raw.wpick||cPicked(raw)!=="nowhale")return "";return raw.wpick.map(w=>{const on=(RECP[raw.d]||[]).includes("w:"+w.id);return `<label class="recpick"><input type="checkbox" data-recpick="${raw.d}|w:${w.id}"${on?" checked":""}><span class="vh">選</span></label><details><summary>${w.row}<span class="add">約 ${w.dur} 分鐘</span></summary><p>${w.at==="h"?"胡薩維克一帶":"米湖區"}（不觀鯨時第二部車可以去）</p></details>`}).join("")}
 const recPicked=raw=>(RECP[raw.d]||[]).filter(id=>(raw.rec||[]).some(o=>o.id===id));
 const optPicked=raw=>(RECP[raw.d]||[]).filter(id=>(raw.opt||[]).some(o=>o.id===id));
 function optPlan(raw,day){
@@ -1270,7 +1270,7 @@ function choicePlan(raw,day){
   if(o.swap){const i=plan.findIndex(r=>o.swap.re.test(r[1]));if(i>=0)plan.splice(i,1,...o.swap.rows.map(r=>[r[0],r[1],r[2]||"pk"]))}
   if(o.build&&raw.wpick){
     const tm=x=>{const [h,m]=x.split(":").map(Number);return h*60+m},tt=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
-    const ids=[...(RECP[raw.d]||[]).filter(x=>x.startsWith("w:")).map(x=>x.slice(2)),...((RECP[raw.d]||[]).includes("geosea")?["geosea"]:[])],sel=raw.wpick.filter(w=>ids.includes(w.id));
+    const ids=[...(RECP[raw.d]||[]).filter(x=>x.startsWith("w:")).map(x=>x.slice(2))],sel=raw.wpick.filter(w=>ids.includes(w.id));
     const H=sel.filter(w=>w.at==="h"),M=sel.filter(w=>w.at==="m"),rows=[],warn=[],direct=!H.length;let t=tm(direct?"09:00":"10:45");const MEET=tm("17:10");const gP=(RECP[raw.d]||[]).includes("goda");
     const push=(a,b,txt,f)=>rows.push([b==null?tt(a):`${tt(a)}–${tt(b)}`,txt,f||"pk"]);
     const mvn=(lunch=false)=>{
