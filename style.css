@@ -2655,7 +2655,7 @@ article.day>h3 .optbtn span{display:none}
 .thero,.thero > *,#today,#todayIn{min-width:0;max-width:100%}
 .thero .tchips{width:100%;box-sizing:border-box;margin-left:0!important;margin-right:0!important}
 #todayIn{display:grid;grid-template-columns:minmax(0,1fr)}
-.thd2>b,.glh h3,.bc-h .glk,#bookp h3.bkh,.hrh b{font:700 var(--fs-sec)/1.3 var(--sans)!important;color:var(--fg);letter-spacing:.01em;margin:0}
+.thd2>b,.glh h3,#bookp h3.bkh,.hrh b{font:700 var(--fs-sec)/1.3 var(--sans)!important;color:var(--fg);letter-spacing:.01em;margin:0}
 .thd2{margin-bottom:12px}
 .glh{margin-bottom:16px}
 .glh small,.tsub{font:600 11px/1 system-ui,sans-serif!important;letter-spacing:.15em;color:var(--muted)!important;text-transform:none;margin-bottom:6px}
@@ -2666,7 +2666,7 @@ article.day>h3 .optbtn span{display:none}
 @media (max-width:420px){
 .tdate{font-size:21px}
 }
-.thd2 small,.bc-n,.bc-cnt{font:600 12px system-ui,sans-serif;color:var(--muted)}
+.thd2 small{font:600 12px system-ui,sans-serif;color:var(--muted)}
 #todayIn{--gap-card:16px;gap:var(--gap-card)}   /* 今日頁卡片間距 16px：只用容器 gap，子元素唔加 margin */
 .dsum2.dsB,#bookp > section,#prep section.tcard,#prep .hcard,#panel .dsum2.dsB{border-radius:12px!important;padding:var(--pad-card)!important}
 #prep>*+*,#budget>*+*{margin-top:var(--gap-card)}
