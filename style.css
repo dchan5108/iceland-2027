@@ -2630,6 +2630,7 @@ article.day>h3 .optbtn span{display:none}
 .dhB{min-height:84px}
 .dhL{flex:1}
 .dhR{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhRw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}.dhRw>.dhR{min-width:0}.dhRw>.vtag{margin-left:0;white-space:nowrap}
 .dhS{display:grid;gap:3px}
 .dhS>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 封面：淡入、卡片上升、背景慢推；關閉時淡出 */
