@@ -3039,7 +3039,7 @@ body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!importa
 .scenbox .seg button{border-radius:999px!important;border:0!important;background:transparent!important;min-height:32px;padding:0 14px!important;font-weight:600;color:var(--muted)!important}
 .scenbox .seg button[aria-pressed="true"]{background:var(--moss)!important;color:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 /* 相片顯示多啲（2026-11-24）*/
-.day:is([data-d="0"],[data-d="1"],[data-d="10"],[data-d="11"],[data-d="12"],[data-d="2"],[data-d="3"],[data-d="4"],[data-d="5"],[data-d="6"],[data-d="7"],[data-d="8"],[data-d="9"],[data-d="-5"],[data-d="-4"])>h3{min-height:132px;align-items:flex-end;background:linear-gradient(180deg,rgba(255,252,245,0) 25%,rgba(255,252,245,.75) 72%,var(--card) 100%),var(--ph) center 45%/cover no-repeat;padding-bottom:10px}
+.day:is([data-d="0"],[data-d="1"],[data-d="10"],[data-d="11"],[data-d="12"],[data-d="2"],[data-d="3"],[data-d="4"],[data-d="5"],[data-d="6"],[data-d="7"],[data-d="8"],[data-d="9"],[data-d="-5"],[data-d="-4"])>h3{min-height:132px;align-items:flex-end;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 0%,transparent) 25%,color-mix(in srgb,var(--card) 75%,transparent) 72%,var(--card) 100%),var(--ph) center 45%/cover no-repeat;padding-bottom:10px}
 .thero{background:linear-gradient(180deg,rgba(18,24,20,.05) 0,rgba(18,24,20,.25) 90px,rgba(18,24,20,.6) 168px,var(--card) 168px),var(--ph) center top/100% auto no-repeat,linear-gradient(135deg,#5d7566,#8ea4aa)!important}
 .thero .tsub{padding-top:96px!important;color:#f3ead2!important}
 .thero .tdate,#homeToday .thero .tdate{color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.45)}
@@ -3104,7 +3104,7 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 #today .thero,#homeToday .thero{background-position:0 0,center top,0 0!important}
 .tdrow{flex-wrap:wrap;row-gap:4px}
 @media (prefers-color-scheme:dark){
-:root:not([data-theme="light"]) .day>h3 .h3act button,:root:not([data-theme="light"]) .day>h3 .h3act a{background:rgba(30,30,32,.8)!important}
+:root:not([data-theme="light"]) .day>h3 .h3act button:not(.sunbtn[aria-pressed="true"]),:root:not([data-theme="light"]) .day>h3 .h3act a{background:rgba(30,30,32,.8)!important}
 }
 @media (min-width:900px){
 /* 網頁版（闊螢幕）：卡片放中間偏左，標題放大 */
