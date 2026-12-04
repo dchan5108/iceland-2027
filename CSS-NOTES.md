@@ -48,3 +48,9 @@
 - 階段 2 批次 6（B 類：每日頭格／頭圖）：原有 119 個候選，6 個已唔存在、2 個同一 selector＋屬性喺多條規則冇試；精簡策略排除 37 個（跨元件 selector、`.hero` 封面／頁頭狀態、電腦版 `body .wrap`、貼士／預訂字體、已選中日落掣）同 17 個涉及未測試狀態（`#homeToday`、`#today>.tchips`）；57 個用 `MODE=seq` 試（15 個畫面），通過 44。修復 1 輪：未選中日落掣 `.day h3 .h3act .sunbtn` background、color 保留（D12「日出」）。實際：刪除 38 個被覆蓋宣告、拎走 4 個 `!important`，連帶刪 9 條變空規則同 1 個空 `@media`；`!important` 977 → 935。
   - baseline：D7「日落」、D8 版本標籤移位之後嘅 `css-p2-b6@c8e76f6`（跑兩次一致）。
   - **精簡驗收**：批次 6 嘅 15 個畫面（今日、D2／D5／D7／D8／D12、D5 地圖模式；390／820／1280；管理者深淺色、公眾版）＋抽樣 16 個其他畫面（首頁、準備、預算、D0／D2／D3／D7／D8／D9／D10／D12；390／820／1280；深淺色、公眾版）截圖同 computed style 全部一樣；validate.js PASS。冇全量重跑。
+- 階段 2 批次 7（B 類：時間表）：原有 136 個候選全部仍然存在；精簡策略排除 70 個（地圖 `.rmode`／`.mapctl`、貼士／準備分頁 `.tcatnav`／`.psub`、`⋯` 選單 `.dmm`、`.tipmv`／`.tlist`、`.mvseg`／`.srow`、`:hover`、`#homeToday` 等跨元件或未覆蓋狀態），3 個 selector 部分冇配對排除；63 個用 `MODE=seq SCOPE=@each` 試（8 個畫面；`@cand` 太慢，19 個畫面試咗約 20 分鐘只完成 3 個），通過 38。
+  - 第一次寫入（38 個）：時間表排版有差異（`@each` 唔包連鎖影響）。修復 1 輪：保留 9 個——`.sched.rich>.a[data-sn]::before` content（≤560px）、`.sched.rich.simp>.t` border、`.sched.rich.simp>.a` border-top、`.sched.rich.simp>.t.cn` border-top、`.scenbox .seg button` border／background／color、`.scenbox .seg button[aria-pressed="true"]` background／color。
+  - 修復後仍有 1 處差異：隱藏嘅第二組版本切換（`.scenbox.viewbox>.seg~.seg`，闊度 0，截圖冇變但 computed style 唔同），按規則還原 4 個（background、padding、button padding、button border），冇再做第二輪修復。
+  - 實際：刪除 20 個被覆蓋宣告、拎走 5 個 `!important`，連帶刪 1 條變空規則（`.dnote{}`）；`!important` 935 → 910。
+  - baseline：`main@d039090`（跑兩次一致）。
+  - **精簡驗收**：批次 7 嘅 20 個畫面（D2／D5／D7／D8／D9／D12、今日；D5 時間表展開一行、D7 切換「取消，D8 補做」版本；390／820／1280；管理者深淺色、公眾版深淺色）＋抽樣 15 個其他畫面（首頁、準備、預算、D0／D2／D3／D7／D8／D9／D10／D11／D12、今日；390／820／1280；深淺色、公眾版）截圖同 computed style 全部一樣；validate.js PASS。冇全量重跑；可選行程對話框、`⋯` 選單打開狀態未測（相關候選已排除）。
