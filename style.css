@@ -234,7 +234,7 @@ body{background:var(--topo) 0 0/240px 240px repeat,var(--bg)}
 [hidden],#bookp ul.tkl[hidden]{display:none!important}
 /* ===== 今日頁＋票券（TODAY／DOCX） ===== */
 #prep-docs .pdocs{margin:0 0 14px}
-.tst:disabled{opacity:1;-webkit-appearance:none;appearance:none;background-image:none!important;padding-right:10px!important;cursor:default}
+.tst:disabled{opacity:1;-webkit-appearance:none;appearance:none;background-image:none!important;cursor:default}
 .pdocs>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:16px}
 .pdocs>summary::-webkit-details-marker{display:none}
 .pdocs>summary::after{content:"›";margin-left:auto;font-size:22px;line-height:1;color:var(--muted,#5b6470);transition:transform .15s}
@@ -1221,7 +1221,7 @@ a.sos{color:var(--warn)}
 .pd-i.full{background:var(--okbg)}
 .pd-i.full svg,.pd-i.full b{color:var(--ok2)}
 .bkchk li,.sunb{position:relative}
-.bkchk .bkm{font-size:13px!important;color:var(--muted)}
+.bkchk .bkm{color:var(--muted)}
 .bkchk details.bkmore{margin:0}
 .bkchk details.bkmore>summary.dsm{position:absolute;top:8px;right:8px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:var(--route);background:color-mix(in srgb,var(--route) 10%,transparent);cursor:pointer;list-style:none}
 .bkchk details.bkmore>summary.dsm::-webkit-details-marker{display:none}
@@ -1316,7 +1316,7 @@ h1,h2,.pghead h2,#budget>h2,#tips>h2,.day h3>span:first-child,.tht,.bkh,.pkgh{fo
 .navbtn,.cuopen,.mini,.mapbtn,.sunb>summary,.tct,.mvseg button,.rmode button{transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s ease}
 .navbtn{background:var(--fjord)!important;color:#fffdf8!important}
 .navbtn:active,.mapbtn:active,.cuopen:active,.tct:active{transform:scale(.97)}
-.cuopen{border-color:var(--sage)!important;color:var(--fjord)!important;background:color-mix(in srgb,var(--sage) 14%,transparent)!important;border-style:solid!important}
+.cuopen{border-color:var(--sage)!important;color:var(--fjord)!important;border-style:solid!important}
 @media (max-width:560px){
 .hero:not(.compact)::before{right:62px;top:23px;bottom:auto;width:76px;max-width:none;aspect-ratio:1}
 .hero:not(.compact) .sub.meta{max-width:calc(100% - 100px)!important}
@@ -1331,7 +1331,6 @@ html,body{overflow-x:hidden}
 }
 @media (prefers-color-scheme: dark){
 :root:not([data-theme="light"]) .navbtn{background:var(--route)!important}
-:root:not([data-theme="light"]) .cuopen{color:var(--route)!important}
 }
 .sched.rich .tod{color:var(--ok2);letter-spacing:.18em}
 .sched.rich .tod::after{background:var(--line);opacity:.7}
@@ -1447,7 +1446,7 @@ body{background:var(--bg);font-size:16px;-webkit-font-smoothing:antialiased}
 }
 .mapbox{overflow:hidden}
 /* 注意事項等 details 標題 */
-details.sec{border:0!important;background:var(--fill)!important;border-radius:12px!important}
+details.sec{border:0!important;}
 .dnote{border:0!important;border-radius:12px!important}
 /* ==== ios2 ==== */
 /* iOS：補充 */
@@ -1455,7 +1454,6 @@ details.sec{border:0!important;background:var(--fill)!important;border-radius:12
 .daynav button,.scenbox{box-shadow:none}
 .daynav button.ghost{visibility:hidden}
 .ovrow .r small{color:var(--muted)!important}
-.golin{background:var(--fill)!important;border:0!important}
 /* ==== nordic ==== */
 /* ===== 22. Apple iOS × Nordic Minimalism（設計規範） =====
    顏色：背景 #F5F5F7・卡片 #FFF・主要文字 #1D1D1F・次要 #6E6E73・分隔線 #E5E5EA
@@ -1467,7 +1465,7 @@ body,button,input,select,textarea{font-family:var(--sans)!important}
 .hero h1 .logo{width:38px;height:38px;color:var(--route);flex:0 0 auto}
 .hero h1 .wm{white-space:nowrap}
 .hero h1 .vbadge{letter-spacing:0;margin-left:2px}
-.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .vbadge{background:var(--tint)!important;color:var(--route)!important;border:0!important}
 /* ---- 卡片和列表 ---- */
 .day,.card2,.tcat,.stc,.pdash2,.mapbox,.prelist li,.bkchk li,.thd,.sd-t,.ovrow,.scenbox{border-radius:var(--r-l)!important}
@@ -1543,7 +1541,7 @@ html.dt .hero h1{padding-right:52px}
 .mapctl button,.rmode{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(12px)!important;backdrop-filter:saturate(180%) blur(12px)!important;border:.5px solid var(--glass-edge)!important;box-shadow:inset 0 .5px 0 var(--glass-hi),var(--glass-sh)!important}
 .rmode button[aria-pressed="true"]{background:var(--card)!important}
 /* 景點詳情面板 */
-.pop{background:var(--glass)!important;-webkit-backdrop-filter:saturate(180%) blur(20px)!important;backdrop-filter:saturate(180%) blur(20px);border:.5px solid var(--glass-edge)!important;box-shadow:inset 0 .5px 0 var(--glass-hi),var(--glass-sh)}
+.pop{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px)!important;backdrop-filter:saturate(180%) blur(20px);border:.5px solid var(--glass-edge);box-shadow:inset 0 .5px 0 var(--glass-hi),var(--glass-sh)}
 .day,.card2,.ovrow,.scenbox,.prelist li,.thoff,.dnote,.addp,.mvseg{-webkit-backdrop-filter:none!important;backdrop-filter:none}
 /* ==== tabsearch ==== */
 /* ===== 24. 手機 Tab Bar＋搜尋 ===== */
@@ -1635,8 +1633,7 @@ html.spon{overflow:hidden}
 .ieb .ii{margin:0;width:13px;height:13px}
 /* 總覽：一個分組列表，不再是一疊卡 */
 .ov{display:block!important;background:var(--card);border-radius:12px;overflow:hidden;gap:0!important}
-.ov .ovrow{border-radius:0!important;background:none!important;border:0!important;border-bottom:.5px solid var(--line)!important;padding:12px 14px!important;grid-template-columns:2.8em 5.4em minmax(0,1fr) auto 10px!important;margin:0}
-.ov .ovrow:last-child{border-bottom:0!important}
+.ov .ovrow{border-radius:0!important;grid-template-columns:2.8em 5.4em minmax(0,1fr) auto 10px!important;margin:0}
 .ov .ovrow:active,.ov .ovrow:hover{background:var(--fill)!important}
 .ovrow .chev{width:8px;height:8px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg);opacity:.5;align-self:center}
 .ovrow .d{color:var(--route)}
@@ -1883,7 +1880,6 @@ html,body{overflow-x:clip!important;overflow-y:visible!important}
 #view-trip.nomap .mapcol{display:none!important}
 #view-trip .mapcol .mapbox svg#map{min-height:0!important}
 #view-trip .mapcol .mleg,#view-trip .mapcol .maphint1{display:none}
-#view-trip #panel{display:block!important}
 #view-trip #zcollapse{display:grid!important}
 #home #zcollapse{display:none!important}
 #view-trip:not(.nomap) #panel .a,#view-trip:not(.nomap) #panel .day,#view-trip:not(.nomap) #panel details{scroll-margin-top:calc(clamp(210px,34vh,340px) + 80px)}
@@ -1930,7 +1926,6 @@ html[data-page="trip"] .hero{padding-bottom:0!important}
 .hul li{margin:1px 0}
 .rct{font-size:13px;font-weight:700;color:var(--route);margin-bottom:4px;letter-spacing:.02em}
 /* 版面留白：字不要貼邊／貼 icon */
-.hcard{padding:16px 18px!important}
 .hrem dd .hul{padding-left:16px}
 .prelist li,.optdlg .opick label{padding:12px 14px}
 .prelist label{gap:12px}
@@ -2008,7 +2003,7 @@ html.sbmin .wrap>.bnav button{justify-content:center!important;padding:10px 0!im
 
  
 #homeL{grid-template-columns:minmax(0,1fr) clamp(320px,38%,540px)!important;align-items:start!important}
-#homeTop{grid-column:1!important;grid-row:1!important;grid-template-columns:minmax(0,1fr)!important}
+#homeTop{grid-column:1!important;grid-row:1!important;}
 #homeMap{grid-column:2!important;grid-row:1!important;position:sticky!important;top:16px!important}
 }
 @media (max-width:819px){
@@ -2097,7 +2092,7 @@ html .wrap > .bnav button span,html .wrap > .bnav button em,html .wrap > .bnav b
 .htl small{font-size:13px;color:var(--muted)}
 .htodo .stlink{margin-top:4px}
 .tk-a details.bkmore[open]{flex-basis:100%}
-#bookp select.tst{width:auto;max-width:none!important;height:auto;min-height:0;margin:0;border:0!important;border-radius:999px!important;padding:4px 24px 4px 11px!important;font-size:13px!important;font-weight:700;line-height:1.4;box-shadow:none!important;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:8px 5px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23888'/%3E%3C/svg%3E")!important}
+#bookp select.tst{width:auto;max-width:none!important;height:auto;min-height:0;margin:0;border-radius:999px!important;padding:4px 24px 4px 11px!important;font-size:13px!important;font-weight:700;line-height:1.4;background-repeat:no-repeat!important;background-position:right 9px center!important;background-size:8px 5px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23888'/%3E%3C/svg%3E")!important}
 #bookp select.tst.todo{background-color:rgba(224,123,42,.14)!important;color:#a3520f!important}
 #bookp select.tst.ok{background-color:rgba(47,138,87,.14)!important;color:#23744a!important}
 #bookp select.tst.chg{background-color:rgba(214,61,46,.13)!important;color:#b3261e!important}
@@ -2176,7 +2171,7 @@ body:not(:has(#view-trip:not([hidden]))) body #view-trip>.srow.srow{display:none
 
                                              
 html.pub .sched > .a.drv,html.pub .sched > .t:has(+ .a.drv){display:none}
-.golin.g1{display:block!important;color:var(--muted)}
+.golin.g1{color:var(--muted)}
 .golin.g1 b{color:var(--fg)}
 .golin.g1 b.late{color:var(--warn,#c2410c)}
 /* 每日標題右邊「⋯」：調整行程、複製行程 */
@@ -2259,7 +2254,7 @@ article.day>h3 .optbtn span{display:none}
 }
 #g-book{background:var(--card);border-radius:12px;padding:16px 18px}
 #g-book h3.bkh{margin-top:0}
-#g-book .bkchk li{background:var(--bg);box-shadow:none!important}
+#g-book .bkchk li{background:var(--bg);}
 #bookp h3.bkcol:last-of-type{border-bottom:0}
 /* 統一：每頁都有標題（和底部 tab 名一樣）；每日行程入面所有方塊都是 16px 圓角白卡 */
 .pgtrip{grid-column:1/-1;display:none}
@@ -2311,8 +2306,8 @@ article.day>h3 .optbtn span{display:none}
 .tkseg{display:flex;flex:1;min-width:0;background:var(--fill);border-radius:999px;padding:3px}
 .tkseg button{flex:1;min-width:0;border:0;background:transparent;border-radius:999px;padding:6px 4px;font:inherit;font-size:var(--fs-meta);font-weight:600;color:var(--fg);cursor:pointer;white-space:nowrap}
 #bookp .tkseg button[aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-#bookp .tkseg button[aria-pressed="true"] b{color:var(--route);background:transparent!important}
-#bookp .tkseg button b{background:transparent!important;padding:0}
+#bookp .tkseg button[aria-pressed="true"] b{color:var(--route);}
+#bookp .tkseg button b{background:transparent;padding:0}
 .tkseg b{font-weight:600;color:var(--muted)}
 .tksort,.tkstay{flex:none;border:0;border-radius:999px;padding:8px 12px;background:var(--fill);font:inherit;font-size:var(--fs-meta);font-weight:600;color:var(--fg);cursor:pointer;white-space:nowrap}
 .tkstay{background:color-mix(in srgb,var(--route) 14%,transparent);color:var(--route)}
@@ -2366,7 +2361,7 @@ article.day>h3 .optbtn span{display:none}
 .chips button.call{font-weight:600}
 /* 行程頁頂部：倒數／旅程進度 */
 #tripHero{grid-column:1/-1}
-.thhero{margin-bottom:10px;padding:10px 16px!important}   /* UX P3：一行進度 */
+.thhero{margin-bottom:10px;}   /* UX P3：一行進度 */
 .thrw{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .thbig{flex:none;font-size:20px;font-weight:800;line-height:1.2}/* 例外：旅程進度大數字保留 800 */
 .thbig small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px}
@@ -2824,9 +2819,9 @@ article.day>h3 .optbtn span{display:none}
 .golin.drvc .dlyx .dwarn2{margin:6px 0 0;color:#a35d12;font-weight:600}
 .dmm .dmseg{display:flex;font-size:13px;flex-direction:column;align-items:flex-start;gap:6px;padding:8px 12px 10px}
 .dmm .dmseg>span:first-child{color:var(--muted);white-space:nowrap}
-.dmm .dmseg .seg button{font-size:12px;display:inline-block!important;width:auto!important;white-space:nowrap;writing-mode:horizontal-tb;padding:4px 12px!important;border-radius:999px;margin:0;text-align:center}
+.dmm .dmseg .seg button{font-size:12px;width:auto!important;white-space:nowrap;writing-mode:horizontal-tb;padding:4px 12px!important;border-radius:999px;margin:0;text-align:center}
 .dmm .dmseg .seg{display:inline-flex;flex-wrap:nowrap;white-space:nowrap;padding:2px;border-radius:999px;background:var(--fill)}
-.dmm .dmseg .seg button[aria-pressed="true"]{background:var(--card)!important;color:var(--route)!important;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.dmm .dmseg .seg button[aria-pressed="true"]{color:var(--route)!important;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .dlyp{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:13px}
 .dlyp .dlyh{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dlyp p{margin:6px 0 0;line-height:1.5}
@@ -3056,7 +3051,7 @@ body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!importa
 #today .thero,#homeToday .thero{border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important;padding:80px 16px 14px!important;overflow:hidden;background:linear-gradient(180deg,transparent 0,transparent 44px,color-mix(in srgb,var(--card) 70%,transparent) 78px,var(--card) 100px),var(--ph) center 35%/100% auto no-repeat,linear-gradient(135deg,#dfe8e6,#efe6d2)!important}
 /* 行程頁出發通知：同今日頁一樣字眼同樣式 */
 .golin.g1 .gl-l{display:inline;font-style:normal}
-.golin.g1{margin:0;padding:0;border-radius:0!important;border:0!important;background:none!important;box-shadow:none;font-size:14px;width:auto}
+.golin.g1{margin:0;padding:0;border-radius:0!important;box-shadow:none;font-size:14px;width:auto}
 /* 版本掣統一：隱藏咗嘅「標示不同」唔再霸位，掣靠右；標籤一律金色細字 */
 .golin.g1 > span::before,.tdep > .tdi,.hero:not(.compact) h1::after,.scenbox .seg[aria-hidden="true"],.landing .lscene{display:none!important}
 /* 日期標題左右留位 */
@@ -3253,7 +3248,6 @@ body:not(#_) .sched.rich:not(.simp) .a:has(.tl-h .gpin):has(>details.dsx) .tl-h 
 #homeMap .mapcol{position:relative!important;max-height:calc(100vh - 32px)!important}
 #homeL{width:100%;max-width:none;grid-template-columns:minmax(0,1fr) minmax(320px,540px)!important}
 #homeTop{width:100%;max-width:none}
-#homeTop .ovdays,#homeTop .hcard{max-width:none!important;width:100%!important}
 #homeMap .mapcol{width:100%;max-width:none}
 #homeMap{width:100%;max-width:540px;justify-self:end;overflow:visible}
 #homeTop .ovdays{width:100%!important}
@@ -3370,7 +3364,7 @@ article.day > h3 > .h3act .optbtn,article.day > h3 > .h3act .dmore > summary{hei
 /* ⋯ 選單：四個動作統一做同一款列表項目（44 高、米白底、細框、8px 圓角）；「車程顯示」分段選擇留待第二批 */
 details.dmore .dmm > button,details.dmore .dmm > button.cuopen,details.dmore .dmm > button.cpday{display:flex!important;align-items:center;gap:8px;width:100%;height:44px!important;min-height:44px!important;padding:0 12px!important;margin:0 0 6px!important;box-sizing:border-box;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--pill)!important;color:var(--fg)!important;font-size:14px!important;font-weight:500!important;text-align:left}
 /* 準備頁細掣：⇅ 按期限同「去訂」「詳情」一樣 28 高 */
-.tksort{height:28px!important;min-height:28px!important;padding:0 12px!important;display:inline-flex!important;align-items:center;line-height:1!important}
+.tksort{padding:0 12px!important;display:inline-flex!important;align-items:center;line-height:1!important}
 
 /* ===== Design system 第二批：分段選擇 ===== */
 /* 甲類（頁面導航／版本）：米色軌道＋選中深綠白字；未選中 500、選中 600。T&D／J&J 保持 32 高 */
@@ -3387,7 +3381,7 @@ details.dmore .dmm > button,details.dmore .dmm > button.cuopen,details.dmore .dm
 details.dmore .dmm .dmseg .seg button{min-height:32px;height:32px;font-size:13px!important;font-weight:500!important;background:transparent!important}
 details.dmore .dmm .dmseg .seg button[aria-pressed="true"]{background:var(--card)!important;font-weight:600!important}
 /* ===== 準備頁：預訂清單排版（標題唔再被「重要」同狀態擠窄；按期限同分段同高） ===== */
-#bookp .tksort{height:38px!important;min-height:38px!important;padding:0 14px!important;font-weight:500}
+#bookp .tksort{height:38px!important;min-height:38px;padding:0 14px!important;font-weight:500}
 #bookp .tk-h{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:10px;row-gap:6px;align-items:center}
 #bookp .tk-h>.tkcat{grid-column:1;grid-row:1;align-self:start}
 #bookp .tk-h>.bkn{grid-column:2/-1;grid-row:1}
