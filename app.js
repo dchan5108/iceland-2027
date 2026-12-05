@@ -1996,7 +1996,7 @@ function renderTips(){
   $("tips").querySelectorAll("[data-tcat]").forEach(b=>b.addEventListener("click",()=>{TCAT=b.dataset.tcat;store.set("iceland-tcat",TCAT);$("tips").querySelectorAll("[data-tcat]").forEach(x=>x.setAttribute("aria-selected",String(x===b)));$("tips").querySelectorAll(".tpanel").forEach(p=>p.hidden=p.id!=="tc-"+TCAT)}));
   $("tips").querySelectorAll("[data-goday]").forEach(b=>b.onclick=()=>{view("trip");select(+b.dataset.goday)});
   $("tips").querySelectorAll("[data-gopre]").forEach(b=>b.onclick=()=>{PSUB="pre";view("prep")});}
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.pre){if(t.checked)PREK[t.dataset.pre]=1;else delete PREK[t.dataset.pre];store.set("iceland-pre",JSON.stringify(PREK));const li=t.closest("li");if(li)li.classList.toggle("done",t.checked);if(typeof bkProg==="function")bkProg();if(typeof prepDash==="function")try{prepDash()}catch(err){}}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.pre){const k=t.dataset.pre;if(t.checked)PREK[k]=1;else delete PREK[k];store.set("iceland-pre",JSON.stringify(PREK));/* 準備頁任務狀態以 TASK 為先：有紀錄就一齊更新，兩邊唔會唔一致 */if(TASK[k]){TASK[k]={s:t.checked?"done":"todo",t:Date.now()};store.set("iceland-task",JSON.stringify(TASK))}const li=t.closest("li");if(li)li.classList.toggle("done",t.checked);if(typeof bkProg==="function")bkProg();if(typeof prepDash==="function")try{prepDash()}catch(err){}}
   else if(t.dataset&&t.dataset.em){const v=t.value.trim();if(v)EMV[t.dataset.em]=v;else delete EMV[t.dataset.em];store.set("iceland-emer",JSON.stringify(EMV));renderTips()}});
 /* guide page: money-saving tips, in-depth food picks, booking checklist */
 const GIFT=[
@@ -2120,7 +2120,7 @@ function taskAll(){const L=[],dn=n=>{const m=String(n).match(/D(-?\d+)/);return 
   const dupBk=new Set();if(DT)try{DTNIGHTS.forEach(x=>dtnBk(x).forEach(([r,ri])=>dupBk.add(ri)))}catch(e){}
   cats.forEach(([h,rows],ci)=>rows.forEach((r,ri)=>{if(BKHIDE.test(r[0])||r[0]==="不接受訂位"||r[0]==="住宿")return;if(ci===BOOK.length&&rows===BOOKDT[1]&&dupBk.has(ri))return;const id=`bk${ci}_${ri}`,d=dn(r[1]);
     L.push({id,kind:"bk",dt:ci===BOOK.length&&rows===BOOKDT[1],name:r[0],cat:h.replace(/（.*）/,""),day:d!=null&&d>=1?d:null,when:r[1],due:bkDue(r),link:link(r[2]),r,legacy:!!BKC[id]||/^已訂/.test(String(r[4]||""))})}));
-  const PREHIDE=/^(溫泉用品|轉插和充電|信用卡|取車檢查|8 月尾再確認|預訂確認)$/;
+  const PREHIDE=/^(溫泉用品|轉插和充電|信用卡|取車檢查|8 月尾再確認)$/;
   [...(DT&&FLIGHTS?[[["機票","每人自己買；按「航班」看航段"],"fly"]]:[]),...PRECHK.map((x,i)=>[x,"p"+i]).filter(([x])=>!PREHIDE.test(x[0]))].forEach(([[a,b],id])=>{
     const dd=PREDUE[a]||PREDEF;L.push({id,kind:"pre",name:a,note:b,day:null,due:dd==="asap"?{asap:1}:{d:new Date(dd+"T00:00:00Z"),sug:1},legacy:!!PREK[id]})});
   STAYS.forEach((x,i)=>{const id="stay"+i;let o=null;try{o=stayInfo(i,x[0])}catch(e){}const nm=o&&o.name?o.name:x[1].replace(/（.*?）/g,"");
