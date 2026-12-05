@@ -612,12 +612,14 @@ const rtPts=l=>{const r=rtCached(l);if(!r)return null;const step=Math.max(1,Math
 const OKC=()=>getComputedStyle(document.documentElement).getPropertyValue("--ok").trim()||"#4f7d5c";
 
 /* ===== 地形底圖：AWS Terrain Tiles（Mapzen terrarium，免 API key）→ 在瀏覽器計山影、高度色、海岸線和等高線；計一次就存在這部機 ===== */
-const TERR_KEY="iceland-terrain-v1";let TERR=null,TERR_BUSY=false;
+const TERR_KEY="iceland-terrain-v1";let TERR=null,TERR_BUSY=false,TERR_FAIL=0;
+/* 地形載入失敗（例如離線）：1 分鐘內唔再重試；恢復網絡即刻可以再試 */
+addEventListener("online",()=>{TERR_FAIL=0});
 try{const v=JSON.parse(localStorage.getItem(TERR_KEY)||"null");if(v&&v.img&&v.coast)TERR=v}catch(e){}
 /* d3 只喺第一次計地形時先載入（本機 d3c.js；載入唔到先用 CDN） */
 const addJS=u=>new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=u;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
 const loadD3=()=>window.d3&&d3.contours?Promise.resolve():addJS("d3c.js?v=1").then(()=>{if(!(window.d3&&d3.contours))throw 0}).catch(()=>addJS("https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"));
-async function terrBuild(){if(TERR||TERR_BUSY||PRINT)return;TERR_BUSY=true;
+async function terrBuild(){if(TERR||TERR_BUSY||PRINT||navigator.onLine===false||Date.now()-TERR_FAIL<60000)return;TERR_BUSY=true;
   try{const z=7,n=2**z,lx=lon=>Math.floor((lon+180)/360*n),ly=lat=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
     const x0=lx(-24.8),x1=lx(-13.0),y0=ly(66.8),y1=ly(63.1),W=(x1-x0+1)*256,H=(y1-y0+1)*256;
     const cv=document.createElement("canvas");cv.width=W;cv.height=H;const cx=cv.getContext("2d",{willReadFrequently:true});
@@ -643,7 +645,7 @@ async function terrBuild(){if(TERR||TERR_BUSY||PRINT)return;TERR_BUSY=true;
     TERR={img,x:X0,y:Y0,w:(x1-x0+1)*tu,h:(y1-y0+1)*tu,coast,c};
     try{localStorage.setItem(TERR_KEY,JSON.stringify(TERR))}catch(e){}
     drawMap();dim()}
-  catch(e){}finally{TERR_BUSY=false}}
+  catch(e){TERR_FAIL=Date.now()}finally{TERR_BUSY=false}}
 function drawMap(){
   svg.textContent="";
   const D=days.map(R),ptDays={};
