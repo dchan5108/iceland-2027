@@ -27,7 +27,7 @@ const pts={lmlg:["Landmannalaugar（H1 起點，海拔約 600 米）",-19.0600,6
  solh:["Sólheimajökull 冰川",-19.33,63.55,"spot",null,1,"t"],
  skog:["斯科加爾瀑布",-19.5114,63.5321,"spot",null,0,"b"], skal:["Skálakot 騎馬",-19.7971,63.5718,"spot",null,1,"t"],
  selj:["水簾洞瀑布",-19.99,63.62,"spot",null,1,"t"],
- fjkaf:["Fjallakaffi（Möðrudalur）",-15.88,65.37,"spot","r"], self:["Brún（Laugarás，D9）",-20.493,64.123,"stay","b"], fridh:["Friðheimar 番茄農場",-20.4454,64.1780,"spot","r"],
+ fjkaf:["Fjallakaffi（Möðrudalur）",-15.88,65.37,"spot","r"], self:["Brún（Laugarás，D9）",-20.4888,64.1137,"stay","b"], fridh:["Friðheimar 番茄農場",-20.4454,64.1780,"spot","r"],
  gull:["黃金瀑布",-20.12,64.33,"spot","r"],
  geys:["間歇泉",-20.30,64.31,"spot","t"], wreck:["Sólheimasandur 飛機殘骸",-19.3647,63.4591,"spot","r"], dc3:["Eyvindarholt DC-3 飛機殘骸",-19.9336202,63.6487968,"spot","r"], vikk:["Víkurkirkja 紅屋頂教堂",-19.0028366,63.4205562,"spot","l"], silf:["Silfra 浮潛",-21.12,64.26,"spot","t",1],
  costco:["Costco",-21.93,64.07,"spot","r",1], fuelk:["機場附近油站",-22.53,63.99,"spot","r"], skyl:["Sky Lagoon",-21.95,64.11,"spot",null,1], raufar:["Raufarhólshellir 熔岩隧道",-21.40,63.94,"spot","r"], hvera:["Hveragerði 小鎮",-21.19,64.00,"spot","r"],
