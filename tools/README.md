@@ -67,3 +67,7 @@ node tools/snap2.js /tmp/s/after          # 改咗 style.css 之後
 node tools/cmp.js /tmp/s/b1 /tmp/s/b2 /tmp/s/after
 node tools/validate.js
 ```
+
+# 私人文件本機化測試（`docdl-test.js`）
+
+`node tools/docdl-test.js`：用假 Apps Script 回應同假 PDF 測試下載、IndexedDB 儲存、狀態、全部下載、失敗保留舊檔、deny、大小不符、有新版、本機開啟，同埋開關（未開 `#docdl`／唔係 owner 就冇功能）。只讀，冇真文件或登入憑證；PASS exit 0，FAIL exit 1。Playwright 路徑唔同可以用 `PW`、`CHROME`。
