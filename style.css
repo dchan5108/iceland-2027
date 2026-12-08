@@ -617,9 +617,6 @@ details.low summary{cursor:pointer;color:var(--muted);font-size:14px}
 .tmenu a,.tmenu button{text-align:left}
 .tmenu input{font:inherit;font-size:13px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
 .tmenu .row{display:flex;flex-wrap:wrap;gap:6px}
-.syncst{font-size:12px;color:var(--muted)}
-.syncst.ok{color:#2f8a57}
-.syncst.bad{color:#b5523b}
 .opcmp{margin:10px 0;border:2px solid var(--route);border-radius:12px;padding:10px 12px;background:var(--card)}
 .opcmp h4{margin:0 0 6px}
 .opcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}

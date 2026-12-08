@@ -184,18 +184,6 @@ const HASH0=location.hash;
 window.addEventListener("hashchange",()=>{const h=location.hash.replace("#","");if(location.hash===HASH0)return;
   if(h==="dt5x-pub"||h==="dt5x-real")location.reload()});
 const DTO="只限 Dorcas & Tebe";
-/* ---- optional shared sync through a Google Sheet + Apps Script web app (set up under ⋯ 工具) ----
-   synced: booking ticks, free-cancel dates, pre-departure checklist, emergency numbers, budget (incl. who paid) */
-const SYNC={user:"",pass:"",url:"",ready:0,boot:1};/* 共用同步已取消（2026-11-06）：資料只存在每部機。要重開就改回做 (!PV&&SYNC.user&&SYNC.pass)?CONTENT_URL:"" */SYNC.url="";setTimeout(()=>{SYNC.boot=0},0);
-const SYNCRX=/^iceland-(custom-d-?\d+|bkc|task|bcancel|pre|emer|pack|edit|budget-v\d+|edit-d\d+|edit-base-d\d+|shift-d-?\d+|edit-log-[\w-]+|stayinfo-\d+|cf|recp|upts|tide-\d+|txt-(notes-d\d+|tip-[\w%.-]+|sp-\w+|opt-[\w-]+|rec-d\d+))$/;
-let SYNCT={};try{SYNCT=JSON.parse(localStorage.getItem("iceland-sync-t")||"{}")}catch(e){}
-const syncQ=new Set();let syncTm=null,SYNCST={s:"",m:""};
-const hhmm=()=>new Date().toLocaleTimeString("zh-HK",{hour:"2-digit",minute:"2-digit",hour12:false});
-const syncSt=(s,m)=>{SYNCST={s,m};document.querySelectorAll(".syncst").forEach(e=>{e.className="syncst "+s;e.textContent=m})};
-if(!PV){const _get=store.get,_set=store.set;store.set=(k,v)=>{const old=_get(k);_set(k,v);
-  if(SYNC.url&&!SYNC.boot&&SYNCRX.test(k)&&old!==v){SYNCT[k]=Date.now();_set("iceland-sync-t",JSON.stringify(SYNCT));syncQ.add(k);clearTimeout(syncTm);syncTm=setTimeout(syncPush,1500)}}}
-/* 程式自己改的同步資料（例如自動清走舊改動）：開機時都要記低，等它上載一次，其他機不會再收回舊版 */
-function syncMark(k){if(!SYNC.url||!SYNCRX.test(k))return;SYNCT[k]=Date.now();try{localStorage.setItem("iceland-sync-t",JSON.stringify(SYNCT))}catch(e){}syncQ.add(k);clearTimeout(syncTm);syncTm=setTimeout(syncPush,1500)}
 /* 登出：清走登入、身分和私人資料（行程改動等共用資料保留，下次登入再同步） */
 function logoutLocal(){try{const sk=localStorage.getItem("iceland-gsk");if(sk)fetch(CONTENT_URL,{method:"POST",body:JSON.stringify({op:"gout",sk})}).catch(()=>{})}catch(e){}try{sessionStorage.removeItem("iceland-login-msg")}catch(e){}docClear();try{["iceland-sync-user","iceland-sync-pass","iceland-role","iceland-key","iceland-gsk","iceland-fm"].forEach(k=>localStorage.removeItem(k));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^iceland-priv-\d+$/.test(k))localStorage.removeItem(k)}}catch(e){}}
 /* 登入框（公開版、真實版、管理者版都有個小小的「登入」） */
@@ -214,24 +202,6 @@ function gButton(box,msg){const go=()=>{try{google.accounts.id.initialize({clien
   if(window.google&&google.accounts&&google.accounts.id){go();return}
   let sc=document.getElementById("gsi-js");if(!sc){sc=document.createElement("script");sc.id="gsi-js";sc.src="https://accounts.google.com/gsi/client";sc.async=true;document.head.appendChild(sc)}
   sc.addEventListener("load",go);sc.addEventListener("error",()=>{msg.textContent="沒有網絡，未能載入 Google 登入"})}
-async function syncPush(){if(!SYNC.url||!SYNC.ready||!syncQ.size)return;const items=[...syncQ].map(k=>({key:k,v:localStorage.getItem(k)||"",t:SYNCT[k]||Date.now()}));syncQ.clear();syncSt("","上載中…");
-  try{const r=await fetch(SYNC.url,{method:"POST",body:JSON.stringify({u:SYNC.user,k:SYNC.pass,items})}),j=await r.json();if(j.err){syncSt("bad",j.err==="pass"?"通關密碼不正確":"同步出錯："+j.err);return}syncSt("ok","已同步 "+hhmm())}
-  catch(e){items.forEach(x=>syncQ.add(x.key));syncSt("bad","上載失敗（沒有網絡？），改動留在這部機，稍後再試")}}
-async function syncPull(){if(!SYNC.url)return;syncSt("","同步中…");
-  try{const r=await fetch(SYNC.url,{method:"POST",body:JSON.stringify({op:"pull",u:SYNC.user,k:SYNC.pass})}),j=await r.json();
-    if(j.err==="pass"){syncSt("bad","共用同步未連到：Apps Script 未認得這該連結（要更新 private.gs 再部署新版本）");return}
-    if(0){try{sessionStorage.setItem("iceland-login-msg",j.sv?(j.cfg&&(!j.cfg.user||!j.cfg.pass)?"登入失敗：Apps Script 找不到 "+[!j.cfg.user&&"USER",!j.cfg.pass&&"PASS"].filter(Boolean).join("、")+"（要在同一個 Apps Script 專案的「指令碼屬性」設定）":"登入失敗：用戶名或者密碼不正確（留意大小楷）"+(j.cfg&&!j.cfg.owner?"。Apps Script 未設定 owner，暫時只可以用 PASS 登入":"")):"登入失敗：Google Sheet 的 Apps Script 仍然是舊版。請貼上新程式碼，再「管理部署 → 編輯 → 新版本」。舊版只接受 PASS，不接受 owner 密碼。")}catch(e){}if(ROLE||sessionStorage.getItem("iceland-login-try"))location.reload();else syncSt("bad","通關密碼不正確");return}
-    if(j.err){syncSt("bad","同步出錯："+j.err);return}
-    const D=j.data||{};let ch=0,chp=0;for(const k in D)if(/^iceland-priv-/.test(k))delete D[k];
-    for(const k in D){if(!SYNCRX.test(k))continue;const x=D[k];const pv=/^iceland-priv-\d+$/.test(k);if(+x.t>(SYNCT[k]||0)||(pv&&localStorage.getItem(k)!==x.v&&!(x.v===""&&localStorage.getItem(k)==null))){if(localStorage.getItem(k)!==x.v){localStorage.setItem(k,x.v);ch=1;if(pv)chp=1}SYNCT[k]=+x.t}}
-    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(SYNCRX.test(k)&&!D[k]){SYNCT[k]=SYNCT[k]||Date.now();syncQ.add(k)}}
-    for(const k in SYNCT)if(D[k]&&+D[k].t<SYNCT[k])syncQ.add(k);
-    localStorage.setItem("iceland-sync-t",JSON.stringify(SYNCT));SYNC.ready=1;
-    if(ch){let last=0;try{last=+sessionStorage.getItem("iceland-sync-rl")||0}catch(e){}
-      if(chp||Date.now()-last>15000){try{sessionStorage.setItem("iceland-sync-rl",String(Date.now()))}catch(e){}location.reload();return}}
-    syncSt("ok","已同步 "+hhmm());if(syncQ.size)syncPush()}
-  catch(e){syncSt("bad","同步失敗（沒有網絡？），正在用這部機的資料");try{if(sessionStorage.getItem("iceland-login-try")){sessionStorage.removeItem("iceland-login-try");logoutLocal();const lb=document.querySelector(".loginbtn");if(lb)lb.textContent="登入";const n=document.createElement("p");n.className="loginmsg bad";n.setAttribute("role","status");n.textContent="登入失敗：連不到 Google Apps Script（檢查網絡；或者部署的存取權要選「所有人」）";const sub=document.querySelector(".hero .sub");if(sub)sub.insertAdjacentElement("afterend",n)}}catch(x){}}}
-if(SYNC.url){setTimeout(syncPull,300);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncPull()});setInterval(()=>{if(document.visibilityState==="visible")syncPull()},180000)}
 const GAS_CODE="程式碼入面有登入帳戶，所以不會放在網頁。請用 Dorcas 另外給你的 apps-script-sync.gs。";
 const TXSPF=[["t","名稱"],["d","介紹"],["park","停車"],["hours","營業時間"],["ticket","門票／收費"],["book","預約"],["stay","建議停留"],["when","最好時段"],["closed","休館"],["photo","拍照"],["dress","著衫"],["bag","行李"],["alt","後備"],["w","注意（每行一條）"]];
 let TXEDIT=null,TXMSG="";
@@ -398,13 +368,12 @@ function buildKML(){
  const kml=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>2027 冰島</name><description>位置為約數；導航請按每個點的「Google Maps 準確位置」。路線為直線示意。</description>${styles}${body}</Document></kml>`;
  return kml;
 }
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#sy-now,#sy-off,#bk-exp");if(!t)return;
-  if(t.id==="sy-now"){syncPull();return}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#sy-off,#bk-exp");if(!t)return;
   if(t.id==="sy-off"){if(!confirm("登出？私人資料會由這部機清走。"))return;logoutLocal();location.reload();return}
   if(t.id==="bk-exp"){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^iceland-/.test(k)&&k!=="iceland-sync-pass")o[k]=localStorage.getItem(k)}
     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download="iceland-2027-backup.json";document.body.appendChild(a);a.click();a.remove()}});
 document.addEventListener("change",e=>{if(e.target.id!=="bk-imp"||!e.target.files[0])return;const f=new FileReader();f.onload=()=>{try{const o=JSON.parse(f.result);if(!confirm("用備份檔取代這部機的資料？"))return;
-  Object.keys(o).filter(k=>/^iceland-/.test(k)).forEach(k=>{localStorage.setItem(k,o[k]);if(SYNCRX.test(k)){SYNCT[k]=Date.now()}});localStorage.setItem("iceland-sync-t",JSON.stringify(SYNCT));location.reload()}catch(err){alert("讀不到這個檔案")}};f.readAsText(e.target.files[0])});
+  Object.keys(o).filter(k=>/^iceland-/.test(k)).forEach(k=>localStorage.setItem(k,o[k]));location.reload()}catch(err){alert("讀不到這個檔案")}};f.readAsText(e.target.files[0])});
 setTimeout(()=>{if(!SHARED)return;const bn=document.createElement("div");bn.className="pvbar on";bn.innerHTML=`<svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg> 你打開了一個分享的行程方案（只供看）　<a href="#" id="shapply">套用到我部機</a><a href="${location.pathname}">不要，再看我的</a>`;
   document.querySelector("h1").insertAdjacentElement("afterend",bn);document.getElementById("shapply").addEventListener("click",ev=>{ev.preventDefault();if(!confirm("用這個方案取代你部機的調整？"))return;EDITS=SHARED;store.set("iceland-edit",JSON.stringify(EDITS));location.href=location.pathname})},0);try{const vb=document.getElementById("vbadge");vb.textContent=(DT?"管理者版":REAL?"真實版":PV?"公開版":"")+(PV?"（預覽）":"");if(!vb.textContent)vb.remove();
   try{const msg=sessionStorage.getItem("iceland-login-msg");if(msg){setTimeout(()=>{try{sessionStorage.removeItem("iceland-login-msg")}catch(e){}},4000);const n=document.createElement("p");n.className="loginmsg";n.setAttribute("role","status");n.textContent=msg;const sub=document.querySelector(".hero .sub");if(sub)sub.insertAdjacentElement("afterend",n);setTimeout(()=>n.remove(),6000)}}catch(e){}
@@ -1351,9 +1320,9 @@ const edSame=(a,b)=>!!(a&&b)&&a.length===b.length&&a.every((r,i)=>edKey(r)===edK
 let EDCHK=0;
 function edFresh(raw){const d=raw.d,ev=EDITS[d];if(!ev)return null;const cur=baseSig(raw),saved=store.get("iceland-edit-base-d"+d);if(saved===cur)return ev;
   if(EDCHK)return null;let same=false;EDCHK=1;try{same=edSame(ev,edBaseRows(raw))}finally{EDCHK=0}
-  if(same){delete EDITS[d];try{EDSNAP&&delete EDSNAP[d]}catch(e){}store.set("iceland-edit-d"+d,"");store.set("iceland-edit-base-d"+d,"");try{syncMark("iceland-edit-d"+d);syncMark("iceland-edit-base-d"+d)}catch(e){}return null}
+  if(same){delete EDITS[d];try{EDSNAP&&delete EDSNAP[d]}catch(e){}store.set("iceland-edit-d"+d,"");store.set("iceland-edit-base-d"+d,"");return null}
   try{const B=JSON.parse(store.get("iceland-edit-backups")||"[]");const js=JSON.stringify(ev);if(!B.some(x=>x.d===d&&JSON.stringify(x.rows)===js))B.unshift({d,t:Date.now(),base:saved||"",rows:ev});store.set("iceland-edit-backups",JSON.stringify(B.slice(0,20)))}catch(e){}
-  delete EDITS[d];try{EDSNAP&&delete EDSNAP[d]}catch(e){}store.set("iceland-edit-d"+d,"");store.set("iceland-edit-base-d"+d,"");try{syncMark("iceland-edit-d"+d);syncMark("iceland-edit-base-d"+d)}catch(e){}return null}
+  delete EDITS[d];try{EDSNAP&&delete EDSNAP[d]}catch(e){}store.set("iceland-edit-d"+d,"");store.set("iceland-edit-base-d"+d,"");return null}
 function edRestore(i){let B=[];try{B=JSON.parse(store.get("iceland-edit-backups")||"[]")}catch(e){}const b=B[i];if(!b)return;const raw=days.find(x=>x.d===b.d);if(!raw)return;
   store.set("iceland-edit-d"+b.d,JSON.stringify(b.rows));store.set("iceland-edit-base-d"+b.d,baseSig(raw));B.splice(i,1);store.set("iceland-edit-backups",JSON.stringify(B));location.reload()}
 function edBackupHTML(){let B=[];try{B=JSON.parse(store.get("iceland-edit-backups")||"[]")}catch(e){}if(!Array.isArray(B)||!B.length)return"";
@@ -1709,10 +1678,10 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-addtog]");if(!b)return;const d=+b.dataset.addtog;if(ADDOPEN.has(d))ADDOPEN.delete(d);else ADDOPEN.add(d);const y=window.scrollY;renderPanel();try{window.scrollTo(0,y)}catch(err){}});
 const cuKey=d=>"iceland-custom-d"+d;
 function cuGet(d){try{const v=JSON.parse(store.get(cuKey(d))||"[]");return Array.isArray(v)?v.filter(x=>x&&x.a):[]}catch(e){return []}}
-function cuSet(d,a){store.set(cuKey(d),a.length?JSON.stringify(a):"");try{syncMark(cuKey(d))}catch(e){}}
+function cuSet(d,a){store.set(cuKey(d),a.length?JSON.stringify(a):"");}
 const cuT=v=>{v=String(v||"").trim().replace(/：/g,":");const m=v.match(/^(\d{1,2})[:.]?(\d{2})$/);return m?`${m[1].padStart(2,"0")}:${m[2]}`:v};
 function cuOpen(d){const dd=days.find(x=>x.d===d);if(!dd)return;const dlg=document.createElement("dialog");dlg.className="logindlg cudlg noen";
-  dlg.innerHTML=`<h3>${dLab(d)} ${dd.date}・自訂行程</h3><p class="rhint">${SYNC.url?"會同步給大家。":"只存在這部機。"}</p><div class="cubox"></div><div class="row"><button type="button" class="mini cux">完成</button></div>`;
+  dlg.innerHTML=`<h3>${dLab(d)} ${dd.date}・自訂行程</h3><p class="rhint">只存在這部機。</p><div class="cubox"></div><div class="row"><button type="button" class="mini cux">完成</button></div>`;
   document.body.appendChild(dlg);const box=dlg.querySelector(".cubox");
   const draw=()=>{const a=cuGet(d);box.innerHTML=`${a.length?`<ol class="culist">${a.map((x,i)=>`<li><input class="cut" data-i="${i}" data-f="t" value="${escA(x.t||"")}" placeholder="時間" aria-label="時間"><input class="cua" data-i="${i}" data-f="a" value="${escA(x.a||"")}" aria-label="內容"><input class="cun" data-i="${i}" data-f="n" value="${escA(x.n||"")}" placeholder="備註（可留空）" aria-label="備註"><span class="cub"><button type="button" data-mv="${i}|-1" aria-label="上移"${i?"":" disabled"}>↑</button><button type="button" data-mv="${i}|1" aria-label="下移"${i<a.length-1?"":" disabled"}>↓</button><button type="button" data-del="${i}" aria-label="刪除" class="cudel">✕</button></span></li>`).join("")}</ol>`:`<p class="rhint">未有自訂項目。</p>`}
     <form class="cuform"><input name="t" placeholder="時間（例如 14:30，可留空）" aria-label="時間"><input name="a" placeholder="想加甚麼（例如 Vík 買手信）" required aria-label="內容"><button type="submit" class="mini">＋ 加入</button></form>`};
@@ -2053,7 +2022,7 @@ function cxHTML(id){let v=CANC[id]||"";if(!v)try{v=CANCDEF()[id]||""}catch(e){}l
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.cx;if(!id)return;if(e.target.value)CANC[id]=e.target.value;else delete CANC[id];store.set("iceland-bcancel",JSON.stringify(CANC));const w=e.target.closest(".bkx");if(w)w.outerHTML=cxHTML(id)});
 function bkProg(){const all=taskAll().map(t=>tStat(t).s),c=k=>all.filter(x=>x===k).length,ok=c("done")+c("na");
   document.querySelectorAll("#bookp .bkc").forEach(e=>{const xs=[...e.closest("h3").nextElementSibling.querySelectorAll("li[data-ts]")];e.textContent=TKF==="all"?`${xs.filter(x=>/done|na/.test(x.dataset.ts)).length}/${xs.length}`:`${xs.length} 項`});
-  const t=$("bkprog");if(t)t.innerHTML=`已訂 <b>${ok}</b> / ${all.length}${SYNC.url?"":`<small class="bklocal"> · 狀態只存在這部手機</small>`}<div class="bkbar"><i style="width:${all.length?Math.round(ok/all.length*100):0}%"></i></div>`;
+  const t=$("bkprog");if(t)t.innerHTML=`已訂 <b>${ok}</b> / ${all.length}<small class="bklocal"> · 狀態只存在這部手機</small><div class="bkbar"><i style="width:${all.length?Math.round(ok/all.length*100):0}%"></i></div>`;
   const f=$("tkf");if(f)f.innerHTML=(TKF==="stay"?`<button type="button" data-tkf="todo" class="tkstay" aria-label="取消只看住宿">只看住宿 ✕</button>`:`<span class="tkseg">${[["todo","未訂",all.length-ok],["done","已訂",ok],["all","全部",all.length]].map(([k,l,n])=>`<button type="button" data-tkf="${k}" aria-pressed="${TKF===k}">${l} <b>${n}</b></button>`).join("")}</span>`)+`<button type="button" class="tksort" data-bkv2="${BKV==="day"?"dl":"day"}" aria-label="轉排列方式">⇅ ${BKV==="day"?"按日子":"按期限"}</button>`;
   if(typeof prepDash==="function")try{prepDash()}catch(e){}}
 /* 改狀態：同時更新舊剔格（BKC／PREK），等其他功能照用 */
@@ -2196,10 +2165,10 @@ const BKINFO=DATA.BKINFO;
 const STAYINFO_FIELDS=DATA.STAYINFO_FIELDS;
 let EDSTAY=null;
 /* 9/20–9/21 改了住宿：以前存在第 9 行（Mr Iceland）的入住資料搬去第 8 行 */
-try{if(!store.get("iceland-staymove-2026-10")){const a=store.get("iceland-stayinfo-8"),b=store.get("iceland-stayinfo-7");if(a&&/Mr Iceland/i.test(a)&&!b){store.set("iceland-stayinfo-7",a);store.set("iceland-stayinfo-8","");try{syncMark("iceland-stayinfo-7");syncMark("iceland-stayinfo-8")}catch(e){}}store.set("iceland-staymove-2026-10","1")}}catch(e){}
+try{if(!store.get("iceland-staymove-2026-10")){const a=store.get("iceland-stayinfo-8"),b=store.get("iceland-stayinfo-7");if(a&&/Mr Iceland/i.test(a)&&!b){store.set("iceland-stayinfo-7",a);store.set("iceland-stayinfo-8","");}store.set("iceland-staymove-2026-10","1")}}catch(e){}
 /* 住宿表加了 D8 Vík 一行：之前存在第 8–10 行的入住資料順延一行（只做一次） */
-try{if(!store.get("iceland-staymove-2026-10b")){for(let k=9;k>=7;k--){const v=store.get("iceland-stayinfo-"+k);if(v){store.set("iceland-stayinfo-"+(k+1),v);store.set("iceland-stayinfo-"+k,"");try{syncMark("iceland-stayinfo-"+(k+1));syncMark("iceland-stayinfo-"+k)}catch(e){}}}store.set("iceland-staymove-2026-10b","1")}}catch(e){}
-try{if(!store.get("iceland-staymove-2026-10c")){const v=store.get("iceland-stayinfo-3");if(v&&/Mývatn|米湖|Vogafjós|Fosshotel/i.test(v)){store.set("iceland-stayinfo-3-myvatn",v);store.set("iceland-stayinfo-3","");try{syncMark("iceland-stayinfo-3")}catch(e){}}store.set("iceland-staymove-2026-10c","1")}}catch(e){}
+try{if(!store.get("iceland-staymove-2026-10b")){for(let k=9;k>=7;k--){const v=store.get("iceland-stayinfo-"+k);if(v){store.set("iceland-stayinfo-"+(k+1),v);store.set("iceland-stayinfo-"+k,"");}}store.set("iceland-staymove-2026-10b","1")}}catch(e){}
+try{if(!store.get("iceland-staymove-2026-10c")){const v=store.get("iceland-stayinfo-3");if(v&&/Mývatn|米湖|Vogafjós|Fosshotel/i.test(v)){store.set("iceland-stayinfo-3-myvatn",v);store.set("iceland-stayinfo-3","");}store.set("iceland-staymove-2026-10c","1")}}catch(e){}
 function stayInfo(i,night){let o=null;try{o=JSON.parse(store.get("iceland-stayinfo-"+i)||"null")}catch(e){}if(o)return o;try{return BKINFO[night]||null}catch(e){return null}}
 function stayDetH(d){try{const i=STAYS.findIndex(x=>{const m=String(x[0]).match(/D(\d+)/);return m&&+m[1]===d});if(i<0)return "";const [night,area,status,why,,,murl]=STAYS[i],b=!!(typeof BKC!=="undefined"&&BKC["stay"+i]),o=stayInfo(i,night),name=o&&o.name?o.name:area;
   const st=b?"已訂":status==="已選"?"已選・未訂":status,href=murl||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(String(o&&o.addr&&!/待|未列/.test(o.addr)?o.addr:area).replace(/：.*/,"").split("／")[0]+" Iceland"));
@@ -2257,7 +2226,7 @@ function renderPack(){const all=PACK.flatMap(([,xs],g)=>xs.map((_,i)=>`${g}_${i}
    ${PACK.map(([h,xs],g)=>g?card(h,xs,g):"").join("")}`})()}
    <div class="card2 pk"><h3>自己加<small>${PKS.custom.length} 件</small></h3><ul>${PKS.custom.map((a,i)=>`<li class="${PKS.t["c"+i]?"done":""}" style="display:flex"><label style="flex:1"><input type="checkbox" data-pk="c${i}"${PKS.t["c"+i]?" checked":""}><span>${escA(a)}</span></label><button type="button" class="pkx" data-pkdel="${i}" aria-label="刪除 ${escA(a)}">✕</button></li>`).join("")}</ul>
     <form class="add" id="pkadd"><input id="pkin" placeholder="例如：保溫瓶" maxlength="40" aria-label="新物品"><button type="submit" class="mini">加</button></form></div>
-   </div>${SYNC.url?"":`<p class="bnote">剔了的只會記在這部裝置。</p>`}`;prepDash()}
+   </div><p class="bnote">剔了的只會記在這部裝置。</p>`;prepDash()}
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.pk;if(!k)return;if(e.target.checked)PKS.t[k]=1;else delete PKS.t[k];pkSave();const y=window.scrollY;renderPack();try{window.scrollTo(0,y)}catch(err){}});
 document.addEventListener("submit",e=>{if(e.target.id!=="pkadd")return;e.preventDefault();const v=$("pkin").value.trim();if(!v)return;PKS.custom.push(v);pkSave();renderPack();$("pkin").focus()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pkdel]");if(!b)return;const i=+b.dataset.pkdel;PKS.custom.splice(i,1);const t={};Object.keys(PKS.t).forEach(k=>{const m=/^c(\d+)$/.exec(k);if(!m)t[k]=1;else if(+m[1]<i)t[k]=1;else if(+m[1]>i)t["c"+(+m[1]-1)]=1});PKS.t=t;pkSave();renderPack()});
@@ -2287,7 +2256,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* 出發前要做：只是出發前要處理的事（不包括行李） */
 var FLYOPEN=false;document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("flc")&&(e.target.closest(".prelist")||e.target.closest(".bkchk")))FLYOPEN=e.target.open},true);
 function renderPre(){const box=$("prep-pre");if(!box)return;const HIDE=/^(溫泉用品|轉插和充電)$/,it=[...(DT&&FLIGHTS?[[["機票","每人自己買；按「航班」看航段"],"fly"]]:[]),...PRECHK.map((x,i)=>[x,"p"+i]).filter(([x])=>!HIDE.test(x[0]))],n=it.filter(([,i])=>PREK[i]).length;
-  box.innerHTML=`<div class="pdash2"><div class="pd-h"><b>已完成 ${n} / ${it.length}</b><small>${Math.round(n/it.length*100)}%</small></div><div class="pd-bar"><i style="width:${Math.round(n/it.length*100)}%"></i></div></div><ul class="prelist">${it.map(([[a,b],i])=>`<li class="${PREK[i]?"done":""}"><label><input type="checkbox" data-pre="${i}"${PREK[i]?" checked":""}><span><b>${a}</b><small>${b}</small></span></label>${i==="fly"?`<details class="flc"${FLYOPEN?" open":""}><summary>航班</summary>${FLIGHTS.replace(' id="g-fly"',"").replace('<h3 class="bkh">機票</h3>',"")}</details>`:""}</li>`).join("")}</ul>${SYNC.url?"":`<p class="bnote">剔了的只會記在這部裝置。</p>`}`}
+  box.innerHTML=`<div class="pdash2"><div class="pd-h"><b>已完成 ${n} / ${it.length}</b><small>${Math.round(n/it.length*100)}%</small></div><div class="pd-bar"><i style="width:${Math.round(n/it.length*100)}%"></i></div></div><ul class="prelist">${it.map(([[a,b],i])=>`<li class="${PREK[i]?"done":""}"><label><input type="checkbox" data-pre="${i}"${PREK[i]?" checked":""}><span><b>${a}</b><small>${b}</small></span></label>${i==="fly"?`<details class="flc"${FLYOPEN?" open":""}><summary>航班</summary>${FLIGHTS.replace(' id="g-fly"',"").replace('<h3 class="bkh">機票</h3>',"")}</details>`:""}</li>`).join("")}</ul><p class="bnote">剔了的只會記在這部裝置。</p>`}
 function renderPrep(){try{renderGuide()}catch(e){}if(DT){$("pre-fly").innerHTML="";$("prep-fly").innerHTML=""}renderPre();const nav=document.querySelector("#prep .psub");if(nav&&RO){nav.hidden=true;nav.style.setProperty("display","none","important")}prepSub(PSUB)}
 renderStays();if(DT)renderPack();renderPrep();$("tab-prep").hidden=false;   /* 準備頁大眾版都有 */
 try{if(sel!==ALL)renderPanel()}catch(e){}
