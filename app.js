@@ -10,7 +10,9 @@ let SHCF={};
 /* 開啟記錄：只記登入的人（Gmail），在 gpull 時順帶記裝置類型 */
 const devType=()=>{const u=navigator.userAgent||"";return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?(/Mobile/.test(u)?"Android 手機":"Android 平板"):/Macintosh/.test(u)?(navigator.maxTouchPoints>1?"iPad":"Mac"):/Windows/.test(u)?"Windows":"其他"};
 /* 登入只用 Gmail：私人資料由 Apps Script 核對 Gmail 名單後傳回，網頁本身不再存任何加密資料。 */
-function privWipe(){try{["iceland-key","iceland-role","iceland-sync-user","iceland-sync-pass","iceland-fm"].forEach(k=>localStorage.removeItem(k));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^iceland-priv-\d+$/.test(k))localStorage.removeItem(k)}}catch(e){}}
+/* 本機私人文件（IndexedDB iceland-docs）：登出、登入失效、切換使用者時成個刪走；離線唔會刪 */
+function docClear(){try{indexedDB.deleteDatabase("iceland-docs")}catch(e){}}   /* iceland-docowner 保留：記住上次 gpull 嘅使用者，切換時先清 */
+function privWipe(){docClear();try{["iceland-key","iceland-role","iceland-sync-user","iceland-sync-pass","iceland-fm"].forEach(k=>localStorage.removeItem(k));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^iceland-priv-\d+$/.test(k))localStorage.removeItem(k)}}catch(e){}}
 /* ===== Gmail 登入 =====
    GCLIENT：Google Cloud「OAuth 用戶端 ID」（公開的，不是密碼）。空白就不顯示「用 Google 登入」。
    登入後 Apps Script 核對 Gmail 名單，傳回私人資料和一條登入鑰匙（iceland-gsk），存在這部手機；之後打開網頁會在背景更新，沒有網絡就用手機已存的。 */
@@ -19,7 +21,7 @@ function privStore(pt,role){const N=40000;let i=0;for(;i*N<pt.length;i++)localSt
   localStorage.setItem("iceland-key","1");localStorage.setItem("iceland-role",["owner","admin","real","docs","pending"].includes(role)?role:"pending")}
 function gRefresh(sk){try{fetch(CONTENT_URL,{method:"POST",body:JSON.stringify({op:"gpull",sk,lm:/^#?dt5x-/.test(location.hash)?"":devType()})}).then(r=>r.json()).then(j=>{
   if(j&&j.err==="sess"){localStorage.removeItem("iceland-gsk");privWipe();try{sessionStorage.setItem("iceland-login-msg","登入已失效，請再用 Gmail 登入")}catch(e){}return}
-  if(j&&j.ok){try{if(j.fm&&typeof j.fm==="object")localStorage.setItem("iceland-fm",JSON.stringify(j.fm))}catch(e){}let old="";for(let i=0;;i++){const c=localStorage.getItem("iceland-priv-"+i);if(c==null||c==="")break;old+=c}
+  if(j&&j.ok){try{if(j.fm&&typeof j.fm==="object")localStorage.setItem("iceland-fm",JSON.stringify(j.fm))}catch(e){}try{/* 切換使用者：本機文件屬於另一個 Gmail 就先清走 */let h=5381;const em=String(j.email||"").toLowerCase();for(let i=0;i<em.length;i++)h=((h*33)^em.charCodeAt(i))>>>0;const ow=h.toString(36),o0=localStorage.getItem("iceland-docowner");if(em){if(o0&&o0!==ow)docClear();localStorage.setItem("iceland-docowner",ow)}}catch(e){}let old="";for(let i=0;;i++){const c=localStorage.getItem("iceland-priv-"+i);if(c==null||c==="")break;old+=c}
     const rc=localStorage.getItem("iceland-role")!==j.role;if(old!==j.priv||rc){privStore(j.priv,j.role);try{sessionStorage.setItem("iceland-login-msg",rc?(j.role==="pending"?"申請已收到，等管理員批准":"權限已更新"):"資料已更新")}catch(e){}
       /* 私人資料或身分有變：重新載入，令當次畫面即刻用新資料（例如團員唔再見到已隱藏嘅文件）；10 秒內唔重複，避免不停重載 */
       let last=0;try{last=+sessionStorage.getItem("iceland-priv-reload")||0}catch(e){}if(rc||Date.now()-last>10000){try{sessionStorage.setItem("iceland-priv-reload",String(Date.now()))}catch(e){}location.reload()}}}}).catch(()=>{})}catch(e){}}
@@ -219,7 +221,7 @@ if(!PV){const _get=store.get,_set=store.set;store.set=(k,v)=>{const old=_get(k);
 /* 程式自己改的同步資料（例如自動清走舊改動）：開機時都要記低，等它上載一次，其他機不會再收回舊版 */
 function syncMark(k){if(!SYNC.url||!SYNCRX.test(k))return;SYNCT[k]=Date.now();try{localStorage.setItem("iceland-sync-t",JSON.stringify(SYNCT))}catch(e){}syncQ.add(k);clearTimeout(syncTm);syncTm=setTimeout(syncPush,1500)}
 /* 登出：清走登入、身分和私人資料（行程改動等共用資料保留，下次登入再同步） */
-function logoutLocal(){try{const sk=localStorage.getItem("iceland-gsk");if(sk)fetch(CONTENT_URL,{method:"POST",body:JSON.stringify({op:"gout",sk})}).catch(()=>{})}catch(e){}try{sessionStorage.removeItem("iceland-login-msg")}catch(e){}try{["iceland-sync-user","iceland-sync-pass","iceland-role","iceland-key","iceland-gsk","iceland-fm"].forEach(k=>localStorage.removeItem(k));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^iceland-priv-\d+$/.test(k))localStorage.removeItem(k)}}catch(e){}}
+function logoutLocal(){try{const sk=localStorage.getItem("iceland-gsk");if(sk)fetch(CONTENT_URL,{method:"POST",body:JSON.stringify({op:"gout",sk})}).catch(()=>{})}catch(e){}try{sessionStorage.removeItem("iceland-login-msg")}catch(e){}docClear();try{["iceland-sync-user","iceland-sync-pass","iceland-role","iceland-key","iceland-gsk","iceland-fm"].forEach(k=>localStorage.removeItem(k));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^iceland-priv-\d+$/.test(k))localStorage.removeItem(k)}}catch(e){}}
 /* 登入框（公開版、真實版、管理者版都有個小小的「登入」） */
 function loginOpen(){if(document.querySelector("dialog.logindlg"))return;const d=document.createElement("dialog");d.className="logindlg";
   d.innerHTML=`<form method="dialog" id="lg-form"><h3>登入</h3><div id="lg-g" class="lgg"></div><p class="rhint" id="lg-gmsg"></p><div class="row"><button type="button" class="mini" id="lg-cancel">取消</button></div></form>`;
@@ -2727,35 +2729,45 @@ DOCX.prep=()=>{const box=$("prep-docs");if(!box)return;try{DOCX.taskMark()}catch
 renderPrep=(f=>function(){const r=f.apply(this,arguments);try{DOCX.prep()}catch(e){ERR("後處理 DOCX.prep",e)}return r})(renderPrep);
 /* ===== 私人文件本機化：階段 3 下載、儲存、狀態（只限 owner；網址帶過 #docdl 先開啟，#docdl-off 關閉；階段 5 先全面開放） =====
    檔案經 Apps Script gfile 傳回（base64），存入 IndexedDB「iceland-docs」，唔放 Service Worker 快取。key＝「文件id:序號」。 */
-const DL={busy:new Set(),fail:{},have:{},prog:"",
+const DL={busy:new Set(),fail:{},have:{},msg:{},prog:"",
   on:(()=>{try{if(location.hash==="#docdl")localStorage.setItem("iceland-docdl","1");if(location.hash==="#docdl-off")localStorage.removeItem("iceland-docdl");return OWNER&&localStorage.getItem("iceland-docdl")==="1"}catch(e){return false}})(),
   fm:()=>{try{return JSON.parse(localStorage.getItem("iceland-fm")||"{}")||{}}catch(e){return {}}},
   db:null,
-  open(){return DL.db||(DL.db=new Promise((ok,no)=>{const q=indexedDB.open("iceland-docs",1);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains("files"))d.createObjectStore("files",{keyPath:"k"});if(!d.objectStoreNames.contains("meta"))d.createObjectStore("meta")};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}))},
+  open(){return DL.db||(DL.db=new Promise((ok,no)=>{const q=indexedDB.open("iceland-docs",1);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains("files"))d.createObjectStore("files",{keyPath:"k"});if(!d.objectStoreNames.contains("meta"))d.createObjectStore("meta")};q.onsuccess=()=>{const d=q.result;d.onversionchange=()=>{d.close();DL.db=null};ok(d)};q.onerror=()=>no(q.error)}))},
   tx(st,mode,fn){return DL.open().then(d=>new Promise((ok,no)=>{const t=d.transaction(st,mode),s=t.objectStore(st),r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)}))},
   get:k=>DL.tx("files","readonly",s=>s.get(k)),
   put:o=>DL.tx("files","readwrite",s=>s.put(o)),
   list:()=>DL.tx("files","readonly",s=>s.getAll()),
+  del:k=>DL.tx("files","readwrite",s=>s.delete(k)),
   /* 本機已有：只記資料，唔記內容 */
-  load(){return DL.list().then(xs=>{DL.have={};(xs||[]).forEach(x=>{DL.have[x.k]={size:x.size,mt:x.mt,at:x.at}})}).catch(e=>ERR("本機文件讀取",e))},
+  /* 權限被撤回：伺服器清單（iceland-fm）冇嘅 key 就由本機刪走（未收過清單就唔郁） */
+  load(){return DL.list().then(async xs=>{DL.have={};const raw=localStorage.getItem("iceland-fm"),fm=DL.fm();for(const x of (xs||[])){if(raw&&!fm[x.k]){try{await DL.del(x.k)}catch(e){}continue}DL.have[x.k]={size:x.size,mt:x.mt,at:x.at,mime:x.mime,n:x.n}}DL.paint()}).catch(e=>ERR("本機文件讀取",e))},
+  used:()=>Object.values(DL.have).reduce((a,h)=>a+(h.size||0),0),
+  /* 同一個檔（例如去程回程同一張電子機票）：名、大小、修改時間、類型都一樣就當同一個，唔使再下載 */
+  sig:x=>x&&x.size&&x.mt?[x.n,x.size,x.mt,x.mime].join("|"):"",
+  async rm(k){try{await DL.del(k)}catch(e){ERR("本機文件刪除",e)}delete DL.have[k];delete DL.fail[k];DL.paint()},
+  rmAll(){if(!confirm("清除呢部機所有已下載嘅文件？之後要有網絡先可以再下載。"))return;docClear();DL.db=null;DL.have={};DL.fail={};DL.paint()},
   sz:n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB",
   dt:s=>{try{const d=new Date(s);return (d.getMonth()+1)+"/"+d.getDate()}catch(e){return ""}},
-  why:{deny:"冇權限",big:"檔案太大（上限 15 MB）",gone:"檔案已不存在",sess:"登入已失效",fail:"伺服器出錯",net:"網絡中斷或逾時",bad:"檔案不完整",save:"儲存失敗"},
+  why:{space:"手機空間不足",deny:"冇權限",big:"檔案太大（上限 15 MB）",gone:"檔案已不存在",sess:"登入已失效",fail:"伺服器出錯",net:"網絡中斷或逾時",bad:"檔案不完整",save:"儲存失敗"},
   /* 狀態：未下載／下載中／已下載（大小・日期）／有新版／失敗（原因） */
-  st(k){const f=DL.fm()[k],h=DL.have[k];if(DL.busy.has(k))return ["下載中",""];if(DL.fail[k])return ["失敗（"+(DL.why[DL.fail[k]]||DL.fail[k])+"）","重試"];
+  st(k){const f=DL.fm()[k],h=DL.have[k];if(DL.busy.has(k))return ["下載中",""];if(DL.msg[k]&&!h)return [DL.msg[k],"下載"];if(DL.fail[k])return ["失敗（"+(DL.why[DL.fail[k]]||DL.fail[k])+"）","重試"];
     if(f&&f.gone)return h?["已下載（Drive 已冇呢個檔）",""]:["檔案已不存在",""];
     if(!h)return ["未下載","下載"];if(f&&f.mt&&h.mt&&f.mt>h.mt)return ["有新版","更新"];return ["已下載（"+DL.sz(h.size)+"・"+DL.dt(h.mt)+"）","更新"]},
   keys(){const fm=DL.fm(),ok=new Set(DOCX.all().flatMap(x=>(x.files||[]).map((_,i)=>x.id+":"+i)));return Object.keys(fm).filter(k=>ok.has(k)&&!fm[k].gone)},
   /* 下載一個：完整收到、解碼成功、大小一致先覆蓋；任何錯誤都唔會刪舊檔 */
   async fetch1(k){if(DL.busy.has(k))return;DL.busy.add(k);delete DL.fail[k];DL.paint();
-    try{const sk=localStorage.getItem("iceland-gsk");if(!sk)throw "sess";
+    try{const fm=DL.fm(),f=fm[k],sg=DL.sig(f),twin=sg&&Object.keys(DL.have).find(x=>x!==k&&DL.sig(fm[x])===sg&&DL.have[x].mt===f.mt);
+      if(twin){const o=await DL.get(twin);if(o&&o.blob){await DL.put({...o,k,at:new Date().toISOString()});DL.have[k]={...DL.have[twin]};delete DL.msg[k];return}}
+      if(f&&f.size&&navigator.storage&&navigator.storage.estimate){try{const e=await navigator.storage.estimate();if(e.quota&&e.quota-(e.usage||0)<f.size*2)throw "space"}catch(e){if(e==="space")throw e}}
+      const sk=localStorage.getItem("iceland-gsk");if(!sk)throw "sess";
       const ac=new AbortController(),to=setTimeout(()=>ac.abort(),60000);let j;
       try{const r=await fetch(CONTENT_URL,{method:"POST",body:JSON.stringify({op:"gfile",sk,k}),signal:ac.signal});j=await r.json()}catch(e){throw "net"}finally{clearTimeout(to)}
       if(!j||!j.ok)throw (j&&j.err)||"fail";
       let by;try{const s=atob(j.b64);by=new Uint8Array(s.length);for(let i=0;i<s.length;i++)by[i]=s.charCodeAt(i)}catch(e){throw "bad"}
       if(by.length!==j.size)throw "bad";
       try{await DL.put({k,blob:new Blob([by],{type:j.mime||"application/pdf"}),n:j.n,mime:j.mime,size:j.size,mt:j.mt,at:new Date().toISOString()})}catch(e){ERR("本機文件儲存",e);throw "save"}
-      DL.have[k]={size:j.size,mt:j.mt,at:new Date().toISOString()};
+      DL.have[k]={size:j.size,mt:j.mt,at:new Date().toISOString(),mime:j.mime,n:j.n};delete DL.msg[k];
       if(!DL.asked){DL.asked=1;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
     }catch(e){DL.fail[k]=typeof e==="string"?e:"fail"}finally{DL.busy.delete(k);DL.paint()}},
   /* 全部下載：逐個依次，唔會同時發出；只下載未下載、有新版或者失敗嘅 */
@@ -2770,15 +2782,22 @@ const DL={busy:new Set(),fail:{},have:{},prog:"",
   deco(ids){const dl=$("docDlg");if(!dl||!dl.open)return;dl.dataset.dlids=ids.join(",");const E=DOCX.esc,fm=DL.fm();
     dl.querySelectorAll(".dlbox").forEach(n=>n.remove());
     const ks=DL.keys(),done=ks.filter(k=>DL.have[k]).length;
-    dl.querySelector(".dtop").insertAdjacentHTML("afterend",`<section class="dsec dlbox"><dl class="ddl"><div><dt>本機文件</dt><dd>已下載 ${done}／${ks.length}${DL.prog?"・下載中 "+DL.prog:""} <button type="button" class="dcp" data-dlall="1"${DL.running?" disabled":""}>全部下載</button></dd></div></dl></section>`);
+    const used=DL.used();
+    dl.querySelector(".dtop").insertAdjacentHTML("afterend",`<section class="dsec dlbox"><dl class="ddl"><div><dt>本機文件</dt><dd>已下載 ${done}／${ks.length}${used?"・"+DL.sz(used):""}${DL.prog?"・下載中 "+DL.prog:""} <button type="button" class="dcp" data-dlall="1"${DL.running?" disabled":""}>全部下載</button>${used?` <button type="button" class="dcp" data-dlrmall="1">清除全部</button>`:""}</dd></div><div><dt>手機空間</dt><dd class="dlspace">—</dd></div></dl></section>`);
+    try{navigator.storage.estimate().then(e=>{const n=dl.querySelector(".dlspace");if(n&&e&&e.quota)n.textContent="可用約 "+DL.sz(Math.max(0,e.quota-(e.usage||0)))}).catch(()=>{})}catch(e){}
     DOCX.all().filter(x=>ids.includes(x.id)).forEach((x,xi)=>{const sec=dl.querySelectorAll("section.dsec:not(.dlbox)")[xi];if(!sec||!(x.files||[]).length)return;
-      const rows=x.files.map(([n],i)=>{const k=x.id+":"+i;if(!fm[k])return "";const [s,b]=DL.st(k);return `<div><dt>${E(n)}</dt><dd>${E(s)}${DL.have[k]?` <button type="button" class="dcp" data-dlview="${E(k)}">開啟</button>`:""}${b?` <button type="button" class="dcp" data-dlget="${E(k)}"${DL.busy.has(k)?" disabled":""}>${b}</button>`:""}</dd></div>`}).join("");
+      /* Drive 連結掣：記低對應 key，撳嗰陣優先開本機 */
+      const as=[...sec.querySelectorAll("a.dfile")];x.files.map((f,i)=>[f,i]).filter(([f])=>/^https:\/\/drive\.google\.com\//.test(f[1])).forEach(([,i],j)=>{if(as[j])as[j].dataset.dlk=x.id+":"+i});
+      const hint=sec.querySelector(".dfhint");if(hint)hint.textContent="已下載嘅文件喺網站內開，冇網絡都睇到；未下載就要有網絡，經 Google Drive 開。";
+      const rows=x.files.map(([n],i)=>{const k=x.id+":"+i;if(!fm[k])return "";const [s,b]=DL.st(k);return `<div><dt>${E(n)}</dt><dd>${E(s)}${DL.have[k]?` <button type="button" class="dcp" data-dlview="${E(k)}">開啟</button>`:""}${b?` <button type="button" class="dcp" data-dlget="${E(k)}"${DL.busy.has(k)?" disabled":""}>${b}</button>`:""}${DL.have[k]&&!DL.busy.has(k)?` <button type="button" class="dcp" data-dlrm="${E(k)}">刪除</button>`:""}</dd></div>`}).join("");
       if(rows)sec.insertAdjacentHTML("beforeend",`<dl class="ddl dlbox">${rows}</dl>`)})},
   paint(){const dl=$("docDlg");if(dl&&dl.open&&dl.dataset.dlids)DL.deco(dl.dataset.dlids.split(","))}};
 if(DL.on){DL.load();
   DOCX.open=(f=>function(ids){f.apply(this,arguments);try{DL.deco(ids)}catch(e){ERR("本機文件狀態",e)}})(DOCX.open);
-  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-dlget],[data-dlall],[data-dlview]");if(!t||!t.closest("#docDlg"))return;e.stopPropagation();
-    if(t.dataset.dlget)DL.fetch1(t.dataset.dlget);else if(t.dataset.dlview)DL.view(t.dataset.dlview);else DL.all()},true)}
+  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-dlget],[data-dlall],[data-dlview],[data-dlrm],[data-dlrmall],a[data-dlk]");if(!t||!t.closest("#docDlg"))return;e.stopPropagation();
+    /* 開啟次序：本機有就開本機 → 冇就有網絡時開 Drive → 再唔得就提示 */
+    if(t.dataset.dlk){const k=t.dataset.dlk;if(DL.have[k]){e.preventDefault();DL.view(k)}else if(navigator.onLine===false){e.preventDefault();DL.msg[k]="未下載，需要網絡";DL.paint()}return}
+    if(t.dataset.dlget)DL.fetch1(t.dataset.dlget);else if(t.dataset.dlview)DL.view(t.dataset.dlview);else if(t.dataset.dlrm)DL.rm(t.dataset.dlrm);else if(t.dataset.dlrmall)DL.rmAll();else DL.all()},true)}
 /* 冰島日期（Atlantic/Reykjavik）→ 當日 00:00 UTC 毫秒 */
 const isDay=t=>{try{return Date.parse(new Intl.DateTimeFormat("en-CA",{timeZone:"Atlantic/Reykjavik",year:"numeric",month:"2-digit",day:"2-digit"}).format(t))}catch(e){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}};
 /* 冰島時間（上午 04:55:00），每秒更新 */
