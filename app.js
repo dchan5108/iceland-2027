@@ -2564,7 +2564,7 @@ if(STALE&&navigator.onLine===false)STALE=false;   /* 離線時唔清快取，免
 if(STALE){(async()=>{let ok=false;try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}if(self.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}localStorage.removeItem("iceland-content-cache");localStorage.setItem("iceland-build",BUILD);ok=true}catch(e){}if(ok)location.reload()})()}
 try{if(!STALE&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 try{if(/github\.io$/.test(location.hostname))$("kmlp").hidden=false}catch(e){}
-try{$("upd").hidden=!OWNER;mapHint()}catch(e){}
+try{mapHint()}catch(e){}
 try{if(DT&&!HASPRIV){const p=document.createElement("p");p.className="privwarn";p.textContent="按右上角「登入」才會顯示 H0–H5、D0、機票等私人資料。";const sub=document.querySelector(".hero .sub");if(sub)sub.insertAdjacentElement("afterend",p)}}catch(e){}
 
 /* 由行程跳去準備頁時：頂部顯示「← 返回第 N 日」；按其他分頁就收起 */
