@@ -2742,10 +2742,8 @@ const DL={busy:new Set(),fail:{},have:{},msg:{},prog:"",
   /* 本機已有：只記資料，唔記內容 */
   /* 權限被撤回：伺服器清單（iceland-fm）冇嘅 key 就由本機刪走（未收過清單就唔郁） */
   load(){return DL.list().then(async xs=>{DL.have={};const raw=localStorage.getItem("iceland-fm"),fm=DL.fm();for(const x of (xs||[])){if(raw&&!fm[x.k]){try{await DL.del(x.k)}catch(e){}continue}DL.have[x.k]={size:x.size,mt:x.mt,at:x.at,mime:x.mime,n:x.n}}DL.paint()}).catch(e=>ERR("本機文件讀取",e))},
-  used:()=>Object.values(DL.have).reduce((a,h)=>a+(h.size||0),0),
   /* 同一個檔（例如去程回程同一張電子機票）：名、大小、修改時間、類型都一樣就當同一個，唔使再下載 */
   sig:x=>x&&x.size&&x.mt?[x.n,x.size,x.mt,x.mime].join("|"):"",
-  async rm(k){try{await DL.del(k)}catch(e){ERR("本機文件刪除",e)}delete DL.have[k];delete DL.fail[k];DL.paint()},
   rmAll(){if(!confirm("清除呢部機所有已下載嘅文件？之後要有網絡先可以再下載。"))return;docClear();DL.db=null;DL.have={};DL.fail={};DL.paint()},
   sz:n=>n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB",
   dt:s=>{try{const d=new Date(s);return (d.getMonth()+1)+"/"+d.getDate()}catch(e){return ""}},
@@ -2778,23 +2776,21 @@ const DL={busy:new Set(),fail:{},have:{},msg:{},prog:"",
     f.innerHTML=`<div class="dtop"><b>${DOCX.esc(o.n||"文件")}</b><button type="button" class="docx" aria-label="關閉">×</button></div><iframe title="${DOCX.esc(o.n||"文件")}" src="${u}"></iframe>`;
     f.querySelector(".docx").onclick=()=>f.close();f.addEventListener("close",()=>{URL.revokeObjectURL(u);f.remove()});document.body.appendChild(f);f.showModal()},
   /* 喺文件彈出框加本機狀態 */
-  deco(ids){const dl=$("docDlg");if(!dl||!dl.open)return;dl.dataset.dlids=ids.join(",");const E=DOCX.esc,fm=DL.fm();
-    dl.querySelectorAll(".dlbox").forEach(n=>n.remove());
+  /* 文件彈出框：頂部一行「本機文件 已下載 x／y」；每個文件掣旁邊只喺未下載、下載中、有新版或者失敗時先顯示細字狀態 */
+  deco(ids){const dl=$("docDlg");if(!dl||!dl.open)return;dl.dataset.dlids=ids.join(",");const E=DOCX.esc;
+    dl.querySelectorAll(".dlbox,.dlst").forEach(n=>n.remove());
     const ks=DL.keys(),done=ks.filter(k=>DL.have[k]).length;
-    const used=DL.used();
-    dl.querySelector(".dtop").insertAdjacentHTML("afterend",`<section class="dsec dlbox"><dl class="ddl"><div><dt>本機文件</dt><dd>已下載 ${done}／${ks.length}${used?"・"+DL.sz(used):""}${DL.prog?"・下載中 "+DL.prog:""} <button type="button" class="dcp" data-dlall="1"${DL.running?" disabled":""}>全部下載</button>${used?` <button type="button" class="dcp" data-dlrmall="1">清除全部</button>`:""}</dd></div><div><dt>手機空間</dt><dd class="dlspace">—</dd></div></dl></section>`);
-    try{navigator.storage.estimate().then(e=>{const n=dl.querySelector(".dlspace");if(n&&e&&e.quota)n.textContent="可用約 "+DL.sz(Math.max(0,e.quota-(e.usage||0)))}).catch(()=>{})}catch(e){}
-    DOCX.all().filter(x=>ids.includes(x.id)).forEach((x,xi)=>{const sec=dl.querySelectorAll("section.dsec:not(.dlbox)")[xi];if(!sec||!(x.files||[]).length)return;
-      /* 每個檔一行狀態；撳上面嘅文件掣就開（未下載會先下載）；呢度只放「更新」（有新版）同「刪除」 */
-      const rows=x.files.map(([n],i)=>{const k=x.id+":"+i,[s]=DL.st(k),bz=DL.busy.has(k);return `<div><dt>${E(n)}</dt><dd data-dlrow="${E(k)}">${E(s)}${s==="有新版"&&!bz?` <button type="button" class="dcp" data-dlget="${E(k)}">更新</button>`:""}${DL.have[k]&&!bz?` <button type="button" class="dcp" data-dlrm="${E(k)}">刪除</button>`:""}</dd></div>`}).join("");
-      if(rows)sec.insertAdjacentHTML("beforeend",`<dl class="ddl dlbox">${rows}</dl>`)})},
+    dl.querySelector(".dtop").insertAdjacentHTML("afterend",`<section class="dsec dlbox"><dl class="ddl"><div><dt>本機文件</dt><dd>已下載 ${done}／${ks.length}${DL.prog?"・下載中 "+DL.prog:""}${done<ks.length||DL.running?` <button type="button" class="dcp" data-dlall="1"${DL.running?" disabled":""}>全部下載</button>`:""}${done?` <button type="button" class="dcp" data-dlrmall="1">清除全部</button>`:""}</dd></div></dl></section>`);
+    dl.querySelectorAll("[data-dlk]").forEach(b=>{const k=b.dataset.dlk,[s]=DL.st(k);if(/^已下載/.test(s))return;b.insertAdjacentHTML("afterend",`<small class="dmiss dlst" data-dlrow="${E(k)}">${E(s)}</small>`)})},
   paint(){const dl=$("docDlg");if(dl&&dl.open&&dl.dataset.dlids)DL.deco(dl.dataset.dlids.split(","))}};
 if(DL.on){DL.load();
   DOCX.open=(f=>function(ids){f.apply(this,arguments);try{DL.deco(ids)}catch(e){ERR("本機文件狀態",e)}})(DOCX.open);
-  document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-dlget],[data-dlall],[data-dlrm],[data-dlrmall],[data-dlk]");if(!t||!t.closest("#docDlg"))return;e.stopPropagation();
-    /* 文件掣：本機有就開；冇就（有網絡）先下載再開；離線就提示 */
-    if(t.dataset.dlk){const k=t.dataset.dlk;if(DL.have[k])return DL.view(k);if(navigator.onLine===false){DL.msg[k]="未下載，需要網絡";return DL.paint()}await DL.fetch1(k);if(DL.have[k])DL.view(k);return}
-    if(t.dataset.dlget)DL.fetch1(t.dataset.dlget);else if(t.dataset.dlrm)DL.rm(t.dataset.dlrm);else if(t.dataset.dlrmall)DL.rmAll();else DL.all()},true)}
+  document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-dlall],[data-dlrmall],[data-dlk]");if(!t||!t.closest("#docDlg"))return;e.stopPropagation();
+    /* 文件掣：已下載就開本機（有新版而有網絡就先更新，更新唔到照開舊版）；未下載就先下載再開；離線就提示 */
+    if(t.dataset.dlk){const k=t.dataset.dlk,on=navigator.onLine!==false;
+      if(DL.have[k]){const f=DL.fm()[k];if(on&&f&&f.mt&&DL.have[k].mt&&f.mt>DL.have[k].mt)await DL.fetch1(k);return DL.view(k)}
+      if(!on){DL.msg[k]="未下載，需要網絡";return DL.paint()}await DL.fetch1(k);if(DL.have[k])DL.view(k);return}
+    if(t.dataset.dlrmall)DL.rmAll();else DL.all()},true)}
 /* 冰島日期（Atlantic/Reykjavik）→ 當日 00:00 UTC 毫秒 */
 const isDay=t=>{try{return Date.parse(new Intl.DateTimeFormat("en-CA",{timeZone:"Atlantic/Reykjavik",year:"numeric",month:"2-digit",day:"2-digit"}).format(t))}catch(e){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}};
 /* 冰島時間（上午 04:55:00），每秒更新 */
