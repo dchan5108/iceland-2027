@@ -2667,7 +2667,7 @@ const DOCX={
       ${(x.qr||[]).length?`<div class="dqr">${x.qr.map(s=>`<img src="${s}" alt="QR code">`).join("")}<small>按 QR code 放大；掃描前將手機光度較到最光</small></div>`:""}
       ${(x.img||[]).map(s=>`<img class="dimg" src="${s}" alt="">`).join("")}
       ${x.email?`<details class="dem"><summary>原本 email</summary><div>${E(x.email).replace(/\n/g,"<br>")}</div></details>`:""}
-      ${(x.files||[]).length?`<div class="dfiles">${x.files.filter(([,u])=>/^https:\/\/drive\.google\.com\//.test(u)).map(([n,u])=>`<a class="dfile" href="${E(u)}" target="_blank" rel="noopener">📄 ${E(n)}</a>`).join("")}</div><small class="dfhint">文件在 Google Drive，要用你們的 Google 帳戶登入才看到；出發前在 Drive app 設為「離線可用」，沒有訊號都打得開。</small>`:""}
+      ${(x.files||[]).length?`<div class="dfiles">${x.files.map(([n],i)=>`<button type="button" class="dfile" data-dlk="${E(x.id+":"+i)}">📄 ${E(n)}</button>`).join("")}</div>`:""}
       ${x.link?`<a class="dlink" href="${E(x.link)}" target="_blank" rel="noopener">打開預訂網頁</a>`:""}
       ${!(x.qr||[]).length&&!(x.img||[]).length&&!x.email&&!(x.files||[]).length?`<p class="dmissp">未有確認 email／QR code：訂好之後交給 Claude 加入。</p>`:""}</section>`;
     dl.innerHTML=`<div class="dtop"><b>預訂文件</b><button type="button" class="docx" aria-label="關閉">×</button></div>${xs.map(one).join("")}`;try{dl.showModal()}catch(e){dl.setAttribute("open","")}},
@@ -2727,10 +2727,10 @@ DOCX.prep=()=>{const box=$("prep-docs");if(!box)return;try{DOCX.taskMark()}catch
   box.querySelector("details").addEventListener("toggle",e=>{DOCX.popen=e.target.open});
   box.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{DOCX.mode=b.dataset.dm;DOCX.prep()})};
 renderPrep=(f=>function(){const r=f.apply(this,arguments);try{DOCX.prep()}catch(e){ERR("後處理 DOCX.prep",e)}return r})(renderPrep);
-/* ===== 私人文件本機化：階段 3 下載、儲存、狀態（只限 owner；網址帶過 #docdl 先開啟，#docdl-off 關閉；階段 5 先全面開放） =====
+/* ===== 私人文件本機化：下載、儲存、狀態（有文件權限嘅人都有；文件只喺網站內開，唔再經 Google Drive） =====
    檔案經 Apps Script gfile 傳回（base64），存入 IndexedDB「iceland-docs」，唔放 Service Worker 快取。key＝「文件id:序號」。 */
 const DL={busy:new Set(),fail:{},have:{},msg:{},prog:"",
-  on:(()=>{try{if(location.hash==="#docdl")localStorage.setItem("iceland-docdl","1");if(location.hash==="#docdl-off")localStorage.removeItem("iceland-docdl");return OWNER&&localStorage.getItem("iceland-docdl")==="1"}catch(e){return false}})(),
+  on:(()=>{try{localStorage.removeItem("iceland-docdl");return !!localStorage.getItem("iceland-gsk")&&DOCX.all().some(x=>(x.files||[]).length)}catch(e){return false}})(),
   fm:()=>{try{return JSON.parse(localStorage.getItem("iceland-fm")||"{}")||{}}catch(e){return {}}},
   db:null,
   open(){return DL.db||(DL.db=new Promise((ok,no)=>{const q=indexedDB.open("iceland-docs",1);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains("files"))d.createObjectStore("files",{keyPath:"k"});if(!d.objectStoreNames.contains("meta"))d.createObjectStore("meta")};q.onsuccess=()=>{const d=q.result;d.onversionchange=()=>{d.close();DL.db=null};ok(d)};q.onerror=()=>no(q.error)}))},
@@ -2773,10 +2773,9 @@ const DL={busy:new Set(),fail:{},have:{},msg:{},prog:"",
   /* 全部下載：逐個依次，唔會同時發出；只下載未下載、有新版或者失敗嘅 */
   async all(){if(DL.running)return;DL.running=1;try{const ks=DL.keys().filter(k=>{const t=DL.st(k)[1];return t==="下載"||t==="更新"&&DL.st(k)[0]==="有新版"||t==="重試"});
     for(let i=0;i<ks.length;i++){DL.prog=(i+1)+"/"+ks.length;await DL.fetch1(ks[i])}}finally{DL.running=0;DL.prog="";DL.paint()}},
-  /* 開啟本機檔案：網站內全螢幕（階段 1 揀咗 A） */
-  async view(k){let o;try{o=await DL.get(k)}catch(e){ERR("本機文件開啟",e)}if(!o||!o.blob)return;const u=URL.createObjectURL(o.blob),f=document.createElement("dialog");f.className="docdlg";
-    f.style.cssText="box-sizing:border-box;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0 !important;border-radius:0 !important;background:var(--card) !important;display:flex;flex-direction:column";
-    f.innerHTML=`<div class="dtop"><b>${DOCX.esc(o.n||"文件")}</b><button type="button" class="docx" aria-label="關閉">×</button></div><iframe title="${DOCX.esc(o.n||"文件")}" src="${u}" style="flex:1;width:100%;border:0"></iframe>`;
+  /* 開啟本機檔案：網站內全螢幕 */
+  async view(k){let o;try{o=await DL.get(k)}catch(e){ERR("本機文件開啟",e)}if(!o||!o.blob)return;const u=URL.createObjectURL(o.blob),f=document.createElement("dialog");f.className="docview";
+    f.innerHTML=`<div class="dtop"><b>${DOCX.esc(o.n||"文件")}</b><button type="button" class="docx" aria-label="關閉">×</button></div><iframe title="${DOCX.esc(o.n||"文件")}" src="${u}"></iframe>`;
     f.querySelector(".docx").onclick=()=>f.close();f.addEventListener("close",()=>{URL.revokeObjectURL(u);f.remove()});document.body.appendChild(f);f.showModal()},
   /* 喺文件彈出框加本機狀態 */
   deco(ids){const dl=$("docDlg");if(!dl||!dl.open)return;dl.dataset.dlids=ids.join(",");const E=DOCX.esc,fm=DL.fm();
@@ -2786,18 +2785,16 @@ const DL={busy:new Set(),fail:{},have:{},msg:{},prog:"",
     dl.querySelector(".dtop").insertAdjacentHTML("afterend",`<section class="dsec dlbox"><dl class="ddl"><div><dt>本機文件</dt><dd>已下載 ${done}／${ks.length}${used?"・"+DL.sz(used):""}${DL.prog?"・下載中 "+DL.prog:""} <button type="button" class="dcp" data-dlall="1"${DL.running?" disabled":""}>全部下載</button>${used?` <button type="button" class="dcp" data-dlrmall="1">清除全部</button>`:""}</dd></div><div><dt>手機空間</dt><dd class="dlspace">—</dd></div></dl></section>`);
     try{navigator.storage.estimate().then(e=>{const n=dl.querySelector(".dlspace");if(n&&e&&e.quota)n.textContent="可用約 "+DL.sz(Math.max(0,e.quota-(e.usage||0)))}).catch(()=>{})}catch(e){}
     DOCX.all().filter(x=>ids.includes(x.id)).forEach((x,xi)=>{const sec=dl.querySelectorAll("section.dsec:not(.dlbox)")[xi];if(!sec||!(x.files||[]).length)return;
-      /* Drive 連結掣：記低對應 key，撳嗰陣優先開本機 */
-      const as=[...sec.querySelectorAll("a.dfile")];x.files.map((f,i)=>[f,i]).filter(([f])=>/^https:\/\/drive\.google\.com\//.test(f[1])).forEach(([,i],j)=>{if(as[j])as[j].dataset.dlk=x.id+":"+i});
-      const hint=sec.querySelector(".dfhint");if(hint)hint.textContent="已下載嘅文件喺網站內開，冇網絡都睇到；未下載就要有網絡，經 Google Drive 開。";
-      const rows=x.files.map(([n],i)=>{const k=x.id+":"+i;if(!fm[k])return "";const [s,b]=DL.st(k);return `<div><dt>${E(n)}</dt><dd>${E(s)}${DL.have[k]?` <button type="button" class="dcp" data-dlview="${E(k)}">開啟</button>`:""}${b?` <button type="button" class="dcp" data-dlget="${E(k)}"${DL.busy.has(k)?" disabled":""}>${b}</button>`:""}${DL.have[k]&&!DL.busy.has(k)?` <button type="button" class="dcp" data-dlrm="${E(k)}">刪除</button>`:""}</dd></div>`}).join("");
+      /* 每個檔一行狀態；撳上面嘅文件掣就開（未下載會先下載）；呢度只放「更新」（有新版）同「刪除」 */
+      const rows=x.files.map(([n],i)=>{const k=x.id+":"+i,[s]=DL.st(k),bz=DL.busy.has(k);return `<div><dt>${E(n)}</dt><dd data-dlrow="${E(k)}">${E(s)}${s==="有新版"&&!bz?` <button type="button" class="dcp" data-dlget="${E(k)}">更新</button>`:""}${DL.have[k]&&!bz?` <button type="button" class="dcp" data-dlrm="${E(k)}">刪除</button>`:""}</dd></div>`}).join("");
       if(rows)sec.insertAdjacentHTML("beforeend",`<dl class="ddl dlbox">${rows}</dl>`)})},
   paint(){const dl=$("docDlg");if(dl&&dl.open&&dl.dataset.dlids)DL.deco(dl.dataset.dlids.split(","))}};
 if(DL.on){DL.load();
   DOCX.open=(f=>function(ids){f.apply(this,arguments);try{DL.deco(ids)}catch(e){ERR("本機文件狀態",e)}})(DOCX.open);
-  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-dlget],[data-dlall],[data-dlview],[data-dlrm],[data-dlrmall],a[data-dlk]");if(!t||!t.closest("#docDlg"))return;e.stopPropagation();
-    /* 開啟次序：本機有就開本機 → 冇就有網絡時開 Drive → 再唔得就提示 */
-    if(t.dataset.dlk){const k=t.dataset.dlk;if(DL.have[k]){e.preventDefault();DL.view(k)}else if(navigator.onLine===false){e.preventDefault();DL.msg[k]="未下載，需要網絡";DL.paint()}return}
-    if(t.dataset.dlget)DL.fetch1(t.dataset.dlget);else if(t.dataset.dlview)DL.view(t.dataset.dlview);else if(t.dataset.dlrm)DL.rm(t.dataset.dlrm);else if(t.dataset.dlrmall)DL.rmAll();else DL.all()},true)}
+  document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-dlget],[data-dlall],[data-dlrm],[data-dlrmall],[data-dlk]");if(!t||!t.closest("#docDlg"))return;e.stopPropagation();
+    /* 文件掣：本機有就開；冇就（有網絡）先下載再開；離線就提示 */
+    if(t.dataset.dlk){const k=t.dataset.dlk;if(DL.have[k])return DL.view(k);if(navigator.onLine===false){DL.msg[k]="未下載，需要網絡";return DL.paint()}await DL.fetch1(k);if(DL.have[k])DL.view(k);return}
+    if(t.dataset.dlget)DL.fetch1(t.dataset.dlget);else if(t.dataset.dlrm)DL.rm(t.dataset.dlrm);else if(t.dataset.dlrmall)DL.rmAll();else DL.all()},true)}
 /* 冰島日期（Atlantic/Reykjavik）→ 當日 00:00 UTC 毫秒 */
 const isDay=t=>{try{return Date.parse(new Intl.DateTimeFormat("en-CA",{timeZone:"Atlantic/Reykjavik",year:"numeric",month:"2-digit",day:"2-digit"}).format(t))}catch(e){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}};
 /* 冰島時間（上午 04:55:00），每秒更新 */
@@ -3124,24 +3121,3 @@ try{if(window.LANDING&&!AUTHED&&!document.getElementById("landing")){
   LANDING.show(o)}}catch(e){}
 }
 privUnlock().then(()=>__load(__start),()=>__load(__start));
-/* 私人文件本機化：階段 1 閱讀方式原型（只限網址帶 #docdl；用即場產生嘅 3 頁假 PDF，冇任何私人文件；階段 5 會移除） */
-(()=>{if(location.hash!=="#docdl")return;
-  const pdf=()=>{const o=[],kids=[];o[1]="<< /Type /Catalog /Pages 2 0 R >>";o[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
-    for(let i=1;i<=3;i++){const c=4+(i-1)*2,p=c+1,tx=[`BT /F1 28 Tf 60 760 Td (ICELAND 2027 TEST PDF) Tj ET`,`BT /F1 40 Tf 60 680 Td (Page ${i} / 3) Tj ET`];
-      for(let y=600;y>80;y-=14)tx.push(`BT /F1 7 Tf 60 ${y} Td (Small text for zoom test - page ${i} - line ${(600-y)/14+1} - The quick brown fox jumps over the lazy dog.) Tj ET`);
-      const s=tx.join("\n");o[c]=`<< /Length ${s.length} >>\nstream\n${s}\nendstream`;o[p]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${c} 0 R >>`;kids.push(p+" 0 R")}
-    o[2]=`<< /Type /Pages /Kids [${kids.join(" ")}] /Count 3 >>`;let out="%PDF-1.4\n";const off=[];
-    for(let i=1;i<o.length;i++){off[i]=out.length;out+=`${i} 0 obj\n${o[i]}\nendobj\n`}
-    const x=out.length;out+=`xref\n0 ${o.length}\n0000000000 65535 f \n`+off.slice(1).map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${o.length} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
-    return new Blob([out],{type:"application/pdf"})};
-  const url=()=>URL.createObjectURL(pdf()),later=u=>setTimeout(()=>URL.revokeObjectURL(u),60000);
-  const open=()=>{let dl=document.getElementById("docdlTest");if(!dl){dl=document.createElement("dialog");dl.id="docdlTest";dl.className="docdlg";document.body.appendChild(dl)}
-    dl.innerHTML=`<div class="dtop"><b>文件閱讀測試</b><button type="button" class="docx" aria-label="關閉">×</button></div><section class="dsec"><p>用一個 3 頁假 PDF 試三種開法（唔涉及私人文件）。每種都試：三頁都睇到、可以放大、有關閉／返回、返回後留喺呢度；再開飛行模式重試。</p><div class="dfiles"><button type="button" class="dfile" data-dl="a">A. 網站內全螢幕</button><button type="button" class="dfile" data-dl="b">B. 快速查看</button><button type="button" class="dfile" data-dl="c">C. 新分頁</button></div></section>`;
-    dl.onclick=e=>{if(e.target===dl||e.target.closest(".docx")){dl.close();return}const b=e.target.closest("[data-dl]");if(!b)return;const m=b.dataset.dl,u=url();
-      if(m==="a"){const f=document.createElement("dialog");f.className="docdlg";f.style.cssText="box-sizing:border-box;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0 !important;border-radius:0 !important;background:var(--card) !important;display:flex;flex-direction:column";
-        f.innerHTML=`<div class="dtop"><b>A. 網站內全螢幕</b><button type="button" class="docx" aria-label="關閉">×</button></div><iframe title="測試 PDF" src="${u}" style="flex:1;width:100%;border:0"></iframe>`;
-        f.querySelector(".docx").onclick=()=>f.close();f.addEventListener("close",()=>{URL.revokeObjectURL(u);f.remove()});document.body.appendChild(f);f.showModal()}
-      else if(m==="b"){const a=document.createElement("a");a.href=u;a.download="iceland-test.pdf";document.body.appendChild(a);a.click();a.remove();later(u)}
-      else{window.open(u,"_blank");later(u)}};
-    try{dl.showModal()}catch(e){dl.setAttribute("open","")}};
-  setTimeout(open,800)})();
