@@ -3051,3 +3051,24 @@ try{if(window.LANDING&&!AUTHED&&!document.getElementById("landing")){
   LANDING.show(o)}}catch(e){}
 }
 privUnlock().then(()=>__load(__start),()=>__load(__start));
+/* 私人文件本機化：階段 1 閱讀方式原型（只限網址帶 #docdl；用即場產生嘅 3 頁假 PDF，冇任何私人文件；階段 5 會移除） */
+(()=>{if(location.hash!=="#docdl")return;
+  const pdf=()=>{const o=[],kids=[];o[1]="<< /Type /Catalog /Pages 2 0 R >>";o[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+    for(let i=1;i<=3;i++){const c=4+(i-1)*2,p=c+1,tx=[`BT /F1 28 Tf 60 760 Td (ICELAND 2027 TEST PDF) Tj ET`,`BT /F1 40 Tf 60 680 Td (Page ${i} / 3) Tj ET`];
+      for(let y=600;y>80;y-=14)tx.push(`BT /F1 7 Tf 60 ${y} Td (Small text for zoom test - page ${i} - line ${(600-y)/14+1} - The quick brown fox jumps over the lazy dog.) Tj ET`);
+      const s=tx.join("\n");o[c]=`<< /Length ${s.length} >>\nstream\n${s}\nendstream`;o[p]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${c} 0 R >>`;kids.push(p+" 0 R")}
+    o[2]=`<< /Type /Pages /Kids [${kids.join(" ")}] /Count 3 >>`;let out="%PDF-1.4\n";const off=[];
+    for(let i=1;i<o.length;i++){off[i]=out.length;out+=`${i} 0 obj\n${o[i]}\nendobj\n`}
+    const x=out.length;out+=`xref\n0 ${o.length}\n0000000000 65535 f \n`+off.slice(1).map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${o.length} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+    return new Blob([out],{type:"application/pdf"})};
+  const url=()=>URL.createObjectURL(pdf()),later=u=>setTimeout(()=>URL.revokeObjectURL(u),60000);
+  const open=()=>{let dl=document.getElementById("docdlTest");if(!dl){dl=document.createElement("dialog");dl.id="docdlTest";dl.className="docdlg";document.body.appendChild(dl)}
+    dl.innerHTML=`<div class="dtop"><b>文件閱讀測試</b><button type="button" class="docx" aria-label="關閉">×</button></div><section class="dsec"><p>用一個 3 頁假 PDF 試三種開法（唔涉及私人文件）。每種都試：三頁都睇到、可以放大、有關閉／返回、返回後留喺呢度；再開飛行模式重試。</p><div class="dfiles"><button type="button" class="dfile" data-dl="a">A. 網站內全螢幕</button><button type="button" class="dfile" data-dl="b">B. 快速查看</button><button type="button" class="dfile" data-dl="c">C. 新分頁</button></div></section>`;
+    dl.onclick=e=>{if(e.target===dl||e.target.closest(".docx")){dl.close();return}const b=e.target.closest("[data-dl]");if(!b)return;const m=b.dataset.dl,u=url();
+      if(m==="a"){const f=document.createElement("dialog");f.className="docdlg";f.style.cssText="box-sizing:border-box;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0 !important;border-radius:0 !important;background:var(--card) !important;display:flex;flex-direction:column";
+        f.innerHTML=`<div class="dtop"><b>A. 網站內全螢幕</b><button type="button" class="docx" aria-label="關閉">×</button></div><iframe title="測試 PDF" src="${u}" style="flex:1;width:100%;border:0"></iframe>`;
+        f.querySelector(".docx").onclick=()=>f.close();f.addEventListener("close",()=>{URL.revokeObjectURL(u);f.remove()});document.body.appendChild(f);f.showModal()}
+      else if(m==="b"){const a=document.createElement("a");a.href=u;a.download="iceland-test.pdf";document.body.appendChild(a);a.click();a.remove();later(u)}
+      else{window.open(u,"_blank");later(u)}};
+    try{dl.showModal()}catch(e){dl.setAttribute("open","")}};
+  setTimeout(open,800)})();
