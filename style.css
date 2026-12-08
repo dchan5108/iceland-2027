@@ -2456,7 +2456,7 @@ article.day>h3 .optbtn span{display:none}
 .sched.rich .a .depgo.depline .cnic{display:inline-block;height:14px;vertical-align:-2px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:1.8}
 .sched.rich .a .depgo.depline .drvpill{position:absolute;right:-22px;top:50%;transform:translateY(-50%)}
 .sched.rich .t .tend{display:block;font-size:11px;margin-top:1px;white-space:nowrap}
-.docdlg .dfiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.docdlg .dfiles{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px}
 .docdlg .dfile{text-decoration:none;display:inline-block;border:0;background:var(--route);color:#fff;font:inherit;font-size:14px;font-weight:700;border-radius:12px;padding:10px 14px;cursor:pointer}
 .logindlg .lgg{display:flex;justify-content:center;min-height:44px;margin:6px 0 2px}
 /* 所有導航按鈕統一：同一個箭嘴圖示（和右下角「導航」一樣）、同一款小按鈕 */
