@@ -11,7 +11,6 @@
 - 每項工作開獨立 branch，每項修改獨立 commit，完成後 push。
 - 未經用戶手機驗收及批准，不得 merge，不得開始下一批次或階段。
 - merge 後確認 GitHub Pages 及 Cloudflare 部署成功。
-- 重要節點更新進度文件「改善清單進度」（現存於 claude.ai Project，不在 repo；如讀不到，請向用戶索取）。
 - 不擅自 merge、deploy、force push、刪除 branch 或更改 repository visibility。
 - 修改前先檢查 branch、working tree 及現有 checkpoint，不覆蓋用戶未提交的工作。
 - 發現其他問題只報告及建議，不自行修正。
