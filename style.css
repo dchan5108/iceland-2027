@@ -464,7 +464,6 @@ details.more p{margin:6px 0 0;max-width:80ch}
 .cfcopy{margin-left:auto}
 .cfbar{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12px;color:var(--muted);margin-top:8px}
 .cfc{color:var(--ok);font-weight:500}
-.ver{font-size:11px;color:var(--muted);white-space:nowrap;margin-left:4px}
 .spots.rec{position:relative}
 .recpick{display:inline-flex;align-items:center;gap:4px;float:right;margin:8px 0 0 8px;font-size:12px;font-weight:600;color:var(--ok);cursor:pointer}
 .recpick input{width:18px;height:18px;accent-color:var(--ok)}
@@ -875,7 +874,6 @@ body{line-height:1.6;-webkit-font-smoothing:antialiased}
 .hero:not(.compact) h1{color:var(--fg);font-size:clamp(1.7rem,4.2vw,2.4rem);letter-spacing:.02em}
 .hero:not(.compact) .vbadge{background:rgba(255,255,255,.75);border:1px solid var(--line)}
 .hero:not(.compact) .sub.meta{margin-bottom:0}
-.hero:not(.compact) .ver{color:var(--muted)}
 .hero:not(.compact) .tools>summary{background:rgba(255,255,255,.8);color:var(--fg);border-color:var(--line)}
 .hero.compact{background:none;color:var(--fg);padding:6px 0 4px}
 .privwarn{margin:6px 0 0;font-size:13px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:4px 10px;display:inline-block}
@@ -1365,7 +1363,6 @@ html,body{overflow-x:hidden}
 .sched .gpin{justify-content:center}
 .sched .gpin svg{fill:none;stroke:currentColor;stroke-width:2}
 .sched .gml a{font-weight:600;text-decoration:none}
-.hero .ver{display:block;margin:3px 0 0;white-space:normal}
 /* 每日卡按鈕：同一高度、圓角、字級 */
 .dsum2 .dact{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 @media (max-width:560px){
@@ -1862,7 +1859,7 @@ html,body{overflow-x:clip!important;overflow-y:visible!important}
 /* ===== 29. 手機地圖：精簡（不擠） ===== */
 
   
-.srow .mvseg,.mback,html[data-page="trip"] .hero:not(.compact) .sub.meta,html[data-page="trip"] .hero .ver,html[data-page="trip"] .hero .loginbtn{display:none!important}
+.srow .mvseg,.mback,html[data-page="trip"] .hero:not(.compact) .sub.meta,html[data-page="trip"] .hero .loginbtn{display:none!important}
 #view-trip:not(.nomap) .mapcol{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:5;background:var(--bg);margin:0 -2px}
 #view-trip.nomap .mapcol{display:none!important}
 #view-trip .mapcol .mapbox svg#map{min-height:0!important}
