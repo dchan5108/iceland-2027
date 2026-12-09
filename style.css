@@ -1608,10 +1608,8 @@ html.spon{overflow:hidden}
 .sptop .stx b{font-size:17px;font-weight:600}
 .sacts{display:flex;gap:8px;padding:0 12px 12px}
 .sact{flex:1;text-align:center;padding:8px 0;border:0;border-radius:9px;background:var(--fill);color:var(--route);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
-.sphint,.spnone{padding:18px 4px;color:var(--muted);font-size:14px}
+.spnone{padding:18px 4px;color:var(--muted);font-size:14px}
 .spnone b{color:var(--fg);font-size:16px}
-.spsug{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.spsug button{border:0;background:var(--fill);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.spot{background:var(--bg)}}
 @media (prefers-reduced-transparency:reduce){.spot{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (min-width:820px){
@@ -1651,8 +1649,7 @@ html.spon{overflow:hidden}
 dialog:where(:not(.docview)){border:0!important;border-radius:12px!important;background:var(--thick)!important;-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);box-shadow:0 20px 60px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.06)!important;color:var(--fg);padding:20px!important;max-width:min(92vw,520px)}
 dialog h3{font-size:18px;font-weight:700;margin:0 0 8px}
 /* 表單：iOS 填色欄位，16px 防止 iPhone 自動放大 */
-input[type=text],input[type=password],input[type=number],input[type=search],input[type=url],input[type=tel],input:not([type]),textarea,select{font-size:16px!important;background:var(--fill)!important;color:var(--fg)!important;border:0!important;border-radius:12px!important;padding:10px 12px!important;box-shadow:none!important;min-height:42px;box-sizing:border-box;font-family:inherit}
-#spq{background:none!important;min-height:0;padding:6px 0!important}
+input[type=text],input[type=password],input[type=number],input[type=search]:not(#spq),input[type=url],input[type=tel],input:not([type]),textarea,select{font-size:16px!important;background:var(--fill)!important;color:var(--fg)!important;border:0!important;border-radius:12px!important;padding:10px 12px!important;box-shadow:none!important;min-height:42px;box-sizing:border-box;font-family:inherit}
 input[type=text]:focus,input[type=password]:focus,input:not([type]):focus,textarea:focus,select:focus{outline:2px solid var(--route);outline-offset:0}
 input[type=checkbox]{accent-color:var(--route);width:20px;height:20px}
 dialog .btn,dialog button:not(.mini):not(.ieb){min-height:42px;border-radius:12px!important}

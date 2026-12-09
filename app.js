@@ -2511,7 +2511,7 @@ const sNav=e=>{const a=e.act;if(e.cat==="spot")return TODAY.navUrl(a.k);if(e.cat
 const sTop=(e,i)=>{const nav=sNav(e),day=(e.cat==="spot"||e.cat==="dine")&&e.act.d!=null,acts=(nav?`<a class="sact" href="${escA(nav)}" target="_blank" rel="noopener">導航</a>`:"")+(day?`<button type="button" class="sact" data-sday="${e.act.d}">去行程</button>`:"");
   return `<section><h4>最佳結果</h4><div class="sptop"><ul class="sgrp">${sRow(e,i)}</ul>${acts?`<div class="sacts">${acts}</div>`:""}</div></section>`};
 function sOpen(){let o=$("spot");if(!o){o=document.createElement("div");o.id="spot";o.className="spot";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","搜尋");
-  o.innerHTML=`<div class="spp"><div class="spbar"><svg class="spi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="spq" type="search" placeholder="搜尋景點、日子、住宿、餐廳或關鍵字" aria-label="搜尋" autocomplete="off" enterkeyhint="search"><button type="button" class="spclr" aria-label="清除文字" hidden>×</button><button type="button" class="spx">取消</button></div><div class="spres" id="spres" role="listbox" aria-label="搜尋結果"></div></div>`;
+  o.innerHTML=`<div class="spp"><div class="spbar"><svg class="spi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="spq" type="search" placeholder="搜尋景點、日子、住宿、餐廳" aria-label="搜尋" autocomplete="off" enterkeyhint="search"><button type="button" class="spclr" aria-label="清除文字" hidden>×</button><button type="button" class="spx">取消</button></div><div class="spres" id="spres" role="listbox" aria-label="搜尋結果"></div></div>`;
   document.body.appendChild(o);const q=$("spq");
   q.addEventListener("input",()=>{o.querySelector(".spclr").hidden=!q.value;sRender(q.value)});
   q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!SRES.length)return;SSEL=(SSEL+(e.key==="ArrowDown"?1:-1)+SRES.length)%SRES.length;sMark()}else if(e.key==="Enter"){e.preventDefault();if(SRES[SSEL])sGo(SRES[SSEL])}});
@@ -2529,7 +2529,6 @@ function sRender(v){const box=$("spres");SSEL=0;SRES=[];
     const tl=[];if(td){const i=SRES.push({cat:"day",title:`${dLab(td.d)} · ${td.date||""}`,sub:"今日行程",act:{d:td.d}})-1;tl.push(sRow(SRES[i],i))}
     if(DT||REAL)try{const n=taskAll().filter(t=>t.kind==="bk"&&!/^(done|na)$/.test(tStat(t).s)).length;if(n)tl.push(`<li><button type="button" data-stodo>${sIc("book")}<span class="stx"><b>未預約</b><small>${n} 項</small></span></button></li>`)}catch(e){}
     if(tl.length)out.push(`<section><h4>${td?"今日":"提示"}</h4><ul class="sgrp">${tl.join("")}</ul></section>`);
-    if(!rc.length){const sug=["Dettifoss","D6","潮汐","預約","Höfn","溫泉"];out.push(`<div class="sphint"><p>可以搜景點、地名（中英冰島文都得）、日子（例如 D6、9/17）、住宿、餐廳${(DT||REAL)?"、預訂":""}，或者關鍵字。</p><div class="spsug">${sug.map(x=>`<button type="button" data-sug="${escA(x)}">${escA(x)}</button>`).join("")}</div></div>`)}
     box.innerHTML=out.join("");sMark();return}
   const all=srun(v);
   if(!all.length){box.innerHTML=`<div class="spnone"><b>找不到「${escA(v.trim())}」</b><p>試一下用英文或冰島文地名、日子（D1–D12）或者短一點的關鍵字。</p></div>`;return}
