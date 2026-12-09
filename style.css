@@ -702,12 +702,15 @@ body,button,input,select,textarea,h1,h2,h3,h4,#map text{font-family:var(--sans)}
 .bsec>summary span{margin-left:auto;font-weight:600;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .bsec .bme,.bsec .bpie{box-shadow:none;margin:0;padding:0 16px 14px;max-width:none;background:transparent;border-radius:0}
 .bme{max-width:760px;margin:12px 0;background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:6px 14px 10px}
-.mecat{border-top:1px solid var(--line);padding:6px 0}
+.mecat{padding:12px 0}
+.mecat+.mecat{border-top:.5px solid var(--line)}
 .mecat summary{cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
 .mecat summary span{margin-left:auto;font-variant-numeric:tabular-nums}
 .mecat i{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
-.mecat ul{list-style:none;margin:4px 0 0;padding:0 0 0 18px;font-size:13px;color:var(--muted)}
-.mecat li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.mecat ul{list-style:none;margin:8px 0 0;padding:0 0 0 18px;font-size:13px;color:var(--muted)}
+.mecat li{display:flex;justify-content:space-between;gap:10px;padding:7px 0}
+.mecat li+li{border-top:.5px solid var(--line)}
+.mecat li>span:last-child{flex:0 0 auto;font-variant-numeric:tabular-nums}
 .btable td.muted,.btable .muted{color:var(--muted);font-size:12px}
 .btable input.ind{width:6.5em}
 .gt.flt td{min-width:9em}
@@ -910,7 +913,7 @@ body{line-height:1.6;-webkit-font-smoothing:antialiased}
 #budget .btot b{font-size:1.45rem;letter-spacing:.01em}
 #budget .btot .you{background:linear-gradient(135deg,#3a7690,#2c6178);border-color:transparent;color:#fff}
 #budget .btot .you small{color:#fff;opacity:.85}
-#budget details{border-radius:var(--r-m)}
+#budget details:not(.mecat){border-radius:var(--r-m)}
 /* 9. 分頁列（手機在底部） */
 .bnav button:hover{color:var(--fg)}
 .bnav button[aria-selected="true"] svg{stroke:var(--route)}
@@ -2673,7 +2676,7 @@ article.day>h3 .optbtn span{display:none}
    次級（卡片內的項目／列）：1px 實線邊、無陰影、圓角 12px
    浮動控制（地圖上的切換、黏頂日子條）：保留輕陰影，因為浮在內容上面 */
 #budget .bsec{background:var(--card);padding:var(--pad-card)}
-#budget li{border-radius:12px;border:0;background:var(--bg)}
+#budget .tc-save li{border-radius:12px;border:0;background:var(--bg)}
 #mroute{background:var(--card);box-shadow:0 4px 14px rgba(20,40,58,.10);backdrop-filter:none;padding:14px 16px}
 #budget *:not(.you){box-shadow:none!important}
 .tbtns>button,.tbtns>a.troute{height:40px;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;line-height:1}
