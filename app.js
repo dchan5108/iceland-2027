@@ -855,40 +855,7 @@ const SUNRISE=DATA.SUNRISE;
 const SPF=DATA.SPF;
 const spDetail=k=>{const p=SP[k],pu=parkUrl(k);return `<div class="spd"><div class="spt">${p.t}</div><p>${p.d}${ieB("sp",k,"d",p.d)}</p><dl>${SPF.filter(([f])=>p[f]).map(([f,l])=>`<dt>${l}</dt><dd>${p[f]}${typeof p[f]==="string"?ieB("sp",k,f,p[f]):""}${f==="park"&&pu?` <a class="plink navpill" href="${pu}" target="_blank" rel="noopener">停車場</a>`:""}</dd>`).join("")}${p.w&&p.w.length?`<dt>注意事項</dt><dd><ul>${p.w.map(x=>`<li>${x}</li>`).join("")}</ul></dd>`:""}</dl>${p.map?`<a class="plink" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}" target="_blank" rel="noopener">Google Maps ↗</a>`:""}</div>`};
 
-let TIPS=[
- ["駕駛",[
-  ["租車折扣", "epiciceland.net 列出的租車折扣：Lava 7%（代碼 EPICICELAND，可與 Lava 其他折扣疊加）、Europcar 10%（EPICICELAND）、Isak 4×4 11%（epiciceland）、Geysir 5%（EPICICELAND）；Go、Blue 用網頁連結自動套用。條款以租車公司為準，要出發前再核實。"],
-   ["時間原則","每日出發時間以當日時間表為準，請準時；所有車程要在日落前完成，日落後不開車；晚餐在住處自己煮或去步行可到的餐廳。"],
-  ["頭燈","任何時間都要開車頭燈，日頭都要；取車時確認是否自動開。"],
-  ["測速相機","1 號公路有固定和流動測速相機。超速罰款由約 2 萬到 8 萬多 ISK，租車公司再收約 3,000–6,000 ISK 手續費，可能回國後才扣卡；即時繳交通常有約兩成半折扣。"],
-  ["喝酒","血液酒精上限只是 0.02%，一罐啤酒都可能超標；開車那天一滴都不要喝，換人駕駛。"],
-  ["交通規則","離開道路駕駛違法，罰款很重；一般速限是柏油路 90、碎石路 80、市區 50 公里；單線橋讓先到的車；路上常有羊；不要在路中停車拍照。"],
-  ["加油","東部和北部油站較少，剩半缸就加；很多油站是自助的，要用有 PIN 碼的信用卡。無人油站入油前會先冷結信用卡一筆預授權，幾日後先退回，用額度夠的卡。"],
-  ["兩部車","每部車都要有能開車的人，約好會合點；有些路段沒有電話訊號。"],
-  ["不行碎石路","全程已避開碎石路；跟住每日路線行，不要跟導航抄捷徑，特別是 54 號公路 Skógarströnd、59、715、711、939 Öxi 和所有 F 字頭山路。景點入口有碎石支路的（例如 Ytri Tunga、Hvalnes 燈塔、迪霍拉里上層）會在時間表註明。"],["路況","每日出發前看 umferdin.is。"]]],
- ["停車",[
-  ["繳費方法","很多景點停車場用車牌辨識收費：可以用 Parka 或 EasyPark app，或者現場機器繳費；記得選對停車場名稱。"],
-  ["登記車牌","出發前在 app 登記兩部租車的車牌，兩部車要各自繳費。部分租車公司有自動停車繳費系統，可能要另外啟動，取車時問清楚。"],
-  ["罰款","沒有繳費會收罰款，通常是停車費的三至四倍，會經租車公司扣你信用卡，可能回國後才扣。"],
-  ["收費","南岸主要景點大多約 1,000 ISK 以內；Þingvellir 和 Geysir 約 1,000 ISK；同一日內 Þingvellir 不同停車場通用。"],
-  ["雷克雅維克","市中心路邊分收費區，收費時間按路牌；用同一個 app 繳費。住處最好有免費停車位。"],
-  ["不要亂停","不要停在路邊、草地或者苔蘚上，亦不要擋住單線路和農場閘口。"]]],
- ["廁所",[
-  ["哪裡有","景點停車場、遊客中心、油站（N1、Olís）和餐廳；很多景點之間開整個小時都沒有廁所，見到就去。"],
-  ["收費","很多要收費，約 200–500 ISK，多數可以刷卡，少數只收現金；在油站或餐廳買東西通常可以免費用。"],
-  ["無人油站","Orkan、ÓB 這類無人油站通常沒有廁所。"],
-  ["長車程日子","D3、D5、D6、D9 開車時間長，午餐地點和中途油站一定要去一次；每日卡片的景點詳情有寫每個景點有沒有廁所。"]]],
- ["天氣／溫度",[
-  ["氣溫","9 月中下旬雷克雅維克日間大約 8–11°C、晚上 3–6°C；北部和東部再冷少少；冰川上接近 0°C，風大時體感更冷。"],
-  ["日照","日出大約 06:30–07:10，日落大約 19:20–20:10，越後越早黑。"],
-  ["強風","開車門要抓緊，車門被風吹壞通常不在租車保險範圍內；風速超過約 15 m/s 要小心駕駛。"],
-  ["衣著","洋蔥式穿法，帶防風防水外套、防水褲、防水鞋、帽子和手套。"],
-  ["查天氣","每日出發前看 vedur.is（天氣）和 safetravel.is（警告），天氣會變得很快。"]]],
- ["其他",[
-  ["安全","緊急電話 112；出發前在 safetravel.is 登記行程。"],
-  ["付款","幾乎全部可以刷卡，刷卡時選用 ISK 付款；小費不是必須。"],
-  ["喝水","自來水可以直接喝，自備水壺。"]]]
-];
+let TIPS=DATA.TIPS;
 /* 文字覆寫（DT 版編輯，按項目存；空值 = 原版）：行程備註、注意事項、景點資料 */
 let TXB=null;const txtGet=k=>{try{return JSON.parse(store.get(k)||"null")}catch(e){return null}};
 function applyTxt(){
@@ -2018,14 +1985,14 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.bk;if(!id)return;if(e.target.checked)BKC[id]=1;else delete BKC[id];store.set("iceland-bkc",JSON.stringify(BKC));const li=e.target.closest("li");li.classList.toggle("done",e.target.checked);{const cx=li.querySelector(".bkx:not(.bkact)");if(e.target.checked&&!cx&&!/不接受訂位/.test(li.textContent)){const m=li.querySelector(".bkmore")||li.querySelector(".bkm");m.insertAdjacentHTML("afterend",cxHTML(id))}else if(!e.target.checked&&cx)cx.remove()}const bid=bkBud((li.querySelector(".bkn")||{}).textContent||""),ex=li.querySelector(".bkact");if(bid){if(e.target.checked&&!ex)li.insertAdjacentHTML("beforeend",actHTML(bid));if(!e.target.checked&&ex)ex.remove()}bkProg()});
 /* group booking items by the first day number in their date text; ids stay bk{category}_{row} so old ticks survive */
 const BOOKDT=(PRIV.BOOKDT||["",[]]);
-const BKHIDE=/^(不接受訂位|Vök Baths|GeoSea|Messinn|Settlement Center|Strikið|Vogafjós|Hof 一帶晚餐|旅遊保險|safetravel|再確認|Parka|離線地圖|eSIM|Lava Show|Perlan)/;
+const BKHIDE=DATA.BOOKRULE.hide;
 /* ===== 任務：事項、期限、狀態、連結 =====
    狀態：todo 未訂／未做、done 已訂／已做、recheck 要再確認、na 不用訂。存在 TASK（會同步）；舊的剔格（BKC／PREK）當做「已訂」。
    自動「要再確認」：免費取消期限前 14 日；受天氣影響的活動出發前 7 日（在那段時間再選「已訂」就當確認了）。 */
-const TIMP=/^(租車|9\/\d+ 住宿|.*冰川健行|旅遊保險|駕駛執照|離線地圖)/,TWX=/獨木舟|冰川健行|賞鯨|冰浮|騎馬|浮潛/;
-const PREDUE={"旅遊保險":"asap","駕駛執照":"2027-07-31","8 月尾再確認":"2027-08-31"},PREDEF="2027-08-29";
+const TIMP=DATA.BOOKRULE.imp,TWX=DATA.BOOKRULE.wx;
+const PREDUE=DATA.BOOKRULE.due,PREDEF=DATA.BOOKRULE.dueDef;
 /* 徒步團免費取消期限：按名稱搵返嗰行（BOOKDT 行數會變） */
-const CANCDEF=()=>{if(!DT)return {};const i=(BOOKDT[1]||[]).findIndex(r=>/Laugavegur/.test(r[0]));return i>=0?{[`bk${BOOK.length}_${i}`]:"2027-08-23"}:{}};
+const CANCDEF=()=>{if(!DT)return {};const o={};DATA.BOOKRULE.cancelDT.forEach(([re,d])=>{const i=(BOOKDT[1]||[]).findIndex(r=>re.test(r[0]));if(i>=0)o[`bk${BOOK.length}_${i}`]=d});return o};
 /* 已揀／已訂住宿：用官方網站（只限現有資料已有嘅網址）；冇就留空，唔再自動跳去 Airbnb 搜尋 */
 /* D&T 自己嘅住宿：同一間（名一樣）喺「Dorcas & Tebe 預訂」再出現一次就合併成一張，資料（供應商、確認編號、條款）全部保留 */
 const dtnKey=x=>String(x&&x[1]||"").split(/[，,（(]/)[0].trim(),
@@ -2040,7 +2007,7 @@ function taskAll(){const L=[],dn=n=>{const m=String(n).match(/D(-?\d+)/);return 
   const dupBk=new Set();if(DT)try{DTNIGHTS.forEach(x=>dtnBk(x).forEach(([r,ri])=>dupBk.add(ri)))}catch(e){}
   cats.forEach(([h,rows],ci)=>rows.forEach((r,ri)=>{if(BKHIDE.test(r[0])||r[0]==="不接受訂位"||r[0]==="住宿")return;if(ci===BOOK.length&&rows===BOOKDT[1]&&dupBk.has(ri))return;const id=`bk${ci}_${ri}`,d=dn(r[1]);
     L.push({id,kind:"bk",dt:ci===BOOK.length&&rows===BOOKDT[1],name:r[0],cat:h.replace(/（.*）/,""),day:d!=null&&d>=1?d:null,when:r[1],due:bkDue(r),link:link(r[2]),r,legacy:!!BKC[id]||/^已訂/.test(String(r[4]||""))})}));
-  const PREHIDE=/^(溫泉用品|轉插和充電|信用卡|取車檢查|8 月尾再確認|預訂確認)$/;
+  const PREHIDE=DATA.BOOKRULE.preHide;
   [...(DT&&FLIGHTS?[[["機票","每人自己買；按「航班」看航段"],"fly"]]:[]),...PRECHK.map((x,i)=>[x,"p"+i]).filter(([x])=>!PREHIDE.test(x[0]))].forEach(([[a,b],id])=>{
     const dd=PREDUE[a]||PREDEF;L.push({id,kind:"pre",name:a,note:b,day:null,due:dd==="asap"?{asap:1}:{d:new Date(dd+"T00:00:00Z"),sug:1},legacy:!!PREK[id]})});
   STAYS.forEach((x,i)=>{const id="stay"+i;let o=null;try{o=stayInfo(i,x[0])}catch(e){}const nm=o&&o.name?o.name:x[1].replace(/（.*?）/g,"");
@@ -2450,7 +2417,7 @@ window.addEventListener("resize",navSync);
 const SN0=x=>String(x==null?"":x).replace(/<[^>]+>/g," ").replace(/⟦[^⟧]*⟧/g,"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/ð/g,"d").replace(/þ/g,"th").replace(/æ/g,"ae").replace(/ø/g,"o").replace(/\s+/g," ").trim();
 const PLAIN=x=>String(x==null?"":x).replace(/<details[\s\S]*?<\/details>/g,"").replace(/<[^>]+>/g,"").replace(/⟦[^⟧]*⟧/g,"").replace(/\s+/g," ").trim();
 const withEn=n=>{try{return addEn(String(n))}catch(e){return String(n)}};
-const SALIAS=[["4wd","4x4","4×4","四驅","f 路"],["極光","aurora","northern lights"],["溫泉","hot spring","lagoon","laug"],["瀑布","foss","waterfall"],["冰川","glacier","jokull"],["黑沙灘","black sand","reynisfjara"],["鯨","whale"],["潮汐","潮退","tide"],["日落","sunset"],["日出","sunrise"],["超市","bonus","kronan","netto"],["油站","n1","olis","入油"]].map(g=>g.map(x=>SN0(x)));
+const SALIAS=DATA.SEARCH.alias.map(g=>g.map(x=>SN0(x)));
 const sVar=w=>{const g=SALIAS.find(g=>g.some(x=>x===w));return g?g:[w]};
 let SIDX=null;
 function buildIdx(){const I=[],seen=new Set(),add=(cat,title,sub,act,extra)=>{const t=PLAIN(title);if(!t)return;const key=cat+"|"+SN0(t)+"|"+(act.d??"");if(seen.has(key))return;seen.add(key);I.push({cat,title:t,sub,act,h:SN0(t),x:SN0([t,sub,extra||""].join(" "))})};
