@@ -1027,6 +1027,9 @@ function hikeProf(day){try{const P=day.prof;if(!P||P.length<2)return "";const W=
   let seg="";for(let i=1;i<stops.length;i++){const a=stops[i-1][0],b=stops[i][0],cx=X((a+b)/2);seg+=`${i>1?`<line class="hpd" x1="${X(a)}" x2="${X(a)}" y1="${T-12}" y2="${H-B}"/>`:""}<text class="hpday" x="${cx}" y="${T-12}" text-anchor="middle">第 ${i+1} 日 · ${b-a} km</text>`}
   const lab=(p,i,n)=>`<circle class="hph" cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5"/><text class="hpn" x="${X(p[0])}" y="${H-B+14}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}">${E(p[2])}</text><text class="hpm" x="${X(p[0])}" y="${H-B+26}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}">${f(p[1])} m</text>`;
   return `<figure class="hprof noen" aria-label="徒步高度圖"><svg viewBox="0 0 ${W} ${H}" role="img"><path class="hpa" d="M${X(0)},${H-B} L${pt.join(" L")} L${X(km)},${H-B}Z"/><polyline class="hpl" points="${pt.join(" ")}"/>${seg}${stops.map((p,i)=>lab(p,i,stops.length)).join("")}<circle class="hpt" cx="${X(top[0])}" cy="${Y(top[1])}" r="4"/><text class="hptx" x="${X(top[0])+6}" y="${Y(top[1])-4}">⛰ 最高約 ${f(top[1])} m</text></svg><figcaption>海拔示意 · 共 ${km} km</figcaption></figure>`}catch(e){return ""}}
+/* 餐廳 → Google Maps 查詢字（行程卡、搜尋共用） */
+const eatQ=(n,id)=>{if(id&&REST[id]&&/^https?:/.test(REST[id].q||""))return REST[id].q;/* REST 有直接 Google Maps 連結就用連結 */n=String(n).replace(/^划算・/,"");const base=n.split(/[（(]/)[0].trim(),tw=(n.match(/[（(]([^）)]*)[）)]/)||[])[1]||"";if(/或|自己煮|簡單午餐|^不/.test(n)||!/[A-Za-zÀ-ÿðþæÐÞÆ]/.test(base))return null;
+    const ml=id?MEALS.find(m=>m[6]===id&&m[5]):MEALS.find(m=>String(m[2]).split(" ")[0]===base.split(" ")[0]&&m[5]);if(ml)return /^https?:/.test(ml[5])?ml[5]:ml[5]+", Iceland";const lat=base.replace(/[\u3400-\u9fff]+/g,"").trim(),te=(ENN.find(([c])=>tw.includes(c))||[])[1]||(/[A-Za-z]/.test(tw)?tw:"");return `${lat}${te?" "+te:""}, Iceland`};
 function richRows(day){
   const plan=EP(day.plan,DSH(day.d)),att=plan.map(()=>({sp:[],eat:[]})),used=new Set();
   /* 中途「出發去下一站」：不當景點，只顯示做小小一行車程 */
@@ -1050,8 +1053,6 @@ function richRows(day){
   plan.forEach((r,i)=>{if(r[2]!=="m"||att[i].eat.length)return;const p=String(r[1]);const hit=(EAT[day.d]||[]).filter(e=>{const b=ebase(e),w=b.split(/\s+/)[0];return w.length>3&&/[A-Za-z]/.test(w)&&p.includes(w)});if(hit.length)att[i].eat=hit});
   const left=meals.filter(e=>!done.has(e[0])&&!(day.rec||[]).some(o=>o.meal===e[0]));
   const PINI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-  const eatQ=(n,id)=>{if(id&&REST[id]&&/^https?:/.test(REST[id].q||""))return REST[id].q;/* REST 有直接 Google Maps 連結就用連結 */n=String(n).replace(/^划算・/,"");const base=n.split(/[（(]/)[0].trim(),tw=(n.match(/[（(]([^）)]*)[）)]/)||[])[1]||"";if(/或|自己煮|簡單午餐|^不/.test(n)||!/[A-Za-zÀ-ÿðþæÐÞÆ]/.test(base))return null;
-    const ml=id?MEALS.find(m=>m[6]===id&&m[5]):MEALS.find(m=>String(m[2]).split(" ")[0]===base.split(" ")[0]&&m[5]);if(ml)return /^https?:/.test(ml[5])?ml[5]:ml[5]+", Iceland";const lat=base.replace(/[\u3400-\u9fff]+/g,"").trim(),te=(ENN.find(([c])=>tw.includes(c))||[])[1]||(/[A-Za-z]/.test(tw)?tw:"");return `${lat}${te?" "+te:""}, Iceland`};
   const eatA=(n,id)=>{const q=eatQ(n,id),b=foodAI(n)?AIB:"";return (q?`<a class="gml" href="${gmHref(q)}" target="_blank" rel="noopener">${n}</a>`:n)+b};
   const eatList=xs=>`<div class="eatbox"><div class="eatm">推薦食肆（選一間就得）</div><ul>${xs.map(([m,n,t,id])=>`<li><b>${eatA(n,id)}</b>：${t}${mustTxt(n,id)}</li>`).join("")}</ul></div>`;
   /* 時間軸每行：名稱＋停留／車程＋一行簡介；其餘資料收在「詳情」 */
@@ -2474,6 +2475,7 @@ function buildIdx(){const I=[],seen=new Set(),add=(cat,title,sub,act,extra)=>{co
   /* 景點 */
   Object.keys(pts).forEach(k=>{if(/^via/.test(k))return;const p=pts[k];if(p[3]==="stay")return;const ds=DD(k),nm1=withEn(String(p[0]).replace(/（.*?）/g,"").trim()),sp=SP[k];
     add("spot",nm1,[p[3]==="opt"?"可選景點":"景點",ds.length?ds.map(dLab).join("、"):""].filter(Boolean).join(" · "),{k,d:ds[0]},[p[0],sp&&sp.t,sp&&sp.d,Q[k]].join(" "))});
+  const DN=new Map();
   days.forEach(raw=>{let day;try{day=R(raw)}catch(e){day=raw}const dl=dLab(raw.d),ks=[...new Set((day.legs||[]).flatMap(l=>[l.a,l.b]))].filter(k=>pts[k]),nn=k=>withEn(String(pts[k][0]).replace(/（.*?）/g,"").trim());
     /* 行程：每日 */
     const route=ks.length?(ks.length>1?`${nn(ks[0])} → ${nn(ks[ks.length-1])}`:nn(ks[0])):"";
@@ -2484,43 +2486,68 @@ function buildIdx(){const I=[],seen=new Set(),add=(cat,title,sub,act,extra)=>{co
     /* 備註 */
     (day.notes||raw.notes||[]).forEach(n=>{const t=PLAIN(Array.isArray(n)?n[0]:n);if(t)add("note",withEn(t.length>64?t.slice(0,62)+"…":t),`${dl} · 當日注意事項`,{d:raw.d,q:t.slice(0,14),sec:"info"},t)});
     if(raw.wx){const t=PLAIN(raw.wx);add("note",withEn(t.length>64?t.slice(0,62)+"…":t),`${dl} · 天氣後備`,{d:raw.d,q:t.slice(0,14),sec:"info"},t)}
-    (raw.opt||[]).forEach(o=>{if(o.vw&&!o.vw.includes(viewId(raw)))return;add("note",withEn(PLAIN(o.t)),`${dl} · 推薦可選`,{d:raw.d,q:PLAIN(o.t).slice(0,12),add:1},PLAIN(o.d))})});
+    (raw.opt||[]).forEach(o=>{if(o.vw&&!o.vw.includes(viewId(raw)))return;add("note",withEn(PLAIN(o.t)),`${dl} · 推薦可選`,{d:raw.d,q:PLAIN(o.t).slice(0,12),add:1},PLAIN(o.d))});
+    /* 餐廳：同一間合併，記低日子同餐 */
+    const NOE=raw.noEat||[];(EAT[raw.d]||[]).forEach(e=>{if(NOE.includes(e[0]))return;const n=PLAIN(e[1]);if(!n)return;const k=SN0(n),o=DN.get(k)||{n,id:e[3],ds:[],ms:[],t:[]};if(!o.ds.includes(raw.d))o.ds.push(raw.d);if(!o.ms.includes(e[0]))o.ms.push(e[0]);o.t.push(PLAIN(e[2]));DN.set(k,o)})});
+  DN.forEach(o=>{const R0=o.id&&REST[o.id]||{};add("dine",withEn(o.n),[o.ms.join("、"),o.ds.map(dLab).join("、")].join(" · "),{d:o.ds[0],q:o.n.replace(/^划算・/,"").split(/[（(]/)[0].trim().slice(0,14),n:o.n,id:o.id},[o.t.join(" "),R0.must,(R0.mk||[]).join(" ")].join(" "))});
   /* 住宿 */
   STAYS.forEach((s,i)=>{let o=null;try{o=stayInfo(i,s[0])}catch(e){}const name=o&&o.name?o.name:s[1];add("stay",withEn(PLAIN(name)),`${PLAIN(s[0])} · ${s[2]}`,{i},[s[1],s[3],o&&o.addr].join(" "))});
-  /* 注意事項（全站） */
-  if(!RO)(TIPS||[]).forEach(([cat,items])=>(items||[]).forEach(([t,x])=>add("note",PLAIN(t),`注意事項 · ${cat}`,{tip:PLAIN(t)},PLAIN(x))));
+  /* 預訂（只限管理者版） */
+  if(DT||REAL)try{taskAll().filter(t=>t.kind==="bk").forEach(t=>add("book",t.name,[t.cat,PLAIN(t.when)].filter(Boolean).join(" · "),{tid:t.id,t},[t.r[2],t.r[4]].map(PLAIN).join(" ")))}catch(e){}
   return I}
-const SCAT=[["day","行程"],["item","行程"],["spot","景點"],["stay","住宿"],["note","備註"]];
-const SICON={day:'<path d="M4 6h16M4 12h16M4 18h10"/>',item:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',spot:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',stay:'<path d="M3 12l9-8 9 8"/><path d="M6 10v10h12V10"/>',note:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>'};
+const SCAT=[["day","行程"],["item","行程"],["spot","景點"],["stay","住宿"],["dine","餐廳"],["book","預訂"],["note","備註"]];
+const SICON={day:'<path d="M4 6h16M4 12h16M4 18h10"/>',item:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',spot:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',stay:'<path d="M3 12l9-8 9 8"/><path d="M6 10v10h12V10"/>',note:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',dine:'<path d="M7 3v18M4 3v6a3 3 0 0 0 6 0V3M17 3c-2 2-2 6 0 8v10"/>',book:'<path d="M5 12l4 4 10-10"/>'};
 function srun(q){const t=SN0(q);if(!t)return[];if(!SIDX)SIDX=buildIdx();const terms=t.split(" ");const hits=[];
-  SIDX.forEach(e=>{if(!terms.every(w=>sVar(w).some(v=>e.x.includes(v))))return;let sc=0;if(e.h.startsWith(t))sc+=30;else if(e.h.includes(t))sc+=20;else if(terms.every(w=>e.h.includes(w)))sc+=12;sc+={day:6,spot:5,stay:4,item:2,note:0}[e.cat];hits.push([sc,e])});
+  SIDX.forEach(e=>{if(!terms.every(w=>sVar(w).some(v=>e.x.includes(v))))return;let sc=0;if(e.h.startsWith(t))sc+=30;else if(e.h.includes(t))sc+=20;else if(terms.every(w=>e.h.includes(w)))sc+=12;sc+={day:6,spot:5,stay:4,dine:3,book:3,item:2,note:0}[e.cat];hits.push([sc,e])});
   hits.sort((a,b)=>b[0]-a[0]);return hits.map(h=>h[1])}
 let SRES=[],SSEL=0;
+/* 最近搜尋：只存喺呢部機 */
+const SRK="iceland-srecent",sRecent=()=>{try{const a=JSON.parse(store.get(SRK)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}},sRemember=q=>{q=String(q||"").trim();if(q)store.set(SRK,JSON.stringify([q,...sRecent().filter(x=>x!==q)].slice(0,6)))};
+const sIc=c=>`<span class="sic c-${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${SICON[c]||SICON.item}</svg></span>`;
+const sTag=e=>{if(e.cat!=="book")return "";try{const x=TST[tStat(e.act.t).s];return x?`<span class="st ${x[1]}">${x[0]}</span>`:""}catch(err){return ""}};
+const sRow=(e,i)=>`<li><button type="button" role="option" data-si="${i}" id="sr${i}">${sIc(e.cat)}<span class="stx"><b>${escA(e.title)}</b>${e.sub?`<small>${escA(e.sub)}</small>`:""}</span>${sTag(e)}</button></li>`;
+const sNav=e=>{const a=e.act;if(e.cat==="spot")return TODAY.navUrl(a.k);if(e.cat!=="dine")return "";const q=eatQ(a.n,a.id);return !q?"":/^https?:/.test(q)?q:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)};
+/* 最佳結果大卡：景點／餐廳附「導航」「去行程」 */
+const sTop=(e,i)=>{const nav=sNav(e),day=(e.cat==="spot"||e.cat==="dine")&&e.act.d!=null,acts=(nav?`<a class="sact" href="${escA(nav)}" target="_blank" rel="noopener">導航</a>`:"")+(day?`<button type="button" class="sact" data-sday="${e.act.d}">去行程</button>`:"");
+  return `<section><h4>最佳結果</h4><div class="sptop"><ul class="sgrp">${sRow(e,i)}</ul>${acts?`<div class="sacts">${acts}</div>`:""}</div></section>`};
 function sOpen(){let o=$("spot");if(!o){o=document.createElement("div");o.id="spot";o.className="spot";o.hidden=true;o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","搜尋");
-  o.innerHTML=`<div class="spp"><div class="spbar"><svg class="spi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="spq" type="search" placeholder="搜尋景點、日子、住宿或關鍵字" aria-label="搜尋" autocomplete="off" enterkeyhint="search"><button type="button" class="spclr" aria-label="清除文字" hidden>×</button><kbd class="spk">esc</kbd><button type="button" class="spx">取消</button></div><div class="spres" id="spres" role="listbox" aria-label="搜尋結果"></div></div>`;
+  o.innerHTML=`<div class="spp"><div class="spbar"><svg class="spi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="spq" type="search" placeholder="搜尋景點、日子、住宿、餐廳或關鍵字" aria-label="搜尋" autocomplete="off" enterkeyhint="search"><button type="button" class="spclr" aria-label="清除文字" hidden>×</button><button type="button" class="spx">取消</button></div><div class="spres" id="spres" role="listbox" aria-label="搜尋結果"></div></div>`;
   document.body.appendChild(o);const q=$("spq");
   q.addEventListener("input",()=>{o.querySelector(".spclr").hidden=!q.value;sRender(q.value)});
   q.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!SRES.length)return;SSEL=(SSEL+(e.key==="ArrowDown"?1:-1)+SRES.length)%SRES.length;sMark()}else if(e.key==="Enter"){e.preventDefault();if(SRES[SSEL])sGo(SRES[SSEL])}});
   o.querySelector(".spclr").addEventListener("click",()=>{q.value="";o.querySelector(".spclr").hidden=true;sRender("");q.focus()});
   o.querySelector(".spx").addEventListener("click",sClose);
-  o.addEventListener("click",e=>{if(e.target===o){sClose();return}const r=e.target.closest("[data-si]");if(r)sGo(SRES[+r.dataset.si]);const s=e.target.closest("[data-sug]");if(s){q.value=s.dataset.sug;q.dispatchEvent(new Event("input"));q.focus()}})}
+  o.addEventListener("click",e=>{if(e.target===o){sClose();return}const r=e.target.closest("[data-si]");if(r)sGo(SRES[+r.dataset.si]);const s=e.target.closest("[data-sug]");if(s){q.value=s.dataset.sug;q.dispatchEvent(new Event("input"));q.focus()}
+    const dy=e.target.closest("[data-sday]");if(dy)sGo({cat:"day",act:{d:+dy.dataset.sday}});
+    if(e.target.closest("[data-srclr]")){store.set(SRK,"[]");sRender(q.value);q.focus()}
+    if(e.target.closest("[data-stodo]")){sClose();sTask("todo")}})}
   SIDX=null;o.hidden=false;document.documentElement.classList.add("spon");const q=$("spq");sRender(q.value);setTimeout(()=>{try{q.focus();q.select()}catch(e){}},30)}
 function sClose(){const o=$("spot");if(o)o.hidden=true;document.documentElement.classList.remove("spon");try{$("hsearch").focus({preventScroll:true})}catch(e){}}
-function sRender(v){const box=$("spres");SSEL=0;
-  if(!SN0(v)){SRES=[];const sug=["Dettifoss","D6","潮汐","預約","Höfn","溫泉"];box.innerHTML=`<div class="sphint"><p>可以搜景點、地名（中英冰島文都得）、日子（例如 D6、9/17）、住宿，或者關鍵字。</p><div class="spsug">${sug.map(x=>`<button type="button" data-sug="${escA(x)}">${escA(x)}</button>`).join("")}</div></div>`;return}
-  const all=srun(v),groups={};all.forEach(e=>{const g=SCAT.find(c=>c[0]===e.cat)[1];(groups[g]=groups[g]||[]).push(e)});
-  const order=[...new Set(all.map(e=>SCAT.find(c=>c[0]===e.cat)[1]))];SRES=[];
-  if(!order.length){box.innerHTML=`<div class="spnone"><b>找不到「${escA(v.trim())}」</b><p>試一下用英文或冰島文地名、日子（D1–D12）或者短一點的關鍵字。</p></div>`;return}
-  box.innerHTML=order.map(g=>{const xs=groups[g].slice(0,g==="行程"?8:6);return `<section><h4>${g}<small>${groups[g].length}</small></h4><ul>${xs.map(e=>{const i=SRES.push(e)-1;return `<li><button type="button" role="option" data-si="${i}" id="sr${i}"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true">${SICON[e.cat]}</svg></span><span class="stx"><b>${escA(e.title)}</b>${e.sub?`<small>${escA(e.sub)}</small>`:""}</span><i aria-hidden="true">›</i></button></li>`}).join("")}</ul></section>`}).join("");sMark()}
+function sRender(v){const box=$("spres");SSEL=0;SRES=[];
+  if(!SN0(v)){const rc=sRecent(),out=[];let td=null;try{td=todayDay()}catch(e){}
+    if(rc.length)out.push(`<section><h4>最近搜尋<button type="button" class="sclr" data-srclr>清除</button></h4><ul class="sgrp">${rc.map(x=>`<li><button type="button" data-sug="${escA(x)}">${sIc("hist")}<span class="stx"><b>${escA(x)}</b></span></button></li>`).join("")}</ul></section>`);
+    const tl=[];if(td){const i=SRES.push({cat:"day",title:`${dLab(td.d)} · ${td.date||""}`,sub:"今日行程",act:{d:td.d}})-1;tl.push(sRow(SRES[i],i))}
+    if(DT||REAL)try{const n=taskAll().filter(t=>t.kind==="bk"&&!/^(done|na)$/.test(tStat(t).s)).length;if(n)tl.push(`<li><button type="button" data-stodo>${sIc("book")}<span class="stx"><b>未預約</b><small>${n} 項</small></span></button></li>`)}catch(e){}
+    if(tl.length)out.push(`<section><h4>${td?"今日":"提示"}</h4><ul class="sgrp">${tl.join("")}</ul></section>`);
+    if(!rc.length){const sug=["Dettifoss","D6","潮汐","預約","Höfn","溫泉"];out.push(`<div class="sphint"><p>可以搜景點、地名（中英冰島文都得）、日子（例如 D6、9/17）、住宿、餐廳${(DT||REAL)?"、預訂":""}，或者關鍵字。</p><div class="spsug">${sug.map(x=>`<button type="button" data-sug="${escA(x)}">${escA(x)}</button>`).join("")}</div></div>`)}
+    box.innerHTML=out.join("");sMark();return}
+  const all=srun(v);
+  if(!all.length){box.innerHTML=`<div class="spnone"><b>找不到「${escA(v.trim())}」</b><p>試一下用英文或冰島文地名、日子（D1–D12）或者短一點的關鍵字。</p></div>`;return}
+  const top=all[0],groups={};all.slice(1).forEach(e=>{const g=SCAT.find(c=>c[0]===e.cat)[1];(groups[g]=groups[g]||[]).push(e)});
+  const order=[...new Set(all.slice(1).map(e=>SCAT.find(c=>c[0]===e.cat)[1]))];
+  box.innerHTML=sTop(top,SRES.push(top)-1)+order.map(g=>{const xs=groups[g].slice(0,g==="行程"?8:6);return `<section><h4>${g}<small>${groups[g].length}</small></h4><ul class="sgrp">${xs.map(e=>sRow(e,SRES.push(e)-1)).join("")}</ul></section>`}).join("");sMark()}
 function sMark(){document.querySelectorAll("#spres [data-si]").forEach(b=>{const on=+b.dataset.si===SSEL;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on));if(on)try{b.scrollIntoView({block:"nearest"})}catch(e){}})}
 function locateIn(root,q){if(!root||!q)return null;const t=SN0(q);let best=null;root.querySelectorAll(".a,li,p,summary,.tl-n,dd,.spt,b").forEach(el=>{if(best&&best.contains(el)===false&&el.contains(best))return;if(SN0(el.textContent).includes(t)){if(!best||best.contains(el))best=el}});
   if(!best)return null;let d=best.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest("details")}const row=best.closest(".a")||best.closest("li")||best;row.classList.add("hit");setTimeout(()=>row.classList.remove("hit"),2600);try{row.scrollIntoView({block:"center"})}catch(e){}return row}
 function focusSpot(k){const p=pts[k];if(!p)return;const [x,y]=P(p[1],p[2]),w=70,h=w*aspect();VB={x:x-w/2,y:y-h/2,w,h};applyVB();document.querySelectorAll("#map .selring").forEach(e=>e.remove());
   const ns="http://www.w3.org/2000/svg",c=document.createElementNS(ns,"circle");c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("r",2.6);c.setAttribute("class","selring");c.setAttribute("vector-effect","non-scaling-stroke");svg.appendChild(c);try{if(SP[k])showPop(k)}catch(e){}}
-function sGo(e){if(!e)return;sClose();const a=e.act;
+/* 跳去準備頁某一項（收起咗嘅分組會打開） */
+function sTask(f,tid){TKF=f;view("prep");try{renderGuide()}catch(err){}navSync();if(!tid)return;setTimeout(()=>{const li=document.querySelector(`li[data-tid="${tid}"]`);if(!li)return;const ul=li.closest("ul[hidden]");if(ul){ul.hidden=false;const h=ul.previousElementSibling;if(h&&h.dataset.g!=null){h.setAttribute("aria-expanded","true");BKOPEN.add(h.dataset.g)}}
+  TKOPEN(li);li.classList.add("hit");setTimeout(()=>li.classList.remove("hit"),2600);try{li.scrollIntoView({block:"center"})}catch(err){}},60)}
+function sGo(e){if(!e)return;try{sRemember($("spq").value)}catch(err){}sClose();const a=e.act;
   if(e.cat==="stay"){if(!(DT||REAL)){view("trip");const m=String((STAYS[a.i]||[])[0]).match(/D(\d+)/);if(m)select(+m[1]);navSync();return}
-    TKF="stay";view("prep");try{renderGuide()}catch(err){}navSync();setTimeout(()=>{const li=document.querySelector(`li[data-tid="stay${a.i}"]`);if(li){TKOPEN(li);li.classList.add("hit");setTimeout(()=>li.classList.remove("hit"),2600);try{li.scrollIntoView({block:"center"})}catch(err){}}},60);return}
-  if(a.tip){view((DT||REAL)?"prep":"home");navSync();setTimeout(()=>{document.querySelectorAll(".tipmv details").forEach(d=>d.open=true);const row=locateIn(document.querySelector(".pg:not([hidden])")||$("tips"),a.tip);const pn=row&&row.closest(".tpanel");if(pn&&pn.hidden){const m=[...pn.classList].find(c=>/^tc-/.test(c));const b=m&&$("tt-"+m.slice(3));if(b){b.click();setTimeout(()=>locateIn($("tips"),a.tip),60)}}},60);return}
+    sTask("stay",`stay${a.i}`);return}
+  if(e.cat==="book"){sTask("all",a.tid);return}
   view("trip");
   if(e.cat==="spot"){if(a.d!=null&&a.d!==sel)select(a.d);if($("view-trip").classList.contains("nomap"))mapTog(true);if(isMob())mvSet("map");navSync();setTimeout(()=>focusSpot(a.k),isMob()?160:40);return}
   if(isMob())mvSet("list");if(a.d!==sel)select(a.d);navSync();
