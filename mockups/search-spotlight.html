@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>搜尋設計稿 · Spotlight</title>
+<style>
+/* 設計稿專用：tokens 抄自 style.css :root（淺色／深色），未接入正式網站 */
+:root{--bg:#f6f1e6;--fg:#24302a;--muted:#6a6e64;--line:#e4dac6;--card:#fffcf5;--pill:#fffcf5;--pill-fg:#4f6b3d;--route:#4f6b3d;--stay:#c2412d;--meal:#a8580a;--chg:#6d45c6;--pc0:#2a78d6;--pc2:#1baf7a;--pc3:#eda100;
+--shadow:0 1px 2px rgba(70,58,36,.05),0 8px 22px rgba(70,58,36,.07);--field:rgba(118,118,128,.12);--sheet:rgba(250,246,238,.82);
+--sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",system-ui,sans-serif;--serif:"Songti TC","Noto Serif TC",serif}
+:root[data-theme="dark"]{--bg:#0d1b27;--fg:#e6eef2;--muted:#9fb2bd;--line:#243a4b;--card:#14293a;--pill:#14293a;--pill-fg:#bfe3f2;--route:#7cc0de;--stay:#ff7b69;--meal:#f0b062;--chg:#c0a0ff;--pc0:#3987e5;--pc2:#199e70;--pc3:#c98500;
+--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);--field:rgba(118,118,128,.24);--sheet:rgba(13,27,39,.8)}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 16px 10px;border-bottom:.5px solid var(--line)}
+header.top h1{font:600 17px var(--serif);margin:0 0 8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:500 13px var(--sans);border:.5px solid var(--line);background:var(--card);color:var(--fg);padding:6px 12px;border-radius:999px}
+.seg button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+main{padding:16px}
+.opt{display:none}.opt.on{display:block}
+.opt>h2{font:600 16px var(--serif);margin:0 0 4px}
+.opt>p{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.5}
+.phones{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.ph{flex:0 0 300px;scroll-snap-align:start}
+.ph>small{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+.scr{position:relative;height:600px;border-radius:28px;overflow:hidden;border:.5px solid var(--line);box-shadow:var(--shadow);
+ background:linear-gradient(160deg,#9fb7bf,#6f9a5b 60%,#24302a)}
+:root[data-theme="dark"] .scr{background:linear-gradient(160deg,#1c3040,#12293a 60%,#05101a)}
+.blur{position:absolute;inset:0;background:var(--sheet);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);display:flex;flex-direction:column}
+.solid{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column}
+/* 搜尋列 */
+.bar{display:flex;align-items:center;gap:8px;padding:14px 12px 8px}
+.fld{flex:1;display:flex;align-items:center;gap:6px;height:38px;border-radius:12px;background:var(--field);padding:0 10px;font-size:16px}
+.fld svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2;flex:none}
+.fld .ph-t{color:var(--muted)}
+.fld .q{color:var(--fg)}
+.fld .x{margin-left:auto;width:16px;height:16px;border-radius:50%;background:var(--muted);opacity:.5}
+.cancel{font-size:15px;color:var(--pc0)}
+.body{flex:1;overflow:hidden;padding:4px 12px 12px}
+.sh{font:600 13px var(--sans);color:var(--muted);margin:14px 4px 6px;display:flex;justify-content:space-between}
+.sh a{color:var(--pc0);font-weight:400}
+/* iOS 分組列表 */
+.grp{background:var(--card);border-radius:12px;overflow:hidden}
+.blur .grp{background:color-mix(in srgb,var(--card) 70%,transparent)}
+.row{position:relative;display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:50px}
+.row+.row::before{content:"";position:absolute;left:50px;right:0;top:0;border-top:.5px solid var(--line)}
+.ic{flex:none;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:#fff}
+.ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.i-spot{background:var(--route)}.i-day{background:var(--pc0)}.i-item{background:var(--pc2)}.i-stay{background:var(--stay)}.i-dine{background:var(--meal)}.i-book{background:var(--chg)}.i-note{background:var(--pc3)}.i-hist{background:var(--field);color:var(--muted)}
+.tx{flex:1;min-width:0}
+.tx b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx b mark{background:none;color:inherit;font-weight:700}
+.tx span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{flex:none;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--field);color:var(--muted)}
+.tag.warn{background:color-mix(in srgb,var(--stay) 15%,transparent);color:var(--stay)}
+/* 最佳結果 */
+.top{background:var(--card);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
+.blur .top{background:color-mix(in srgb,var(--card) 70%,transparent)}
+.top .ic{width:44px;height:44px;border-radius:11px}.top .ic svg{width:22px;height:22px}
+.top .tx b{font-size:17px;font-weight:600}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts span{flex:1;text-align:center;font-size:12px;padding:7px 0;border-radius:9px;background:var(--field);color:var(--pc0);font-weight:500}
+/* 建議圖示格 */
+.sug{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;padding:6px 0}
+.sug div{text-align:center;font-size:11px;color:var(--fg)}
+.sug .ic{width:50px;height:50px;border-radius:13px;margin:0 auto 5px}.sug .ic svg{width:24px;height:24px}
+/* chips */
+.chips{display:flex;gap:6px;padding:0 12px 6px;overflow:hidden}
+.chips span{flex:none;font-size:13px;padding:5px 11px;border-radius:999px;background:var(--field);color:var(--fg)}
+.chips span.on{background:var(--fg);color:var(--bg)}
+.chips span small{color:inherit;opacity:.6;margin-left:3px}
+/* 鍵盤示意 */
+.kb{height:190px;flex:none;background:color-mix(in srgb,var(--muted) 22%,var(--bg));display:grid;place-items:center;color:var(--muted);font-size:12px}
+.bottombar{padding:8px 12px 10px;display:flex;gap:8px;align-items:center;border-top:.5px solid var(--line)}
+.hl{border-left:3px solid var(--pc0);padding-left:6px}
+</style>
+</head>
+<body>
+<header class="top">
+ <h1>搜尋重新設計 · 參考 iPhone Spotlight</h1>
+ <div class="seg" id="seg">
+  <button data-o="a" class="on">A 經典 Spotlight</button>
+  <button data-o="b">B 底部搜尋列</button>
+  <button data-o="c">C 建議＋分類</button>
+  <button id="theme">淺／深色</button>
+ </div>
+ <p class="note">示意稿：資料只作示範，未接入網站。每個方案左右滑看「未輸入」及「輸入後」。</p>
+</header>
+<main>
+
+<!-- ========== A ========== -->
+<section class="opt on" id="o-a">
+ <h2>A　經典 Spotlight</h2>
+ <p>全螢幕毛玻璃，搜尋列在頂部。輸入後第一個是「最佳結果」大卡，附快捷鍵（導航／去行程）；其餘按類別分組，像 iOS 設定的分組列表。</p>
+ <div class="phones">
+  <div class="ph"><small>未輸入</small><div class="scr"><div class="blur">
+   <div class="bar"><div class="fld"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="ph-t">景點、餐廳、預訂、日子</span></div><span class="cancel">取消</span></div>
+   <div class="body">
+    <div class="sh">最近搜尋<a>清除</a></div>
+    <div class="grp">
+     <div class="row"><div class="ic i-hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b>Dettifoss</b></div></div>
+     <div class="row"><div class="ic i-hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b>Höfn</b></div></div>
+    </div>
+    <div class="sh">今日</div>
+    <div class="grp">
+     <div class="row"><div class="ic i-day"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><div class="tx"><b>D8 · 9/19</b><span>Skaftafell → 冰河湖 → Höfn</span></div></div>
+     <div class="row"><div class="ic i-book"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></div><div class="tx"><b>冰河湖獨木舟</b><span>11:00 · 預訂</span></div><span class="tag warn">未預約</span></div>
+    </div>
+   </div>
+   <div class="kb">鍵盤</div>
+  </div></div></div>
+
+  <div class="ph"><small>輸入「冰河」</small><div class="scr"><div class="blur">
+   <div class="bar"><div class="fld"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="q">冰河</span><span class="x"></span></div><span class="cancel">取消</span></div>
+   <div class="body">
+    <div class="sh">最佳結果</div>
+    <div class="top" style="display:block">
+     <div style="display:flex;gap:12px;align-items:center"><div class="ic i-spot"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+     <div class="tx"><b><mark>冰河</mark>湖 Jökulsárlón</b><span>景點 · D8 9/19</span></div></div>
+     <div class="acts"><span>導航</span><span>去行程</span><span>地圖</span></div>
+    </div>
+    <div class="sh">行程<a>全部 3</a></div>
+    <div class="grp">
+     <div class="row"><div class="ic i-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b><mark>冰河</mark>湖獨木舟</b><span>D8 · 11:00</span></div></div>
+     <div class="row"><div class="ic i-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b>鑽石沙灘</b><span>D8 · 13:00</span></div></div>
+    </div>
+    <div class="sh">預訂</div>
+    <div class="grp">
+     <div class="row"><div class="ic i-book"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></div><div class="tx"><b><mark>冰河</mark>湖 Jökulsárlón 獨木舟</b><span>1–2 個月前訂</span></div><span class="tag warn">未預約</span></div>
+    </div>
+    <div class="sh">餐廳</div>
+    <div class="grp">
+     <div class="row"><div class="ic i-dine"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v6a3 3 0 0 0 6 0V3M17 3c-2 2-2 6 0 8v10"/></svg></div><div class="tx"><b>示意餐廳</b><span>D8 · 午餐</span></div></div>
+    </div>
+   </div>
+  </div></div></div>
+ </div>
+</section>
+
+<!-- ========== B ========== -->
+<section class="opt" id="o-b">
+ <h2>B　底部搜尋列（單手操作）</h2>
+ <p>參考 iOS 18 主畫面 Spotlight：搜尋列貼住鍵盤上方，拇指易按；結果由下向上排，最相關的最近手指。版面最簡潔，無大卡。</p>
+ <div class="phones">
+  <div class="ph"><small>未輸入</small><div class="scr"><div class="blur">
+   <div class="body" style="display:flex;flex-direction:column;justify-content:flex-end">
+    <div class="sh">最近</div>
+    <div class="grp">
+     <div class="row"><div class="ic i-hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b>Dettifoss</b></div></div>
+     <div class="row"><div class="ic i-day"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div><div class="tx"><b>今日 · D8</b><span>Skaftafell → Höfn</span></div></div>
+    </div>
+   </div>
+   <div class="bottombar"><div class="fld"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="ph-t">搜尋</span></div><span class="cancel">取消</span></div>
+   <div class="kb">鍵盤</div>
+  </div></div></div>
+
+  <div class="ph"><small>輸入「冰河」</small><div class="scr"><div class="blur">
+   <div class="body" style="display:flex;flex-direction:column;justify-content:flex-end">
+    <div class="grp">
+     <div class="row"><div class="ic i-dine"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v6a3 3 0 0 0 6 0V3M17 3c-2 2-2 6 0 8v10"/></svg></div><div class="tx"><b>示意餐廳</b><span>餐廳 · D8 午餐</span></div></div>
+     <div class="row"><div class="ic i-book"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></div><div class="tx"><b><mark>冰河</mark>湖獨木舟</b><span>預訂 · 1–2 個月前</span></div><span class="tag warn">未預約</span></div>
+     <div class="row"><div class="ic i-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b><mark>冰河</mark>湖獨木舟</b><span>行程 · D8 11:00</span></div></div>
+     <div class="row"><div class="ic i-spot"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div class="tx"><b><mark>冰河</mark>湖 Jökulsárlón</b><span>景點 · D8 9/19</span></div><span class="tag">最佳</span></div>
+    </div>
+   </div>
+   <div class="bottombar"><div class="fld"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="q">冰河</span><span class="x"></span></div><span class="cancel">取消</span></div>
+   <div class="kb">鍵盤</div>
+  </div></div></div>
+ </div>
+</section>
+
+<!-- ========== C ========== -->
+<section class="opt" id="o-c">
+ <h2>C　建議＋分類 chips</h2>
+ <p>未輸入時顯示「Siri 建議」式圖示格（今日、下一個預訂、住宿等）。輸入後頂部有分類 chips（全部／行程／景點／住宿／餐廳／預訂），連數量，一按即篩選。淨色背景，資訊較多。</p>
+ <div class="phones">
+  <div class="ph"><small>未輸入</small><div class="scr"><div class="solid">
+   <div class="bar"><div class="fld"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="ph-t">搜尋</span></div><span class="cancel">取消</span></div>
+   <div class="body">
+    <div class="sh">建議</div>
+    <div class="sug">
+     <div><div class="ic i-day"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>今日 D8</div>
+     <div><div class="ic i-book"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></div>未預約 2</div>
+     <div><div class="ic i-stay"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg></div>今晚住宿</div>
+     <div><div class="ic i-dine"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v6a3 3 0 0 0 6 0V3M17 3c-2 2-2 6 0 8v10"/></svg></div>今日餐廳</div>
+    </div>
+    <div class="sh">最近搜尋<a>清除</a></div>
+    <div class="grp">
+     <div class="row"><div class="ic i-hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b>Dettifoss</b></div></div>
+     <div class="row"><div class="ic i-hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b>Höfn</b></div></div>
+    </div>
+   </div>
+   <div class="kb">鍵盤</div>
+  </div></div></div>
+
+  <div class="ph"><small>輸入「冰河」</small><div class="scr"><div class="solid">
+   <div class="bar"><div class="fld"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="q">冰河</span><span class="x"></span></div><span class="cancel">取消</span></div>
+   <div class="chips"><span class="on">全部<small>6</small></span><span>行程<small>3</small></span><span>景點<small>1</small></span><span>預訂<small>1</small></span><span>餐廳<small>1</small></span></div>
+   <div class="body">
+    <div class="grp">
+     <div class="row"><div class="ic i-spot"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div class="tx"><b><mark>冰河</mark>湖 Jökulsárlón</b><span>景點 · D8 9/19 · 南岸</span></div><span class="tag">D8</span></div>
+     <div class="row"><div class="ic i-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b><mark>冰河</mark>湖獨木舟</b><span>行程 · 11:00–13:00</span></div><span class="tag">D8</span></div>
+     <div class="row"><div class="ic i-book"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></div><div class="tx"><b><mark>冰河</mark>湖 Jökulsárlón 獨木舟</b><span>預訂 · 1–2 個月前</span></div><span class="tag warn">未預約</span></div>
+     <div class="row"><div class="ic i-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div class="tx"><b>鑽石沙灘</b><span>行程 · 13:00</span></div><span class="tag">D8</span></div>
+     <div class="row"><div class="ic i-dine"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v6a3 3 0 0 0 6 0V3M17 3c-2 2-2 6 0 8v10"/></svg></div><div class="tx"><b>示意餐廳</b><span>餐廳 · 午餐</span></div><span class="tag">D8</span></div>
+    </div>
+   </div>
+  </div></div></div>
+ </div>
+</section>
+</main>
+<script>
+document.getElementById("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id==="theme"){const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"":"dark";return}
+ document.querySelectorAll("#seg [data-o]").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll(".opt").forEach(s=>s.classList.toggle("on",s.id==="o-"+b.dataset.o))});
+if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";
+</script>
+</body>
+</html>
