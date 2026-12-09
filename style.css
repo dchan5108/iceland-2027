@@ -710,7 +710,7 @@ body,button,input,select,textarea,h1,h2,h3,h4,#map text{font-family:var(--sans)}
 .mecat ul{list-style:none;margin:8px 0 0;padding:0 0 0 18px;font-size:13px;color:var(--muted)}
 .mecat li{display:flex;justify-content:space-between;gap:10px;padding:7px 0}
 .mecat li+li{border-top:.5px solid var(--line)}
-.mecat li span{flex:0 0 auto;font-variant-numeric:tabular-nums}
+.mecat li>span:last-child{flex:0 0 auto;font-variant-numeric:tabular-nums}
 .btable td.muted,.btable .muted{color:var(--muted);font-size:12px}
 .btable input.ind{width:6.5em}
 .gt.flt td{min-width:9em}
