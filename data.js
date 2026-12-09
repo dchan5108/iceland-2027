@@ -1,5 +1,142 @@
 /* 網站資料：地點、地圖、餐廳、預算／訂位、準備清單。改資料只需要改這個檔。 */
 window.DATA={
+/* 旅程日期：全部用旅程所在地日期（YYYY-MM-DD）。tz＝所在地時區（今日判斷、午夜更新倒數）。
+   注意：程式將日期當作 UTC 00:00 計算；冰島全年 UTC+0 所以準確，其他時區要另外處理。 */
+TRIPDATE:{
+ tz:"Atlantic/Reykjavik",
+ year:2027,              /* 行程日子文字（例如 9/12）用嘅年份 */
+ d0:"2027-09-11",        /* D0 日期；Dn＝d0＋n 日 */
+ first:"2027-09-12",     /* D1 出發日（倒數目標） */
+ last:"2027-09-23",      /* 最後一日 */
+ end:"2027-09-24",       /* 旅程結束後第一日 */
+ adminFrom:"2027-09-05", /* T&D 旅程階段開始（提早出發） */
+ countFrom:"2026-09-12", /* 倒數卡進度條起點 */
+ sim:{def:"2027-09-20T08:30",min:"2027-09-08T00:00",max:"2027-09-24T23:59"} /* 管理者模擬時間 */
+},
+/* 同行人數及車數（預算平分用） */
+PARTY:{people:7,cars:2},
+/* 準備頁規則：hide＝唔顯示嘅預訂項目（名稱開頭）；imp＝重要項目；wx＝受天氣影響（出發前 7 日要再確認）；
+   due＝出發前清單期限（asap＝越早越好）；dueDef＝其他出發前清單預設期限；
+   cancelDT＝T&D 私人預訂免費取消期限：[名稱, 日期]，按名稱搵返嗰行；preHide＝唔顯示嘅出發前清單項目 */
+BOOKRULE:{
+ hide:/^(不接受訂位|Vök Baths|GeoSea|Messinn|Settlement Center|Strikið|Vogafjós|Hof 一帶晚餐|旅遊保險|safetravel|再確認|Parka|離線地圖|eSIM|Lava Show|Perlan)/,
+ imp:/^(租車|9\/\d+ 住宿|.*冰川健行|旅遊保險|駕駛執照|離線地圖)/,
+ wx:/獨木舟|冰川健行|賞鯨|冰浮|騎馬|浮潛/,
+ due:{"旅遊保險":"asap","駕駛執照":"2027-07-31","8 月尾再確認":"2027-08-31"},
+ dueDef:"2027-08-29",
+ cancelDT:[[/Laugavegur/,"2027-08-23"]],
+ preHide:/^(溫泉用品|轉插和充電|信用卡|取車檢查|8 月尾再確認|預訂確認)$/
+},
+/* 注意事項（貼士）：[分類, [[標題, 內容], ...]] */
+TIPS:[
+ ["駕駛",[
+  ["租車折扣", "epiciceland.net 列出的租車折扣：Lava 7%（代碼 EPICICELAND，可與 Lava 其他折扣疊加）、Europcar 10%（EPICICELAND）、Isak 4×4 11%（epiciceland）、Geysir 5%（EPICICELAND）；Go、Blue 用網頁連結自動套用。條款以租車公司為準，要出發前再核實。"],
+   ["時間原則","每日出發時間以當日時間表為準，請準時；所有車程要在日落前完成，日落後不開車；晚餐在住處自己煮或去步行可到的餐廳。"],
+  ["頭燈","任何時間都要開車頭燈，日頭都要；取車時確認是否自動開。"],
+  ["測速相機","1 號公路有固定和流動測速相機。超速罰款由約 2 萬到 8 萬多 ISK，租車公司再收約 3,000–6,000 ISK 手續費，可能回國後才扣卡；即時繳交通常有約兩成半折扣。"],
+  ["喝酒","血液酒精上限只是 0.02%，一罐啤酒都可能超標；開車那天一滴都不要喝，換人駕駛。"],
+  ["交通規則","離開道路駕駛違法，罰款很重；一般速限是柏油路 90、碎石路 80、市區 50 公里；單線橋讓先到的車；路上常有羊；不要在路中停車拍照。"],
+  ["加油","東部和北部油站較少，剩半缸就加；很多油站是自助的，要用有 PIN 碼的信用卡。無人油站入油前會先冷結信用卡一筆預授權，幾日後先退回，用額度夠的卡。"],
+  ["兩部車","每部車都要有能開車的人，約好會合點；有些路段沒有電話訊號。"],
+  ["不行碎石路","全程已避開碎石路；跟住每日路線行，不要跟導航抄捷徑，特別是 54 號公路 Skógarströnd、59、715、711、939 Öxi 和所有 F 字頭山路。景點入口有碎石支路的（例如 Ytri Tunga、Hvalnes 燈塔、迪霍拉里上層）會在時間表註明。"],["路況","每日出發前看 umferdin.is。"]]],
+ ["停車",[
+  ["繳費方法","很多景點停車場用車牌辨識收費：可以用 Parka 或 EasyPark app，或者現場機器繳費；記得選對停車場名稱。"],
+  ["登記車牌","出發前在 app 登記兩部租車的車牌，兩部車要各自繳費。部分租車公司有自動停車繳費系統，可能要另外啟動，取車時問清楚。"],
+  ["罰款","沒有繳費會收罰款，通常是停車費的三至四倍，會經租車公司扣你信用卡，可能回國後才扣。"],
+  ["收費","南岸主要景點大多約 1,000 ISK 以內；Þingvellir 和 Geysir 約 1,000 ISK；同一日內 Þingvellir 不同停車場通用。"],
+  ["雷克雅維克","市中心路邊分收費區，收費時間按路牌；用同一個 app 繳費。住處最好有免費停車位。"],
+  ["不要亂停","不要停在路邊、草地或者苔蘚上，亦不要擋住單線路和農場閘口。"]]],
+ ["廁所",[
+  ["哪裡有","景點停車場、遊客中心、油站（N1、Olís）和餐廳；很多景點之間開整個小時都沒有廁所，見到就去。"],
+  ["收費","很多要收費，約 200–500 ISK，多數可以刷卡，少數只收現金；在油站或餐廳買東西通常可以免費用。"],
+  ["無人油站","Orkan、ÓB 這類無人油站通常沒有廁所。"],
+  ["長車程日子","D3、D5、D6、D9 開車時間長，午餐地點和中途油站一定要去一次；每日卡片的景點詳情有寫每個景點有沒有廁所。"]]],
+ ["天氣／溫度",[
+  ["氣溫","9 月中下旬雷克雅維克日間大約 8–11°C、晚上 3–6°C；北部和東部再冷少少；冰川上接近 0°C，風大時體感更冷。"],
+  ["日照","日出大約 06:30–07:10，日落大約 19:20–20:10，越後越早黑。"],
+  ["強風","開車門要抓緊，車門被風吹壞通常不在租車保險範圍內；風速超過約 15 m/s 要小心駕駛。"],
+  ["衣著","洋蔥式穿法，帶防風防水外套、防水褲、防水鞋、帽子和手套。"],
+  ["查天氣","每日出發前看 vedur.is（天氣）和 safetravel.is（警告），天氣會變得很快。"]]],
+ ["其他",[
+  ["安全","緊急電話 112；出發前在 safetravel.is 登記行程。"],
+  ["付款","幾乎全部可以刷卡，刷卡時選用 ISK 付款；小費不是必須。"],
+  ["喝水","自來水可以直接喝，自備水壺。"]]]
+],
+/* 搜尋同義字：每組入面任何一個字都會互相搵到 */
+SEARCH:{alias:[["4wd","4x4","4×4","四驅","f 路"],["極光","aurora","northern lights"],["溫泉","hot spring","lagoon","laug"],["瀑布","foss","waterfall"],["冰川","glacier","jokull"],["黑沙灘","black sand","reynisfjara"],["鯨","whale"],["潮汐","潮退","tide"],["日落","sunset"],["日出","sunrise"],["超市","bonus","kronan","netto"],["油站","n1","olis","入油"]]},
+/* 預算：src＝價錢來源（按項目 id）；cats＝分類及項目。
+   項目：[id, 名稱, 單價 ISK, 數量, scope, 選項]；scope：a 自選（參加先計）、p 每人、c 每車（平分）、g 全組（平分）、i 各自填。
+   dt:1＝只限 T&D；privRest:1＝加入 T&D 私人項目（privIds 以外）；privIds＝只顯示呢啲 T&D 私人項目（冇就唔顯示分類）。 */
+BUDGET:{
+ src:{
+  bl:["Blue Lagoon 2026 價目","https://www.bluelagoon.com/travel-professionals/BL-ratecard2026"],
+  hvamm:["Hvammsvík 官網","https://hvammsvik.com/"],
+  sky:["Cars Iceland：Sky Lagoon 價錢","https://carsiceland.com/post/sky-lagoon"],
+  myv:["Arctic Adventures：Mývatn 溫泉","https://adventures.is/iceland/attractions/myvatn-nature-baths"],
+  whale:["North Sailing 胡薩維克賞鯨","https://www.northsailing.is/project-category/husavik/"],
+  kayak:["Nonni Travel：冰河湖獨木舟","https://nonnitravel.is/?p=7708"],
+  silf:["Nonni Travel：Silfra 浮潛","https://nonnitravel.is/?p=7733"],
+  stok:["Stokksnes 入場費","https://beyondthemoments.com/what-to-know-before-visiting-stokksnes-vestrahorn-in-iceland"],
+  tun:["Go Car Rental：隧道費","https://www.gocarrental.is/useful-information/vadlaheidargoeng-tunnel"],
+  km:["Blue Car Rental：2026 油價和里程稅","https://www.bluecarrental.is/blog/iceland-fuel-prices-2026-did-car-rental-get-cheaper/"],
+  volc:["Inside the Volcano：行程資料","https://insidethevolcano.com/the-tour"],
+  food:["isnet：2026 冰島每日開支","https://isnet.is/guides/iceland-budget-realistic-2026-daily-cost"]
+ },
+ cats:[
+  {t:"溫泉（自選，只計參加的人）",rows:[
+   ["hvamm","Hvammsvík 溫泉 Classic（D1）",6900,1,"a",{note:"起價，以官網為準"}],
+   ["sky","Sky Lagoon Saman（D10）",13990,1,"a",{note:"2026 年起價；Pure 通行證已改名"}],
+   ["myvb","Mývatn Nature Baths（D4，可選）",0,1,"a",{on:false,def:false,note:"可選行程；價錢以官網為準，未填"}]
+  ]},
+  {t:"活動（自選，只計參加的人）",rows:[
+   ["kayak","冰河湖獨木舟（D8）",18400,1,"a",{note:"列明 5–9 月開團，要向公司確認 9/19 11:00 有團（補做版 09:00）"}],
+   ["glac","Troll 冰川健行＋攀冰（D7）",31729,1,"a",{src:"",note:"ISK 31,290＋國家公園費 ISK 439；14:00 集合"}],
+   ["horse","Polar Hestar 騎馬（D4）",18000,1,"a",{est:1,src:"",note:"價錢待確認，以官網為準"}],
+   ["silf","Silfra 浮潛（D11）",22900,1,"a",{note:"現場集合，不含接送"}]
+  ]},
+  {t:"飲食和入場（每人都有）",rows:[
+   ["stok","西角山入場費（D6）",800,1,"p"],
+   ["bf","早餐（超市）",1500,12,"p",{est:1,src:"",note:"每日"}],
+   ["lunch","午餐（出外吃）",3500,11,"p",{est:1,src:"food",note:"每餐，咖啡店午餐約 3,000"}],
+   ["dinner","晚餐（出外吃）",6500,10,"p",{est:1,src:"food",note:"每餐，中價主菜約 4,500–5,000，另加飲品"}],
+   ["lob","赫本小龍蝦晚餐（D6）",11000,1,"p",{est:1,src:""}]
+  ]},
+  {t:"交通（每車，全組平均分攤）",rows:[
+   ["car","租車 Zero Car（9/12 市區取車，Fiskislóð 22；9/22 市區還車，11 日）",18000,11,"c",{est:1,src:"",note:"每日價錢，9 月下旬 SUV／大旅行車估價，待報價；7 人加行李要較大的車"}],
+   ["carins","租車保險（SCDW＋碎石 GP＋沙塵 SAAP）",4500,11,"c",{est:1,src:"",note:"每日；碎石和沙塵是冰島最常見損壞，不要省；有些公司已包在日租，比較時看總價"}],
+   ["drv2","第二司機",1000,11,"c",{est:1,src:"",note:"每日；有些公司免費，取車時加名；每部車最少 2 個人可以駕駛"}],
+   ["km","道路里程費（每公里）",7,2000,"c",{src:"km",note:"2026 年起每公里約 6.95 ISK，數量 = 公里；有些租車公司已計入日租，這麼就剔走"}],
+   ["fuel","油費（約 2,000 公里）",29000,1,"c",{est:1,src:"km",note:"約 2,000 km × 每百公里 7 公升 × 約 205 ISK/L（2026 年油稅減了）；Costco 入油較便宜（要會員卡）"}],
+   ["tun","Vaðlaheiðargöng 隧道費",2200,1,"c",{est:1,note:"約 USD 17，網上繳"}],
+   ["parka","Parka 月費",490,1,"c",{src:"",note:"每部車開一個月費，免每次約 89 ISK 手續費；用完取消續訂"}],
+   ["park","停車費和雜費",6000,1,"c",{est:1,src:""}]
+  ]},
+  {t:"住宿（全組平均分攤，按上面「住宿」切換）",privRest:1,rows:[
+   ["midh","D2 Miðhraun - Lava Resort（4 房 apartment）",108900,1,"g",{src:"",conf:1,note:"已確定；按每人 HKD 1,000 × 7 人、1 ISK = 0.0643 HKD 計；酒店早餐要另外付費（每人約 EUR 18），預算按自己解決計"}],
+   ["air1","D1 9/12 雷克雅維克 Reykjavík",90000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費；市中心較貴；選有停車位"}],
+   ["air3","D3 9/14 Old farm – Íslandsbærinn（Akureyri 附近）",100700,1,"g",{on:false,conf:1,src:"",note:"Agoda 總價 HKD 6,475，按 1 ISK = 0.0643 HKD 換算；不可退款"}],
+   ["air4","D4 9/15 米湖 Mývatn",75000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}],
+   ["air5","D5 9/16 埃伊爾斯塔濟 Egilsstaðir",60000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}],
+   ["air6","D6 9/17 赫本 Höfn",60000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}],
+   ["air7","D7 9/18 Hótel Jökulsárlón",70000,1,"g",{on:false,est:1,src:"",note:"估價，以酒店報價為準"}],
+   ["air8","D8 9/19 維克 Vík（Vík Apartments／Hotel Vík í Mýrdal）",70000,1,"g",{on:false,est:1,src:"",note:"整間屋（7 人）估價，已計服務費"}],
+   ["air9","D9 9/20 Brún（Austurbyggð 3, Laugarás；未定）",55000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}],
+   ["air10","D10 9/21 雷克雅維克 Reykjavík",90000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費；和 D11 連住 2 晚"}],
+   ["air11","D11 9/22 雷克雅維克 Reykjavík（第 2 晚）",90000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}],
+   ["clean","Airbnb 清潔費",10000,9,"g",{on:false,est:1,src:"",note:"每次預訂收一次；冰河湖附近連住兩晚算一次"}],
+   ["hotel","酒店（7 人約 4 間房，Miðhraun 以外 10 晚）",90000,10,"g",{on:true,est:1,src:"food",note:"每晚，每間雙人房約 20,000–25,000；部分包早餐；Hótel Jökulsárlón 等可能更貴"}]
+  ]},
+  {t:"個人預算：出發前（只有你看到）",dt:1,rows:[
+   ["tins","旅遊保險",8000,1,"p",{est:1,src:"",note:"包醫療、行程取消、租車自負額（CDW excess）；約 HKD 500，按自己保單改"}],
+   ["sim","eSIM／漫遊數據",3000,1,"p",{est:1,src:"",note:"12 日約 5–10 GB；Síminn、Nova 當地卡或 eSIM"}]
+  ]},
+  {t:"個人預算：額外（只計參加的人）",privIds:["dthike"]},
+  {t:"個人預算：自己填（只有你看到）",dt:1,rows:[
+   ["flight","機票",0,1,"i",{src:"",note:"各自購買；用積分就填稅項"}],
+   ["own","其他自己的開支",0,1,"i",{src:"",note:"例如自己加的活動、行李超重"}]
+  ]}
+ ]
+},
 /* 地圖：市區景點 */
 CITY:[["哈爾格林姆大教堂",-21.9266,64.1417],["Harpa 音樂廳",-21.9326,64.1504],["Sun Voyager",-21.9223,64.1476],["Bæjarins Beztu 熱狗",-21.9378844,64.1481942],["Grótta 燈塔",-22.0222,64.1647],["BSÍ 巴士站",-21.9365,64.1374],["Hlemmur 美食廣場",-21.9150,64.1430],["Grandi 美食廣場",-21.9515,64.1555],["Messinn",-21.937745,64.1465917],["Perlan",-21.919,64.129],["Laugardalslaug",-21.878,64.146],["Nauthólsvík",-21.931,64.122],["Zero Car 取車（Fiskislóð 22）",-21.946386999999998,64.15536731173869]],
 /* 地圖：市區景點（管理者） */

@@ -85,6 +85,8 @@ const P=(lon,lat)=>[(lon+180)/360*WU-MX0,mY(lat)-MY0];
 const CITY=DATA.CITY;
 /* 餐廳資料（REST：每間餐廳一份；DINE：每日用餐安排，只引用餐廳 ID） */
 const REST=DATA.REST,DINE=DATA.DINE;
+/* 旅程日期（DATA.TRIPDATE）：日期當作當地 00:00 計；冰島全年 UTC+0，所以等於 UTC 00:00。Dn 日期＝d0＋n 日 */
+const TDATE=DATA.TRIPDATE,TDU=k=>Date.parse(TDATE[k]+"T00:00:00Z"),dUTC=n=>TDU("d0")+n*864e5;
 /* meal stops shown on the map for the selected day: [day, 早/午/晚, name, lon, lat, google search, 餐廳 ID]；由 DINE.map＋REST（座標、導航）生成 */
 const MEALC="#e8a317";
 const MEALS=Object.keys(DINE).map(Number).sort((a,b)=>a-b).flatMap(d=>(DINE[d].map||[]).filter(([,id])=>REST[id]&&REST[id].ll).map(([m,id,n,q])=>{const R=REST[id];return [d,m,n!=null?n:R.n,R.ll[0],R.ll[1],q!=null?q:R.q,id]}));/* 搵唔到餐廳或冇座標就唔畫（validate.js 會報錯） */
@@ -333,7 +335,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 function toolsHTML(){return `<details class="tools" id="tools"><summary aria-label="工具" title="工具"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="vh">工具</span></summary><div class="tmenu">
   <div class="tsec"><h4 class="tsh">行程工具</h4>
    ${DT?`<div class="row"><button type="button" class="mini" id="rtcheck">重新計車程（實際路線）</button></div>`:""}${DT?privHTML():""}${DT?edBackupHTML():""}
-   ${DT?`<div class="row simrow"><input type="datetime-local" id="simv" value="${window.__SIM||"2027-09-20T08:30"}" min="2027-09-08T00:00" max="2027-09-24T23:59"><button type="button" class="mini" onclick="(function(){var v=document.getElementById('simv').value;if(!v)return;localStorage.setItem('iceland-sim',v.slice(0,16));location.reload()})()">模擬日子</button>${window.__SIM?`<button type="button" class="mini" onclick="simEnd()">結束模擬</button>`:""}</div>`:""}
+   ${DT?`<div class="row simrow"><input type="datetime-local" id="simv" value="${window.__SIM||TDATE.sim.def}" min="${TDATE.sim.min}" max="${TDATE.sim.max}"><button type="button" class="mini" onclick="(function(){var v=document.getElementById('simv').value;if(!v)return;localStorage.setItem('iceland-sim',v.slice(0,16));location.reload()})()">模擬日子</button>${window.__SIM?`<button type="button" class="mini" onclick="simEnd()">結束模擬</button>`:""}</div>`:""}
    <div class="row"><a class="mini" href="#dt5x-pub">預覽公開版</a><a class="mini" href="#dt5x-real">預覽真實版</a></div></div>
   ${OWNER?`<div class="tsec"><h4 class="tsh">成員</h4>${memHTML()}${visHTML()}</div>`:""}
   <div class="tsec"><h4 class="tsh">帳戶及備份</h4>
@@ -811,7 +813,7 @@ const AUR={
       if(d.ds){const x=m(d.ds),l=x<st?100:84+(x-st)/(1440-st)*16;if(l<99.5){g+=`<i class="aurg aurr" style="left:${l.toFixed(1)}%;right:0"></i>`;h+=`<i class="aurh" style="left:${Math.max(0,l-4).toFixed(1)}%;right:0"></i>`}}
       return g?`<div class="aurw" data-d="${Nd-254}" aria-hidden="true">${h}<div class="sunbar aurfx">${g}</div></div>`:`<div class="sunbar"></div>`}catch(e){return `<div class="sunbar"></div>`}},
   /* 極光資訊（預設收起）：計算資料和即時預報分開標示 */
-  info(d,Nd,lat,lon,name){if(!AURFX)return "";try{const k=AUR.dark(Nd,lat,lon),diff=(Date.parse(new Date(Date.UTC(2027,8,11+d)).toISOString().slice(0,10))-nowIS())/864e5;
+  info(d,Nd,lat,lon,name){if(!AURFX)return "";try{const k=AUR.dark(Nd,lat,lon),diff=(Date.parse(new Date(dUTC(d)).toISOString().slice(0,10))-nowIS())/864e5;
       const dk=k.ds&&k.nw?`${k.ds<"12:00"?"翌日 ":""}${k.ds} – 翌日 ${k.nw}`:"今晚沒有天文黑暗";
       const cw=diff>15?"出發前 16 日內才有預報":diff<-1?"日子已過，沒有預報":"載入中…",kw=diff>3?"3 日內才有預報":diff<-1?"日子已過，沒有預報":"載入中…";
       return `<details class="aurx noen" data-d="${d}"><summary>${LIC("aur")}極光資訊</summary><dl>
@@ -853,40 +855,7 @@ const SUNRISE=DATA.SUNRISE;
 const SPF=DATA.SPF;
 const spDetail=k=>{const p=SP[k],pu=parkUrl(k);return `<div class="spd"><div class="spt">${p.t}</div><p>${p.d}${ieB("sp",k,"d",p.d)}</p><dl>${SPF.filter(([f])=>p[f]).map(([f,l])=>`<dt>${l}</dt><dd>${p[f]}${typeof p[f]==="string"?ieB("sp",k,f,p[f]):""}${f==="park"&&pu?` <a class="plink navpill" href="${pu}" target="_blank" rel="noopener">停車場</a>`:""}</dd>`).join("")}${p.w&&p.w.length?`<dt>注意事項</dt><dd><ul>${p.w.map(x=>`<li>${x}</li>`).join("")}</ul></dd>`:""}</dl>${p.map?`<a class="plink" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}" target="_blank" rel="noopener">Google Maps ↗</a>`:""}</div>`};
 
-let TIPS=[
- ["駕駛",[
-  ["租車折扣", "epiciceland.net 列出的租車折扣：Lava 7%（代碼 EPICICELAND，可與 Lava 其他折扣疊加）、Europcar 10%（EPICICELAND）、Isak 4×4 11%（epiciceland）、Geysir 5%（EPICICELAND）；Go、Blue 用網頁連結自動套用。條款以租車公司為準，要出發前再核實。"],
-   ["時間原則","每日出發時間以當日時間表為準，請準時；所有車程要在日落前完成，日落後不開車；晚餐在住處自己煮或去步行可到的餐廳。"],
-  ["頭燈","任何時間都要開車頭燈，日頭都要；取車時確認是否自動開。"],
-  ["測速相機","1 號公路有固定和流動測速相機。超速罰款由約 2 萬到 8 萬多 ISK，租車公司再收約 3,000–6,000 ISK 手續費，可能回國後才扣卡；即時繳交通常有約兩成半折扣。"],
-  ["喝酒","血液酒精上限只是 0.02%，一罐啤酒都可能超標；開車那天一滴都不要喝，換人駕駛。"],
-  ["交通規則","離開道路駕駛違法，罰款很重；一般速限是柏油路 90、碎石路 80、市區 50 公里；單線橋讓先到的車；路上常有羊；不要在路中停車拍照。"],
-  ["加油","東部和北部油站較少，剩半缸就加；很多油站是自助的，要用有 PIN 碼的信用卡。無人油站入油前會先冷結信用卡一筆預授權，幾日後先退回，用額度夠的卡。"],
-  ["兩部車","每部車都要有能開車的人，約好會合點；有些路段沒有電話訊號。"],
-  ["不行碎石路","全程已避開碎石路；跟住每日路線行，不要跟導航抄捷徑，特別是 54 號公路 Skógarströnd、59、715、711、939 Öxi 和所有 F 字頭山路。景點入口有碎石支路的（例如 Ytri Tunga、Hvalnes 燈塔、迪霍拉里上層）會在時間表註明。"],["路況","每日出發前看 umferdin.is。"]]],
- ["停車",[
-  ["繳費方法","很多景點停車場用車牌辨識收費：可以用 Parka 或 EasyPark app，或者現場機器繳費；記得選對停車場名稱。"],
-  ["登記車牌","出發前在 app 登記兩部租車的車牌，兩部車要各自繳費。部分租車公司有自動停車繳費系統，可能要另外啟動，取車時問清楚。"],
-  ["罰款","沒有繳費會收罰款，通常是停車費的三至四倍，會經租車公司扣你信用卡，可能回國後才扣。"],
-  ["收費","南岸主要景點大多約 1,000 ISK 以內；Þingvellir 和 Geysir 約 1,000 ISK；同一日內 Þingvellir 不同停車場通用。"],
-  ["雷克雅維克","市中心路邊分收費區，收費時間按路牌；用同一個 app 繳費。住處最好有免費停車位。"],
-  ["不要亂停","不要停在路邊、草地或者苔蘚上，亦不要擋住單線路和農場閘口。"]]],
- ["廁所",[
-  ["哪裡有","景點停車場、遊客中心、油站（N1、Olís）和餐廳；很多景點之間開整個小時都沒有廁所，見到就去。"],
-  ["收費","很多要收費，約 200–500 ISK，多數可以刷卡，少數只收現金；在油站或餐廳買東西通常可以免費用。"],
-  ["無人油站","Orkan、ÓB 這類無人油站通常沒有廁所。"],
-  ["長車程日子","D3、D5、D6、D9 開車時間長，午餐地點和中途油站一定要去一次；每日卡片的景點詳情有寫每個景點有沒有廁所。"]]],
- ["天氣／溫度",[
-  ["氣溫","9 月中下旬雷克雅維克日間大約 8–11°C、晚上 3–6°C；北部和東部再冷少少；冰川上接近 0°C，風大時體感更冷。"],
-  ["日照","日出大約 06:30–07:10，日落大約 19:20–20:10，越後越早黑。"],
-  ["強風","開車門要抓緊，車門被風吹壞通常不在租車保險範圍內；風速超過約 15 m/s 要小心駕駛。"],
-  ["衣著","洋蔥式穿法，帶防風防水外套、防水褲、防水鞋、帽子和手套。"],
-  ["查天氣","每日出發前看 vedur.is（天氣）和 safetravel.is（警告），天氣會變得很快。"]]],
- ["其他",[
-  ["安全","緊急電話 112；出發前在 safetravel.is 登記行程。"],
-  ["付款","幾乎全部可以刷卡，刷卡時選用 ISK 付款；小費不是必須。"],
-  ["喝水","自來水可以直接喝，自備水壺。"]]]
-];
+let TIPS=DATA.TIPS;
 /* 文字覆寫（DT 版編輯，按項目存；空值 = 原版）：行程備註、注意事項、景點資料 */
 let TXB=null;const txtGet=k=>{try{return JSON.parse(store.get(k)||"null")}catch(e){return null}};
 function applyTxt(){
@@ -1278,7 +1247,7 @@ let SECOPEN=new Set();try{SECOPEN=new Set(JSON.parse(store.get("iceland-sec")||"
 const SEC=(id,title,inner)=>String(inner).replace(/\s+/g,"")?`<details class="sec" data-sec="${id}"${SECOPEN.has(id)||(id==="info"&&!SECSHUT.has(id)&&(()=>{try{return HPHASE()===3}catch(e){return false}})())?" open":""}><summary>${title}</summary><div class="secb">${inner}</div></details>`:"";
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("sec"))return;if(d.open){SECOPEN.add(d.dataset.sec);SECSHUT.delete(d.dataset.sec)}else{SECOPEN.delete(d.dataset.sec);SECSHUT.add(d.dataset.sec)};store.set("iceland-sec",JSON.stringify([...SECOPEN]))},true);
 /* 今日 mode: Iceland is UTC all year; ?now=2027-09-15T10:20Z lets you preview */
-const TRIPY=2027;
+const TRIPY=TDATE.year;
 const nowIS=()=>{try{const q=new URLSearchParams(location.search).get("now");if(q)return new Date(q)}catch(e){}return new Date()};
 const dayRange=day=>{const m=[...String(day.date).matchAll(/(\d{1,2})\/(\d{1,2})/g)].map(x=>`${TRIPY}-${x[1].padStart(2,"0")}-${x[2].padStart(2,"0")}`);if(!m.length)return null;
   const r=String(day.date).match(/(\d{1,2})\/(\d{1,2})[^\d]*[–-]\s*(\d{1,2})\/(\d{1,2})/);return r?[m[0],m[1]]:[m[0],m[0]]};
@@ -1610,7 +1579,7 @@ function cmpxH(){let CX;try{CX=CMPX}catch(e){return ""}if(!DT||!Array.isArray(CX
 /* 總表頂：旅程封面（標題、日期、環島路線示意圖、摘要、少量提醒） */
 function ovHero(){try{
   const N=days.filter(x=>x.d>=1).length;
-  const now=nowIS(),dd=Math.ceil((Date.UTC(2027,8,12)-now)/864e5);
+  const now=nowIS(),dd=Math.ceil((TDU("first")-now)/864e5);
   let bk="";if(DT||REAL)try{const T=taskAll().map(t=>tStat(t).s).filter(x=>x!=="na"),ok=T.filter(x=>x==="done"||x==="recheck").length;bk=`<button type="button" class="ovh-go" data-ovprep="1">預訂 ${ok} / ${T.length} 已完成 ›</button>`}catch(e){}
   const ACT=["藍湖","斯奈山半島","米湖地熱區","賞鯨","冰河湖","冰川健行","黑沙灘","黃金圈"];
   return `<section class="ovhero noen"><div class="ovh-t"><small>2027 年 9 月 12–23 日</small><h2>冰島環島之旅</h2></div>
@@ -1756,20 +1725,7 @@ if(REAL){$("drvgrp").hidden=false;document.querySelectorAll(".rawonly").forEach(
 
 
 /* budget: one table — prices on the left, one column per person on the right */
-const SRC={
- bl:["Blue Lagoon 2026 價目","https://www.bluelagoon.com/travel-professionals/BL-ratecard2026"],
- hvamm:["Hvammsvík 官網","https://hvammsvik.com/"],
- sky:["Cars Iceland：Sky Lagoon 價錢","https://carsiceland.com/post/sky-lagoon"],
- myv:["Arctic Adventures：Mývatn 溫泉","https://adventures.is/iceland/attractions/myvatn-nature-baths"],
- whale:["North Sailing 胡薩維克賞鯨","https://www.northsailing.is/project-category/husavik/"],
- kayak:["Nonni Travel：冰河湖獨木舟","https://nonnitravel.is/?p=7708"],
- silf:["Nonni Travel：Silfra 浮潛","https://nonnitravel.is/?p=7733"],
- stok:["Stokksnes 入場費","https://beyondthemoments.com/what-to-know-before-visiting-stokksnes-vestrahorn-in-iceland"],
- tun:["Go Car Rental：隧道費","https://www.gocarrental.is/useful-information/vadlaheidargoeng-tunnel"],
- km:["Blue Car Rental：2026 油價和里程稅","https://www.bluecarrental.is/blog/iceland-fuel-prices-2026-did-car-rental-get-cheaper/"],
- volc:["Inside the Volcano：行程資料","https://insidethevolcano.com/the-tour"],
- food:["isnet：2026 冰島每日開支","https://isnet.is/guides/iceland-budget-realistic-2026-daily-cost"]
-};
+const SRC=DATA.BUDGET.src;
 /* scope: a = optional (only people ticked pay), p = every person, c = per car (shared), g = whole group (shared) */
 const B_=(id,name,price,qty,scope,o={})=>({dt:!!o.dt,id,name,price,qty,scope,est:!!o.est,note:o.note||"",on:o.on!==false,src:o.src===undefined?id:o.src,def:o.def!==false,conf:!!o.conf});
 /* budget categories can be collapsed; remembered on this device */
@@ -1780,16 +1736,10 @@ document.addEventListener("click",e=>{const tr=e.target.closest&&e.target.closes
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const tr=e.target.closest&&e.target.closest("#budget tr.cat");if(tr){e.preventDefault();bToggle(tr)}});
 /* Dorcas & Tebe 自己嘅項目：唔寫名，用紫色表示 */
 const DTBUD=(DT?(PRIV.BUDDT||[]):[]).map(x=>({...x,dt:true,name:String(x.name).replace(/^Dorcas\s*&\s*Tebe[：:]\s*/,"")}));
-const BUD=[
- ["溫泉（自選，只計參加的人）",[B_("hvamm","Hvammsvík 溫泉 Classic（D1）",6900,1,"a",{note:"起價，以官網為準"}),B_("sky","Sky Lagoon Saman（D10）",13990,1,"a",{note:"2026 年起價；Pure 通行證已改名"}),B_("myvb","Mývatn Nature Baths（D4，可選）",0,1,"a",{on:false,def:false,note:"可選行程；價錢以官網為準，未填"})]],
- ["活動（自選，只計參加的人）",[B_("kayak","冰河湖獨木舟（D8）",18400,1,"a",{note:"列明 5–9 月開團，要向公司確認 9/19 11:00 有團（補做版 09:00）"}),B_("glac","Troll 冰川健行＋攀冰（D7）",31729,1,"a",{src:"",note:"ISK 31,290＋國家公園費 ISK 439；14:00 集合"}),B_("horse","Polar Hestar 騎馬（D4）",18000,1,"a",{est:1,src:"",note:"價錢待確認，以官網為準"}),B_("silf","Silfra 浮潛（D11）",22900,1,"a",{note:"現場集合，不含接送"})]],
- ["飲食和入場（每人都有）",[B_("stok","西角山入場費（D6）",800,1,"p"),B_("bf","早餐（超市）",1500,12,"p",{est:1,src:"",note:"每日"}),B_("lunch","午餐（出外吃）",3500,11,"p",{est:1,src:"food",note:"每餐，咖啡店午餐約 3,000"}),B_("dinner","晚餐（出外吃）",6500,10,"p",{est:1,src:"food",note:"每餐，中價主菜約 4,500–5,000，另加飲品"}),B_("lob","赫本小龍蝦晚餐（D6）",11000,1,"p",{est:1,src:""})]],
- ["交通（每車，全組平均分攤）",[B_("car","租車 Zero Car（9/12 市區取車，Fiskislóð 22；9/22 市區還車，11 日）",18000,11,"c",{est:1,src:"",note:"每日價錢，9 月下旬 SUV／大旅行車估價，待報價；7 人加行李要較大的車"}),B_("carins","租車保險（SCDW＋碎石 GP＋沙塵 SAAP）",4500,11,"c",{est:1,src:"",note:"每日；碎石和沙塵是冰島最常見損壞，不要省；有些公司已包在日租，比較時看總價"}),B_("drv2","第二司機",1000,11,"c",{est:1,src:"",note:"每日；有些公司免費，取車時加名；每部車最少 2 個人可以駕駛"}),B_("km","道路里程費（每公里）",7,2000,"c",{src:"km",note:"2026 年起每公里約 6.95 ISK，數量 = 公里；有些租車公司已計入日租，這麼就剔走"}),B_("fuel","油費（約 2,000 公里）",29000,1,"c",{est:1,src:"km",note:"約 2,000 km × 每百公里 7 公升 × 約 205 ISK/L（2026 年油稅減了）；Costco 入油較便宜（要會員卡）"}),B_("tun","Vaðlaheiðargöng 隧道費",2200,1,"c",{est:1,note:"約 USD 17，網上繳"}),B_("parka","Parka 月費",490,1,"c",{src:"",note:"每部車開一個月費，免每次約 89 ISK 手續費；用完取消續訂"}),B_("park","停車費和雜費",6000,1,"c",{est:1,src:""})]],
- ["住宿（全組平均分攤，按上面「住宿」切換）",[B_("midh","D2 Miðhraun - Lava Resort（4 房 apartment）",108900,1,"g",{src:"",conf:1,note:"已確定；按每人 HKD 1,000 × 7 人、1 ISK = 0.0643 HKD 計；酒店早餐要另外付費（每人約 EUR 18），預算按自己解決計"}),B_("air1","D1 9/12 雷克雅維克 Reykjavík",90000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費；市中心較貴；選有停車位"}),B_("air3","D3 9/14 Old farm – Íslandsbærinn（Akureyri 附近）",100700,1,"g",{on:false,conf:1,src:"",note:"Agoda 總價 HKD 6,475，按 1 ISK = 0.0643 HKD 換算；不可退款"}),B_("air4","D4 9/15 米湖 Mývatn",75000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}),B_("air5","D5 9/16 埃伊爾斯塔濟 Egilsstaðir",60000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}),B_("air6","D6 9/17 赫本 Höfn",60000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}),B_("air7","D7 9/18 Hótel Jökulsárlón",70000,1,"g",{on:false,est:1,src:"",note:"估價，以酒店報價為準"}),B_("air8","D8 9/19 維克 Vík（Vík Apartments／Hotel Vík í Mýrdal）",70000,1,"g",{on:false,est:1,src:"",note:"整間屋（7 人）估價，已計服務費"}),B_("air9","D9 9/20 Brún（Austurbyggð 3, Laugarás；未定）",55000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}),B_("air10","D10 9/21 雷克雅維克 Reykjavík",90000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費；和 D11 連住 2 晚"}),B_("air11","D11 9/22 雷克雅維克 Reykjavík（第 2 晚）",90000,1,"g",{on:false,est:1,src:"",note:"Airbnb 整間屋（7 人）估價，已計服務費"}),B_("clean","Airbnb 清潔費",10000,9,"g",{on:false,est:1,src:"",note:"每次預訂收一次；冰河湖附近連住兩晚算一次"}),B_("hotel","酒店（7 人約 4 間房，Miðhraun 以外 10 晚）",90000,10,"g",{on:true,est:1,src:"food",note:"每晚，每間雙人房約 20,000–25,000；部分包早餐；Hótel Jökulsárlón 等可能更貴"}),...DTBUD.filter(x=>x.id!=="dthike")]],
- ...(DT?[["個人預算：出發前（只有你看到）",[B_("tins","旅遊保險",8000,1,"p",{est:1,src:"",note:"包醫療、行程取消、租車自負額（CDW excess）；約 HKD 500，按自己保單改"}),B_("sim","eSIM／漫遊數據",3000,1,"p",{est:1,src:"",note:"12 日約 5–10 GB；Síminn、Nova 當地卡或 eSIM"})]]]:[]),
- ...(DTBUD.some(x=>x.id==="dthike")?[["個人預算：額外（只計參加的人）",DTBUD.filter(x=>x.id==="dthike")]]:[]),
- ...(DT?[["個人預算：自己填（只有你看到）",[B_("flight","機票",0,1,"i",{src:"",note:"各自購買；用積分就填稅項"}),B_("own","其他自己的開支",0,1,"i",{src:"",note:"例如自己加的活動、行李超重"})]]]:[])
-];
+/* 預算項目由 DATA.BUDGET 生成（只限 T&D 嘅分類／私人項目照舊按 DT、PRIV.BUDDT 決定） */
+const BUDPIDS=new Set(DATA.BUDGET.cats.flatMap(c=>c.privIds||[]));
+const BUD=DATA.BUDGET.cats.flatMap(c=>{if(c.dt&&!DT)return [];if(c.privIds){const xs=DTBUD.filter(x=>c.privIds.includes(x.id));return xs.length?[[c.t,xs]]:[]}
+  const rs=(c.rows||[]).map(r=>B_(...r));if(c.privRest)rs.push(...DTBUD.filter(x=>!BUDPIDS.has(x.id)));return [[c.t,rs]]});
 /* 個人預算：各自付的項目，不計入大家一起付的總數；只有終極管理者看到 */
 const PERS=new Set(BUD.flatMap(([c,rs])=>/^個人預算/.test(c)?rs.map(r=>r.id):[]));
 /* 機票預填：只限 owner 本人自己那格（私人資料由伺服器下載，網頁原始碼不含數字） */
@@ -1835,7 +1785,7 @@ function build(){
 }
 /* 只計自己：已確認（已訂）／估算分開；未有價錢的項目列出來，不當 0 */
 function calc(){
-  const ppl=7,cars=2;/* 已確定：7 人、2 部車 */
+  const ppl=DATA.PARTY.people,cars=DATA.PARTY.cars;/* 已確定：7 人、2 部車 */
   if(!built)build();
   if(DT)rowsAll.forEach(r=>{const c=$("bc-"+r.id);if(c)r.on=c.checked;if(r.scope!=="i"&&$("bp-"+r.id)){r.price=Math.max(0,+$("bp-"+r.id).value||0);r.qty=Math.max(0,+$("bq-"+r.id).value||0)}});
   actRows.forEach(r=>{const c=$("mj-"+r.id);if(c)MJ[r.id]=c.checked});
@@ -1913,7 +1863,7 @@ function renderTips(){
   const TI=(h,fl)=>grp(h).filter(([a])=>!TIPX.test(a)&&(!fl||fl(a))).map(([a,b])=>[a,b,h,a]);
   const pick=(h,a,lab)=>{const it=grp(h).find(([x])=>x===a);return it?[[lab||a,it[1],h,a]]:[]};
   const tdl=xs=>`<dl class="tipsdl tgrid">${xs.map(([a,b,h,o])=>`<div><dt>${a}</dt><dd>${b}${h?ieB("tip",h+"|"+(o||a),"text",b):""}</dd></div>`).join("")}</dl>`;
-  const homeH=(()=>{let TD=null;try{TD=todayDay()}catch(e){}const first=days.find(x=>x.d>=1),pre=nowIS()<new Date(Date.UTC(2027,8,12)),raw=TD||(pre?first:null);let dh="";
+  const homeH=(()=>{let TD=null;try{TD=todayDay()}catch(e){}const first=days.find(x=>x.d>=1),pre=nowIS()<new Date(TDU("first")),raw=TD||(pre?first:null);let dh="";
     if(raw){const day=R(raw),k=sunKey[day.d],Nd=254+day.d,ns=(day.notes||[]).filter(n=>!/虛線框/.test(n[0])).map(n=>`<li>${hr(n[0])}</li>`).join(""),tot=drvTot(day);
       dh=`<div class="thd"><div class="thd-h"><b>${TD?"今日・":""}D${day.d} ${day.date}</b><button type="button" class="stlink" data-goday="${day.d}">看行程 ›</button></div><ul class="thd-f">${DT&&k&&pts[k]?`<li>日出 ${sunAt(Nd,pts[k][2],pts[k][1],1)}・日落 ${sunAt(Nd,pts[k][2],pts[k][1],0)}</li>`:""}${tot?`<li>車程約 ${fmt(tot)}，日落前要開完</li>`:""}</ul>${ns?`<ul class="thd-n">${ns}</ul>`:""}</div>`}
     const OFF=[["天氣","vedur.is","https://en.vedur.is/"],["安全警告","safetravel.is","https://safetravel.is/"],["路況","umferdin.is・電話 1777","https://umferdin.is/en"],["極光預報","vedur.is","https://en.vedur.is/weather/forecasts/aurora/"]];
@@ -2010,10 +1960,10 @@ let CANC={};try{CANC=JSON.parse(store.get("iceland-bcancel")||"{}")}catch(e){CAN
 let TASK={};try{TASK=JSON.parse(store.get("iceland-task")||"{}")||{}}catch(e){TASK={}}
 let BKV=store.get("iceland-bkv")==="day"?"day":"dl";   /* 預設按期限，最急的排最前 */
 let BKTOUCH=false;   /* 自己打開／收起過就不再自動打開第一組 */
-const T0=new Date(Date.UTC(2027,8,12));
+const T0=new Date(TDU("first"));
 const isoD=d=>d.toISOString().slice(0,10),mdD=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()}`;
 function bkDue(r){if(r[5])return {d:new Date(r[5]+"T00:00:00Z")};const lt=String(r[3]||""),m=String(r[1]).match(/D(-?\d+)/);
-  const at=m?new Date(Date.UTC(2027,8,11+ +m[1])):T0;if(/越早越好|訂機票後/.test(lt))return {asap:1};
+  const at=m?new Date(dUTC(+m[1])):T0;if(/越早越好|訂機票後/.test(lt))return {asap:1};
   let n=null,x;if((x=lt.match(/(\d+)\s*[–-]\s*(\d+)\s*個月/)))n=+x[2]*30;else if((x=lt.match(/(\d+)\s*個月/)))n=+x[1]*30;
   else if((x=lt.match(/(\d+)\s*[–-]\s*(\d+)\s*星期/)))n=+x[2]*7;else if((x=lt.match(/(\d+)\s*星期/)))n=+x[1]*7;
   else if(/一兩日/.test(lt))n=2;else if(/幾日/.test(lt))n=4;else if(/一星期/.test(lt))n=7;if(n==null)return null;return {d:new Date(at-n*864e5)}}
@@ -2035,14 +1985,14 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.bk;if(!id)return;if(e.target.checked)BKC[id]=1;else delete BKC[id];store.set("iceland-bkc",JSON.stringify(BKC));const li=e.target.closest("li");li.classList.toggle("done",e.target.checked);{const cx=li.querySelector(".bkx:not(.bkact)");if(e.target.checked&&!cx&&!/不接受訂位/.test(li.textContent)){const m=li.querySelector(".bkmore")||li.querySelector(".bkm");m.insertAdjacentHTML("afterend",cxHTML(id))}else if(!e.target.checked&&cx)cx.remove()}const bid=bkBud((li.querySelector(".bkn")||{}).textContent||""),ex=li.querySelector(".bkact");if(bid){if(e.target.checked&&!ex)li.insertAdjacentHTML("beforeend",actHTML(bid));if(!e.target.checked&&ex)ex.remove()}bkProg()});
 /* group booking items by the first day number in their date text; ids stay bk{category}_{row} so old ticks survive */
 const BOOKDT=(PRIV.BOOKDT||["",[]]);
-const BKHIDE=/^(不接受訂位|Vök Baths|GeoSea|Messinn|Settlement Center|Strikið|Vogafjós|Hof 一帶晚餐|旅遊保險|safetravel|再確認|Parka|離線地圖|eSIM|Lava Show|Perlan)/;
+const BKHIDE=DATA.BOOKRULE.hide;
 /* ===== 任務：事項、期限、狀態、連結 =====
    狀態：todo 未訂／未做、done 已訂／已做、recheck 要再確認、na 不用訂。存在 TASK（會同步）；舊的剔格（BKC／PREK）當做「已訂」。
    自動「要再確認」：免費取消期限前 14 日；受天氣影響的活動出發前 7 日（在那段時間再選「已訂」就當確認了）。 */
-const TIMP=/^(租車|9\/\d+ 住宿|.*冰川健行|旅遊保險|駕駛執照|離線地圖)/,TWX=/獨木舟|冰川健行|賞鯨|冰浮|騎馬|浮潛/;
-const PREDUE={"旅遊保險":"asap","駕駛執照":"2027-07-31","8 月尾再確認":"2027-08-31"},PREDEF="2027-08-29";
+const TIMP=DATA.BOOKRULE.imp,TWX=DATA.BOOKRULE.wx;
+const PREDUE=DATA.BOOKRULE.due,PREDEF=DATA.BOOKRULE.dueDef;
 /* 徒步團免費取消期限：按名稱搵返嗰行（BOOKDT 行數會變） */
-const CANCDEF=()=>{if(!DT)return {};const i=(BOOKDT[1]||[]).findIndex(r=>/Laugavegur/.test(r[0]));return i>=0?{[`bk${BOOK.length}_${i}`]:"2027-08-23"}:{}};
+const CANCDEF=()=>{if(!DT)return {};const o={};DATA.BOOKRULE.cancelDT.forEach(([re,d])=>{const i=(BOOKDT[1]||[]).findIndex(r=>re.test(r[0]));if(i>=0)o[`bk${BOOK.length}_${i}`]=d});return o};
 /* 已揀／已訂住宿：用官方網站（只限現有資料已有嘅網址）；冇就留空，唔再自動跳去 Airbnb 搜尋 */
 /* D&T 自己嘅住宿：同一間（名一樣）喺「Dorcas & Tebe 預訂」再出現一次就合併成一張，資料（供應商、確認編號、條款）全部保留 */
 const dtnKey=x=>String(x&&x[1]||"").split(/[，,（(]/)[0].trim(),
@@ -2057,7 +2007,7 @@ function taskAll(){const L=[],dn=n=>{const m=String(n).match(/D(-?\d+)/);return 
   const dupBk=new Set();if(DT)try{DTNIGHTS.forEach(x=>dtnBk(x).forEach(([r,ri])=>dupBk.add(ri)))}catch(e){}
   cats.forEach(([h,rows],ci)=>rows.forEach((r,ri)=>{if(BKHIDE.test(r[0])||r[0]==="不接受訂位"||r[0]==="住宿")return;if(ci===BOOK.length&&rows===BOOKDT[1]&&dupBk.has(ri))return;const id=`bk${ci}_${ri}`,d=dn(r[1]);
     L.push({id,kind:"bk",dt:ci===BOOK.length&&rows===BOOKDT[1],name:r[0],cat:h.replace(/（.*）/,""),day:d!=null&&d>=1?d:null,when:r[1],due:bkDue(r),link:link(r[2]),r,legacy:!!BKC[id]||/^已訂/.test(String(r[4]||""))})}));
-  const PREHIDE=/^(溫泉用品|轉插和充電|信用卡|取車檢查|8 月尾再確認|預訂確認)$/;
+  const PREHIDE=DATA.BOOKRULE.preHide;
   [...(DT&&FLIGHTS?[[["機票","每人自己買；按「航班」看航段"],"fly"]]:[]),...PRECHK.map((x,i)=>[x,"p"+i]).filter(([x])=>!PREHIDE.test(x[0]))].forEach(([[a,b],id])=>{
     const dd=PREDUE[a]||PREDEF;L.push({id,kind:"pre",name:a,note:b,day:null,due:dd==="asap"?{asap:1}:{d:new Date(dd+"T00:00:00Z"),sug:1},legacy:!!PREK[id]})});
   STAYS.forEach((x,i)=>{const id="stay"+i;let o=null;try{o=stayInfo(i,x[0])}catch(e){}const nm=o&&o.name?o.name:x[1].replace(/（.*?）/g,"");
@@ -2069,7 +2019,7 @@ function taskAll(){const L=[],dn=n=>{const m=String(n).match(/D(-?\d+)/);return 
 function tStat(t){const x=TASK[t.id],now=+todayISO();let s=x&&x.s?x.s:t.na0?"na":t.legacy?"done":"todo",auto="";
   if(s==="done"){const cx=CANC[t.id]||CANCDEF()[t.id];let from=null;
     if(cx){const c=new Date(cx+"T00:00:00Z"),left=Math.round((c-now)/864e5);if(left>=0&&left<=14){auto=`${mdD(c)} 前可以免費取消，確認要不要保留`;from=+c-14*864e5}}
-    if(!auto&&t.day!=null&&TWX.test(actTx(t.name))){const dd=new Date(Date.UTC(2027,8,11+t.day)),left=Math.round((dd-now)/864e5);if(left>=0&&left<=7){auto="出發前 7 日：看天氣，確認有團和集合時間";from=+dd-7*864e5}}
+    if(!auto&&t.day!=null&&TWX.test(actTx(t.name))){const dd=new Date(dUTC(t.day)),left=Math.round((dd-now)/864e5);if(left>=0&&left<=7){auto="出發前 7 日：看天氣，確認有團和集合時間";from=+dd-7*864e5}}
     if(auto&&x&&x.t&&x.t>=from)auto="";if(auto)s="recheck"}
   return {s,auto}}
 const TST={todo:["未訂","todo"],done:["已訂","ok"],recheck:["要再確認","chg"],na:["不用訂","na"]},TSTP={todo:"未做",done:"已做",recheck:"要再確認",na:"不用做"};
@@ -2339,13 +2289,13 @@ function TIPMOVE(){try{renderTips()}catch(e){return}const pn=k=>$("tc-"+k),wrap=
   if(pg==="home"&&$("homeMore")){const p=pn("home");if(p){p.hidden=false;$("homeMore").replaceChildren(p)}}
   if(pg==="prep"){wrap("prepKnow","📖","出發須知","know")}
   if(pg==="budget"){wrap("budSave","💡","省錢貼士","save")}}
-const HPHASE=()=>{const t=nowIS(),st=DT?Date.UTC(2027,8,5):Date.UTC(2027,8,12),en=Date.UTC(2027,8,24);return t>=en?1:t>=st?3:t>=st-7*864e5?2:1};
+const HPHASE=()=>{const t=nowIS(),st=DT?TDU("adminFrom"):TDU("first"),en=TDU("end");return t>=en?1:t>=st?3:t>=st-7*864e5?2:1};
 /* 總覽地圖：行程未定，暫時只放冰島輪廓（用 data.js 海岸線），不畫路線和地點；將來換插畫地圖 */
 function ovSil(){try{const C=DATA.coast,k=Math.cos(65*Math.PI/180),P=C.map(([x,y])=>[x*k,-y]),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,S=100/w;
   const Q=P.map(p=>[(p[0]-x0)*S+6,(p[1]-y0)*S+6]),f=v=>v.toFixed(1),mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],m0=mid(Q[Q.length-1],Q[0]),d=`M${f(m0[0])} ${f(m0[1])}`+Q.map((p,i)=>{const m=mid(p,Q[(i+1)%Q.length]);return `Q${f(p[0])} ${f(p[1])} ${f(m[0])} ${f(m[1])}`}).join("")+"Z",H=(h*S+12).toFixed(1);
   return `<div class="ovsil"><svg viewBox="0 0 112 ${H}" role="img" aria-label="冰島輪廓"><defs><linearGradient id="ovsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sil1)"/><stop offset="1" stop-color="var(--sil2)"/></linearGradient></defs><path d="${d}" fill="url(#ovsg)" stroke="var(--sil3)" stroke-width=".5" stroke-linejoin="round"/></svg><div class="ovsil-t"><b>Iceland</b><span>路線地圖會在行程確定後加上</span></div></div>`}catch(e){return ""}}
 function renderHome(){const box=$("homeTop");if(!box)return;$("home").dataset.mode="";{const mc=$("mapcol");if(mc&&box.contains(mc))($("homeMap")||$("view-trip")).appendChild(mc)}
-  let TD=null;try{TD=todayDay()}catch(e){}const T0=Date.UTC(2027,8,12),dd=Math.ceil((T0-nowIS())/864e5),N=days.filter(x=>x.d>=1).length;
+  let TD=null;try{TD=todayDay()}catch(e){}const T0=TDU("first"),dd=Math.ceil((T0-nowIS())/864e5),N=days.filter(x=>x.d>=1).length;
   const prog=TD&&TD.d>=1?`<div class="hbig">第 ${TD.d} 日<small> / ${N} 日</small></div><div class="hbar"><i style="width:${Math.round(TD.d/N*100)}%"></i></div><p class="hrem">今日係第 ${TD.d} 日 · 尚餘 ${N-TD.d} 日</p>`:dd>0?`<div class="hbig">${dd}<small> 日後出發</small></div><div class="hbar"><i style="width:0%"></i></div>`:`<div class="hbig">旅程完成</div>`;
   /* 重要提醒：今日（出發前就是第一日）的出發時間、重點行程、天氣 */
   const first=days.find(x=>x.d>=1),raw=TD||first;let rem="";
@@ -2396,7 +2346,7 @@ function homeTodo(TD,PH){if(!(DT||REAL)||typeof taskAll!=="function")return "";l
 /* 今日天氣：Open-Meteo（免費、免 API key）；只有 16 日內才有預報 */
 const WXC={0:"晴",1:"大致晴",2:"部分有雲",3:"陰",45:"有霧",48:"有霧",51:"毛毛雨",53:"毛毛雨",55:"毛毛雨",61:"小雨",63:"雨",65:"大雨",66:"冷雨",67:"冷雨",71:"小雪",73:"雪",75:"大雪",77:"雪粒",80:"驟雨",81:"驟雨",82:"大驟雨",85:"陣雪",86:"大陣雪",95:"雷暴",96:"雷暴",99:"雷暴"};
 function homeWx(d,k){const el=$("hwx");if(!el)return;const link=`<a href="https://en.vedur.is/weather/forecasts/areas/" target="_blank" rel="noopener">vedur.is ↗</a>`;
-  const date=new Date(Date.UTC(2027,8,11+d)).toISOString().slice(0,10),diff=(Date.parse(date)-nowIS())/864e5;
+  const date=new Date(dUTC(d)).toISOString().slice(0,10),diff=(Date.parse(date)-nowIS())/864e5;
   if(!k||!pts[k]){el.innerHTML=link;return}
   if(diff>15){el.innerHTML=`出發前 16 日內才有預報・${link}`;return}
   const ck="iceland-wx-"+date+"-"+k;try{const c=JSON.parse(sessionStorage.getItem(ck)||"null");if(c){el.innerHTML=c+"・"+link;return}}catch(e){}
@@ -2413,7 +2363,7 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;cons
 /* 每日標題旁的天氣：出發前 16 日內才有預報 */
 function dayWx(){document.querySelectorAll("#panel .dwx[data-wxd]").forEach(el=>{const d=+el.dataset.wxd,raw=days.find(x=>x.d===d);if(!raw)return;let day;try{day=R(raw)}catch(e){day=raw}
   const k=sunKey[d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null);if(!k||!pts[k])return;
-  const date=new Date(Date.UTC(2027,8,11+d)).toISOString().slice(0,10),diff=(Date.parse(date)-nowIS())/864e5;if(diff>15||diff<-1)return;
+  const date=new Date(dUTC(d)).toISOString().slice(0,10),diff=(Date.parse(date)-nowIS())/864e5;if(diff>15||diff<-1)return;
   const show=t=>{el.textContent=t;el.hidden=false},ck="iceland-wxs-"+date+"-"+k;try{const c=JSON.parse(sessionStorage.getItem(ck)||"null");if(c){show(c);return}}catch(e){}
   const [,lon,lat]=pts[k];fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&wind_speed_unit=ms&timezone=Atlantic%2FReykjavik&start_date=${date}&end_date=${date}`).then(r=>r.json()).then(j=>{const D=j&&j.daily;if(!D||!D.time||!D.time.length)return;
     const t=`${WXC[D.weather_code[0]]||""} ${Math.round(D.temperature_2m_min[0])}–${Math.round(D.temperature_2m_max[0])}°C · 雨 ${D.precipitation_probability_max[0]??"—"}% · 風 ${Math.round(D.wind_speed_10m_max[0])} m/s`.trim();
@@ -2467,7 +2417,7 @@ window.addEventListener("resize",navSync);
 const SN0=x=>String(x==null?"":x).replace(/<[^>]+>/g," ").replace(/⟦[^⟧]*⟧/g,"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/ð/g,"d").replace(/þ/g,"th").replace(/æ/g,"ae").replace(/ø/g,"o").replace(/\s+/g," ").trim();
 const PLAIN=x=>String(x==null?"":x).replace(/<details[\s\S]*?<\/details>/g,"").replace(/<[^>]+>/g,"").replace(/⟦[^⟧]*⟧/g,"").replace(/\s+/g," ").trim();
 const withEn=n=>{try{return addEn(String(n))}catch(e){return String(n)}};
-const SALIAS=[["4wd","4x4","4×4","四驅","f 路"],["極光","aurora","northern lights"],["溫泉","hot spring","lagoon","laug"],["瀑布","foss","waterfall"],["冰川","glacier","jokull"],["黑沙灘","black sand","reynisfjara"],["鯨","whale"],["潮汐","潮退","tide"],["日落","sunset"],["日出","sunrise"],["超市","bonus","kronan","netto"],["油站","n1","olis","入油"]].map(g=>g.map(x=>SN0(x)));
+const SALIAS=DATA.SEARCH.alias.map(g=>g.map(x=>SN0(x)));
 const sVar=w=>{const g=SALIAS.find(g=>g.some(x=>x===w));return g?g:[w]};
 let SIDX=null;
 function buildIdx(){const I=[],seen=new Set(),add=(cat,title,sub,act,extra)=>{const t=PLAIN(title);if(!t)return;const key=cat+"|"+SN0(t)+"|"+(act.d??"");if(seen.has(key))return;seen.add(key);I.push({cat,title:t,sub,act,h:SN0(t),x:SN0([t,sub,extra||""].join(" "))})};
@@ -2753,7 +2703,7 @@ if(DL.on){DL.load();
       if(!on){DL.msg[k]="未下載，需要網絡";return DL.paint()}await DL.fetch1(k);if(DL.have[k])DL.view(k);return}
     if(t.dataset.dlrmall)DL.rmAll();else DL.all()},true)}
 /* 冰島日期（Atlantic/Reykjavik）→ 當日 00:00 UTC 毫秒 */
-const isDay=t=>{try{return Date.parse(new Intl.DateTimeFormat("en-CA",{timeZone:"Atlantic/Reykjavik",year:"numeric",month:"2-digit",day:"2-digit"}).format(t))}catch(e){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}};
+const isDay=t=>{try{return Date.parse(new Intl.DateTimeFormat("en-CA",{timeZone:TDATE.tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(t))}catch(e){const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}};
 /* 冰島時間（上午 04:55:00），每秒更新 */
 /* 今日頁（出發前）：每日一張圖＋2–3 個重點，左右滑；撳卡片去當日時間表 */
 function DAYCARDS(){return days.filter(x=>x.d>=1).map(r=>{let day;try{day=R(r)}catch(e){ERR("每日重點 D"+r.d,e);day=r}const ks=[...new Set((day.legs||[]).filter(l=>!l.c2).flatMap(l=>[l.a,l.b]))].filter(k=>pts[k]&&pts[k][3]!=="stay"),ns=ks.map(k=>{const n=String(pts[k][0]).replace(/（.*?）/g,"").trim();const z=n.split(/\s+/).filter(w=>!/^[A-Za-zÀ-ÿÞþÐðÆæ’'.\-]+$/.test(w)).join(" ");return (z.match(/[\u4e00-\u9fff]/g)||[]).length>2?z:n}).filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,3);
@@ -2762,7 +2712,7 @@ function ISCLK(){const t=new Date(nowIS()),H=t.getUTCHours(),p=n=>String(n).padS
 setInterval(()=>{const el=document.querySelectorAll("[data-istime]");if(el.length){const h=ISCLK();el.forEach(e=>e.innerHTML=h)}},1000);
 function bpassHTML(){const now=nowIS(),t=new Date(now),H=t.getUTCHours(),hh=`<small>${H<12?"上午":"下午"}</small>${H%12||12}`,mm=String(t.getUTCMinutes()).padStart(2,"0");
   /* 倒數卡（F 款）：路線進度條；出發前＝準備進度，旅程中＝第幾日；階段按冰島日期 */
-  const S=Date.UTC(2026,8,12),T0=Date.UTC(2027,8,12),T1=Date.UTC(2027,8,23),N=Math.round((T1-T0)/864e5)+1,td=isDay(now),
+  const S=TDU("countFrom"),T0=TDU("first"),T1=TDU("last"),N=Math.round((T1-T0)/864e5)+1,td=isDay(now),
     st=td<T0?0:td===T0?1:td<T1?2:td===T1?3:4,dx=Math.round((td-T0)/864e5)+1,
     big=[`<em class="fcn">${Math.round((T0-td)/864e5)}</em><small class="fcu">日後出發</small>`,"冰島之旅正式開始！",`冰島之旅第 ${dx}\u00a0日`,"冰島之旅最後一日","冰島之旅圓滿結束 ✨"][st],
     p=st===0?Math.max(0,Math.min(100,(now-S)/(T0-S)*100)):st===4?100:dx/N*100,
@@ -2770,7 +2720,7 @@ function bpassHTML(){const now=nowIS(),t=new Date(now),H=t.getUTCHours(),hh=`<sm
   return `<section class="fcd noen" aria-label="倒數"><div class="fcph" aria-hidden="true"></div><div class="fct"><b>${big}</b><span>9.12 — 9.23</span></div><div class="fcb"><i style="width:${p}%"></i>${st>=1&&st<=3?`<u class="car" style="left:${p}%">🚙</u>`:`<u style="left:${p}%">✈️</u>`}</div><div class="fcr"><span>${lab[0]}</span><span>${lab[1]}</span></div><div class="fcr fci"><small>冰島當地時間</small><em class="fctm" data-istime>${ISCLK()}</em></div></section>`}
 /* 冰島午夜自動更新倒數卡（唔使重新載入）；返回分頁時亦更新 */
 {const re=()=>document.querySelectorAll("section.fcd").forEach(el=>{try{el.outerHTML=bpassHTML()}catch(e){}});
- const tick=()=>{const n=new Date();let ms;try{const f=new Intl.DateTimeFormat("en-GB",{timeZone:"Atlantic/Reykjavik",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(n),g=k=>+f.find(x=>x.type===k).value;ms=(86400-(g("hour")*3600+g("minute")*60+g("second")))*1000-n.getMilliseconds()+500}catch(e){ms=864e5-(n%864e5)+500}
+ const tick=()=>{const n=new Date();let ms;try{const f=new Intl.DateTimeFormat("en-GB",{timeZone:TDATE.tz,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(n),g=k=>+f.find(x=>x.type===k).value;ms=(86400-(g("hour")*3600+g("minute")*60+g("second")))*1000-n.getMilliseconds()+500}catch(e){ms=864e5-(n%864e5)+500}
    setTimeout(()=>{re();tick()},Math.max(1000,ms))};tick();
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)re()})}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-docs]");if(!b)return;e.preventDefault();e.stopPropagation();DOCX.open(b.dataset.docs.split(","))},true);
@@ -2956,7 +2906,7 @@ const TODAY={d:null,docMode:"date",
     return `<div class="tgrid2">${stayT}${wx}${sun}</div>`},
   /* root：今日頁 box 或者行程頁當日卡；天氣只填入呢個容器（兩頁同時存在都唔會互相搶） */
   wx(raw,day,root){const R=root||document,k=sunKey[raw.d]||((day.legs||[]).length?day.legs[day.legs.length-1].b:null);if(!k||!pts[k])return;
-    const date=new Date(Date.UTC(2027,8,11+raw.d)).toISOString().slice(0,10),diff=(Date.parse(date)-nowIS())/864e5;if(diff>15||diff<-1)return;
+    const date=new Date(dUTC(raw.d)).toISOString().slice(0,10),diff=(Date.parse(date)-nowIS())/864e5;if(diff>15||diff<-1)return;
     const [,lon,lat]=pts[k];try{TODAY.aur(raw,day,lat,lon,date,diff,R)}catch(e){}fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&wind_speed_unit=ms&timezone=Atlantic%2FReykjavik&start_date=${date}&end_date=${date}`).then(r=>r.json()).then(j=>{const D=j&&j.daily;const a=R.querySelector("[data-twx]");if(!D||!D.time||!D.time.length||!a||!a.isConnected)return;
       a.innerHTML=`<b title="${WXC[D.weather_code[0]]||""}">${TODAY.wxIcon(D.weather_code[0])}</b><span>${Math.round(D.temperature_2m_max[0])}° / ${Math.round(D.temperature_2m_min[0])}°</span><small>風 ${Math.round(D.wind_speed_10m_max[0])} m/s</small>`;
       try{const tp=wxTips(D),bx=TODAY.box;if(tp.length&&bx&&R===bx){let sec=bx.querySelector(".tnotes");if(!sec){const q=bx.querySelector(".tquick")||bx.querySelector(".tdsB");if(!q)return;q.insertAdjacentHTML("afterend",`<section class="tcard tnotes noen"><div class="thd2"><b>⚠️ 今日注意</b></div><ul></ul></section>`);sec=bx.querySelector(".tnotes")}
@@ -3007,15 +2957,15 @@ const TODAY={d:null,docMode:"date",
     const bd=kk.map(k=>{const v=TODAY.art(k,day);return [k,SPV[v]?SPV[v].t:String(spNm(k)).replace(/（.*?）/g,"").trim(),v]});
     if(!bd.length)return "";
     return `<section class="tcard tquick noen"><div class="thd2"><b>📍 今日重點</b></div>${bd.length?`<div class="bdgs noen" style="--n:${bd.length}">${bd.map(([k,n,v])=>`<button type="button" class="bdg" data-k="${k}" data-spk="${k}" data-art="${v}">${window.LANDING?LANDING.badge(v,72):""}<span>${E(n)}</span></button>`).join("")}</div>`:""}</section>`}catch(e){return ""}},
-  render(bx){const box=bx||TODAY.box||$("homeToday");if(!box)return;TODAY.box=box;if(nowIS()<Date.UTC(2027,8,12)){box.innerHTML=bpassHTML()+`<section class="ovdc" aria-label="每日重點"><h3 class="ovmt">每日重點</h3><div class="ovdcs">${DAYCARDS()}</div></section>`;box.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{store.set("iceland-tsub","trip");view("trip");select(+b.dataset.dc);window.scrollTo(0,0)});return}const L=TODAY.ids();if(TODAY.d==null||(!L.includes(TODAY.d)&&!(L.length===0&&days.some(x=>x.d===TODAY.d))))TODAY.d=TODAY.start();
+  render(bx){const box=bx||TODAY.box||$("homeToday");if(!box)return;TODAY.box=box;if(nowIS()<TDU("first")){box.innerHTML=bpassHTML()+`<section class="ovdc" aria-label="每日重點"><h3 class="ovmt">每日重點</h3><div class="ovdcs">${DAYCARDS()}</div></section>`;box.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{store.set("iceland-tsub","trip");view("trip");select(+b.dataset.dc);window.scrollTo(0,0)});return}const L=TODAY.ids();if(TODAY.d==null||(!L.includes(TODAY.d)&&!(L.length===0&&days.some(x=>x.d===TODAY.d))))TODAY.d=TODAY.start();
     /* 非管理者：旅程期間只顯示當日行程；未出發顯示「行程預覽」（可換日）；旅程完結顯示完成狀態 */
-    let PVN="";if(!DT){let t0=null;try{t0=todayDay()}catch(e){}const pre=nowIS()<Date.UTC(2027,8,12);
+    let PVN="";if(!DT){let t0=null;try{t0=todayDay()}catch(e){}const pre=nowIS()<TDU("first");
       if(t0&&L.includes(t0.d)){TODAY.d=t0.d}
       else if(pre&&L.length){TODAY.d=L.includes(1)?1:L[0];PVN=`<p class="muted pvnote">旅程尚未開始（9月12日出發）。以下為第一日行程預覽，旅程開始後會自動顯示當日行程。</p>`}
       else{box.innerHTML=`<section class="tcard thero"><div class="tsub noen">旅程已完成</div><h2 class="tdate">冰島 2027 旅程已完成</h2><p class="muted">整段行程可在「行程」查看。</p></section>`;return}}
     const raw=days.find(x=>x.d===TODAY.d);if(!raw){box.innerHTML="";return}
     const day=TODAY.dayOf(raw),ru=TODAY.routeUrl(day),E=DOCX.esc;
-    const dt=new Date(Date.UTC(2027,8,11+raw.d)),wd="日一二三四五六"[dt.getUTCDay()],td=(()=>{try{return todayDay()}catch(e){return null}})();
+    const dt=new Date(dUTC(raw.d)),wd="日一二三四五六"[dt.getUTCDay()],td=(()=>{try{return todayDay()}catch(e){return null}})();
     const dd=DOCX.all().filter(x=>x.d===raw.d),docs=dd.length?`<section class="tcard"><div class="thd2 noen"><b>🎫 今日票券及文件</b></div>${dd.map(DOCX.item).join("")}</section>`:"";
     box.innerHTML=`<section class="tcard thero" data-d="${raw.d}">${td&&td.d===raw.d?"":`<div class="tsub noen">行程預覽</div>`}<div class="tdrow"><h2 class="tdate">${dLab(raw.d)} · ${dFmt(raw.date)||`9月${dt.getUTCDate()}日（${wd}）`}</h2>${TODAY.ver(raw)}</div>${(()=>{const m=drvTot(day),h=Math.floor(m/60),mi=m%60;return TODAY.headB(raw,day,null,{part:"sum",rt:TODAY.routeLat(raw,day),drv:m?`${h?h+" 小時":""}${mi?(h?" ":"")+mi+" 分":""}`:""})})()}${PVN}<div class="chips tchips noen" role="group" aria-label="選擇日子"${DT?"":" hidden"}>${L.map(d=>{const r=days.find(x=>x.d===d)||{};return `<button type="button" data-tday="${d}" aria-pressed="${d===raw.d}"${td&&td.d===d?' class="istoday"':""}>${dLab(d)}</button>`}).join("")}</div>
       ${DT&&td&&L.includes(td.d)&&td.d!==raw.d?`<div class="tbtns"><button type="button" data-tgo="now">今日</button></div>`:""}</section>${TODAY.quick(raw,day)}${TODAY.dep(raw,day,!!(td&&td.d===raw.d),ru)}<section class="tcard tenv">${TODAY.headB(raw,day,null,{part:"env"})}</section>
@@ -3038,7 +2988,7 @@ function MARKDAYS(root){let td=null;try{td=todayDay()}catch(e){}if(!root)return;
 function TRIPTAB(){let td=null;try{td=todayDay()}catch(e){}if(HPHASE()===3&&td){store.set("iceland-tsub","trip");view("trip");try{select(td.d)}catch(e){}}else view(store.get("iceland-tsub")==="trip"?"trip":"home");try{navSync()}catch(e){}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tsub]");if(!b)return;const v=b.dataset.tsub;store.set("iceland-tsub",v);view(v);if(v==="trip"){let td=null;try{td=todayDay()}catch(err){}if(HPHASE()===3&&td)try{select(td.d)}catch(err){}}try{navSync()}catch(err){}});
 function AUTOV(pv){let v=null;try{if(sessionStorage.getItem("iceland-auto"))v=pv||store.get("iceland-tab")}catch(e){}
-  if(!v){const P=HPHASE(),en=Date.UTC(2027,8,24);v=nowIS()>=en?"home":"today";try{sessionStorage.setItem("iceland-auto","1")}catch(e){}}
+  if(!v){const P=HPHASE(),en=TDU("end");v=nowIS()>=en?"home":"today";try{sessionStorage.setItem("iceland-auto","1")}catch(e){}}
   if(v==="prep"&&$("tab-prep").hidden)v="home";if(v==="today"&&$("tab-today").hidden)v="home";if(!["home","trip","prep","budget","today"].includes(v))v="home";view(v);try{navSync()}catch(e){}}
 
 /* 「今日」tab：旅程期間（9/5–9/24）才出現；管理者版一直顯示做預覽 */
@@ -3048,7 +2998,7 @@ TODAY.show=true;   /* 「今日」是獨立分頁：旅程中自動顯示當日�
 $("tab-today").addEventListener("click",()=>view("today"));
 /* ===== 總覽併入行程：頂部倒數／旅程進度；每日加住宿、天氣、日出日落；旅程期間加四個連結 ===== */
 function tripHero(){const box=$("tripHero");if(!box)return;const PH=HPHASE();if(PH!==3){box.innerHTML="";return}const N=days.filter(x=>x.d>=1).length;let TD=null;try{TD=todayDay()}catch(e){}
-  const dd=Math.ceil((Date.UTC(2027,8,12)-nowIS())/864e5);
+  const dd=Math.ceil((TDU("first")-nowIS())/864e5);
   const main=PH===3&&TD?(TD.d>=1?`第 ${TD.d} 日<small> / ${N} 日</small>`:`${dLab(TD.d)}<small> 你和 Tebe 的行程</small>`):dd>0?`${dd}<small> 日後出發</small>`:`旅程完成`;
   const pct=PH===3&&TD&&TD.d>=1?Math.round(TD.d/N*100):0;
   box.innerHTML=`<section class="hcard thhero noen" title="2027 年 9 月 12–23 日 · ${N} 日環島 · 7 人"><div class="thrw"><div class="thbig">${main}</div><div class="hbar" aria-hidden="true"><i style="width:${pct}%"></i></div>${PH===3&&TD&&sel!==TD.d?`<button type="button" class="thnow" data-thnow>今日 ›</button>`:""}</div></section>`;
@@ -3073,8 +3023,8 @@ try{if(!$("home").hidden)renderHome()}catch(e){}
 /* 已登入（有 Gmail 工作階段＋角色）就直接進入，不顯示封面 */
 const AUTHED=(()=>{try{return !!(localStorage.getItem("iceland-gsk")&&ROLE)}catch(e){return false}})();
 try{if(window.LANDING&&!AUTHED&&!document.getElementById("landing")){
-  const n=nowIS(),left=Math.ceil((Date.UTC(2027,8,12)-n)/864e5),td=todayDay(),o={left:Math.max(0,left),role:false,gButton};
-  if(td){const raw=td,dt=new Date(Date.UTC(2027,8,11+raw.d)),k=(raw.legs||[]).flatMap(l=>[l.a,l.b]).find(k=>pts[k]&&pts[k][3]==="spot");o.trip=true;o.dayKey=k;o.dateTxt="週"+"日一二三四五六"[dt.getUTCDay()]+" 9月"+dt.getUTCDate()+"日";o.dayTxt=dLab(raw.d)}
+  const n=nowIS(),left=Math.ceil((TDU("first")-n)/864e5),td=todayDay(),o={left:Math.max(0,left),role:false,gButton};
+  if(td){const raw=td,dt=new Date(dUTC(raw.d)),k=(raw.legs||[]).flatMap(l=>[l.a,l.b]).find(k=>pts[k]&&pts[k][3]==="spot");o.trip=true;o.dayKey=k;o.dateTxt="週"+"日一二三四五六"[dt.getUTCDay()]+" 9月"+dt.getUTCDate()+"日";o.dayTxt=dLab(raw.d)}
   LANDING.show(o)}}catch(e){}
 }
 privUnlock().then(()=>__load(__start),()=>__load(__start));
