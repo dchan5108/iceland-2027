@@ -1,15 +1,15 @@
 /* ===== Design tokens：淺色（所有 CSS 變數集中喺呢度） ===== */
 :root{
-  --bg:#f6f1e6;
-  --fg:#24302a;
-  --muted:#6a6e64;
-  --line:#e4dac6;
-  --sea:#d9e6ea;
-  --land:#f4eee1;
-  --coast:#9fb7bf;
-  --route:#4f6b3d;
-  --pill:#fffcf5;
-  --pill-fg:#4f6b3d;
+  --bg:#f3f6f7;
+  --fg:#1f2a30;
+  --muted:#64727a;
+  --line:#d8e1e5;
+  --sea:#d6e6ec;
+  --land:#eef2f3;
+  --coast:#8fb0bb;
+  --route:#1f5f7a;
+  --pill:#ffffff;
+  --pill-fg:#1f5f7a;
   --stay:#c2412d;
   --spot:#1d2833;
   --chg:#6d45c6;
@@ -17,10 +17,10 @@
   --meal:#a8580a;
   --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
   --serif:"Songti TC","Noto Serif TC","Source Han Serif TC","Noto Serif CJK TC","PMingLiU",serif;
-  --ok:#4f6b3d;
-  --card:#fffcf5;
-  --shadow:0 1px 2px rgba(70,58,36,.05),0 8px 22px rgba(70,58,36,.07);
-  --ice:#eef3f5;
+  --ok:#1f5f7a;
+  --card:#ffffff;
+  --shadow:0 1px 2px rgba(31,42,48,.05),0 8px 22px rgba(31,42,48,.07);
+  --ice:#e8f0f3;
   --pc0:#2a78d6;
   --pc1:#eb6834;
   --pc2:#1baf7a;
@@ -36,21 +36,21 @@
   --mt2:#9fb3b4;
   --snow:#ffffff;
   --turf:#6f9a5b;
-  --house:#e9e2d2;
+  --house:#e3e8ea;
   --door:#8a5a3c;
   --knit:#1d6e8a;
-  --ok2:#4f6b3d;
+  --ok2:#1f5f7a;
   --warn:#a8580a;
   --warnbg:#f8e6df;
-  --okbg:#e6ecdb;
-  --nav:rgba(250,246,237,.92);
-  --accent-bg:#ebeedf;
-  --shadow-l:0 10px 30px rgba(70,58,36,.12);
+  --okbg:#d9ecf1;
+  --nav:rgba(243,246,247,.92);
+  --accent-bg:#d9ecf1;
+  --shadow-l:0 10px 30px rgba(31,42,48,.12);
   --r-l:16px;
   --r-m:12px;
   --r-s:10px;
   --hero-img:none;
-  --hero-fade:linear-gradient(90deg,#f6f1e6 0%,rgba(246,241,230,.95) 38%,rgba(246,241,230,.55) 58%,rgba(246,241,230,0) 78%),linear-gradient(180deg,rgba(246,241,230,0) 70%,rgba(246,241,230,.9) 100%);
+  --hero-fade:linear-gradient(90deg,#f3f6f7 0%,rgba(243,246,247,.95) 38%,rgba(243,246,247,.55) 58%,rgba(243,246,247,0) 78%),linear-gradient(180deg,rgba(243,246,247,0) 70%,rgba(243,246,247,.9) 100%);
   --al-drv:#a8580a;
   --al-drvbg:#fbf0e3;
   --al-tide:#0f7a6c;
@@ -73,18 +73,18 @@
   --c-sos:#b5523b;
   --c-misc:#5a6c73;
   --c-save:#94600d;
-  --tint:#ebeedf;
-  --fjord:#4f6b3d;
-  --sage:#8fae9b;
-  --fill:#efe8da;
-  --sage-t:#4e6f5c;
-  --glass:rgba(255,252,245,.8);
-  --glass-solid:#fbf7ee;
+  --tint:#d9ecf1;
+  --fjord:#1f5f7a;
+  --sage:#8fb3c2;
+  --fill:#e8eef0;
+  --sage-t:#3d6f84;
+  --glass:rgba(255,255,255,.8);
+  --glass-solid:#f8fafb;
   --glass-edge:rgba(0,0,0,.08);
   --glass-hi:rgba(255,255,255,.6);
   --glass-sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.06);
-  --thick:rgba(250,246,237,.9);
-  --side:#f1eadc;
+  --thick:rgba(243,246,247,.9);
+  --side:#e9eff1;
   --mapH:clamp(380px,calc(100vh - 140px),760px);
   --fs-page:24px;
   --fs-sec:17px;
@@ -98,9 +98,8 @@
   --pad-card:18px;
   --gold:#a8874a;
   --glacier:#7f9fb0;
-  --moss:#4f6b3d;
+  --moss:#1f5f7a;
   --ph:none;
-  --topo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%23a8874a' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M-10 60c40-30 80 20 130-5s80-35 130 0'/%3E%3Cpath d='M-10 85c45-25 85 22 132-2s78-30 128 4'/%3E%3Cpath d='M-10 150c35-20 70 25 120 5s90-40 140-5'/%3E%3Cpath d='M-10 175c40-18 80 28 125 8s85-35 135 0'/%3E%3Cpath d='M-10 205c45-15 85 25 128 8s82-30 132 2'/%3E%3C/svg%3E");
   --s1:4px;
   --s2:8px;
   --s3:12px;
@@ -140,7 +139,7 @@
   --chg:#c0a0ff;
   --chg-bg:#2a2140;
   --meal:#f0b062;
-  --ok:#a9cdb7;
+  --ok:#8fc3d6;
   --card:#14293a;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
   --ice:#2a3a40;
@@ -162,10 +161,10 @@
   --house:#3a3a33;
   --door:#b07c58;
   --knit:#78c3dc;
-  --ok2:#a9cdb7;
+  --ok2:#8fc3d6;
   --warn:#f0b062;
   --warnbg:#3a231c;
-  --okbg:#1d2a22;
+  --okbg:#16303c;
   --nav:rgba(18,18,20,.82);
   --accent-bg:#1f2c32;
   --shadow-l:0 10px 30px rgba(0,0,0,.6);
@@ -195,8 +194,8 @@
   --tint:#1f2c32;
   --fjord:#8fc3d6;
   --fill:#2c2c2e;
-  --sage:#a9cdb7;
-  --sage-t:#a9cdb7;
+  --sage:#8fc3d6;
+  --sage-t:#8fc3d6;
   --glass:rgba(30,30,32,.72);
   --glass-solid:#1c1c1e;
   --glass-edge:rgba(255,255,255,.10);
@@ -207,7 +206,7 @@
   --sil1:#2a465a;
   --sil2:#1f3a4d;
   --sil3:#3f6178;
-  --moss:#9cbf86;
+  --moss:#2f7f96;
   --gold:#d2b36f;
 }
 }
@@ -229,7 +228,7 @@ h1{font-size:clamp(1.6rem,4.5vw,2.3rem);letter-spacing:.01em}
 /* 動畫只用在狀態切換 */
 *{animation:none!important}
 dialog::backdrop{background:rgba(0,0,0,.28)}
-body{background:var(--topo) 0 0/240px 240px repeat,var(--bg)}
+body{background:var(--bg)}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 [hidden],#bookp ul.tkl[hidden]{display:none!important}
 /* ===== 今日頁＋票券（TODAY／DOCX） ===== */
@@ -323,6 +322,8 @@ body{background:var(--topo) 0 0/240px 240px repeat,var(--bg)}
 :root:not([data-theme="light"]) .hero:not(.compact){background:var(--hero-fade),var(--hero-img) center 32%/cover no-repeat,#1c2b32}
 :root:not([data-theme="light"]) .hero:not(.compact) h1{text-shadow:0 1px 10px rgba(0,0,0,.5)}
 :root:not([data-theme="light"]) .hero:not(.compact) .sub.meta{color:#c9d5da}
+/* logo 圖有淺色底（條路係淺色），深色模式放喺淺色圓角底上 */
+:root:not([data-theme="light"]) .hero h1 .logo{background:#f3f6f7;border-radius:22%;padding:2px;box-sizing:border-box}
 }
 .wrap{margin:0 auto;padding-inline:16px}
 .sub{color:var(--muted)}
@@ -876,7 +877,6 @@ body{line-height:1.6;-webkit-font-smoothing:antialiased}
 .hero:not(.compact) .sub.meta{margin-bottom:0}
 .hero:not(.compact) .tools>summary{background:rgba(255,255,255,.8);color:var(--fg);border-color:var(--line)}
 .hero.compact{background:none;color:var(--fg);padding:6px 0 4px}
-.privwarn{margin:6px 0 0;font-size:13px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:4px 10px;display:inline-block}
 /* 4. 卡片 */
 .day,.card2,.mapbox,#budget .btot>div,.sec,.ovrow,.scenbox{border-radius:var(--r-l)}
 .day,.card2{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -1448,7 +1448,7 @@ details.sec{border:0!important;}
 body,button,input,select,textarea{font-family:var(--sans)!important}
 /* ---- 標誌＋總覽 ---- */
 .hero h1{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap;font-size:28px!important;letter-spacing:.06em!important;font-weight:700!important;color:var(--fg)}
-.hero h1 .logo{width:38px;height:38px;color:var(--route);flex:0 0 auto}
+.hero h1 .logo{width:38px;height:38px;flex:0 0 auto}
 .hero h1 .wm{white-space:nowrap}
 .hero h1 .vbadge{letter-spacing:0;margin-left:2px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -2913,9 +2913,8 @@ h1,.hero h1,.tdate,.pghead h1,.day>h3>span:first-child,.hcard h3,.tcard h2,.tcar
 .hero:not(.compact) h1::after{content:"";width:44px;height:3px;border-radius:2px;background:var(--moss);margin-top:10px}
 /* 今日／每日卡：頂部相片帶（未有相片時用冰川色漸層），固定高度避免切換版本時跳動 */
 .thero{position:relative;overflow:hidden}
-.thero::before{content:"";position:absolute;inset:0 0 auto 0;height:130px;background:var(--topo) right top/240px no-repeat;pointer-events:none}
 .thero>*{position:relative}
-.day>h3{background:linear-gradient(90deg,var(--card) 30%,rgba(255,252,245,.55) 70%,rgba(255,252,245,.1)),var(--ph) center/cover no-repeat,linear-gradient(120deg,var(--card) 40%,#e4ece9 100%);border-bottom:1px solid var(--line);min-height:56px}
+.day>h3{background:linear-gradient(90deg,var(--card) 30%,rgba(255,255,255,.55) 70%,rgba(255,255,255,.1)),var(--ph) center/cover no-repeat,linear-gradient(120deg,var(--card) 40%,#e4ece9 100%);border-bottom:1px solid var(--line);min-height:56px}
 /* 按鈕、日子掣、主要動作：苔綠 */
 .chips button[aria-pressed="true"],.chips button.on,.tcatnav .tct[aria-selected="true"]{background:var(--moss)!important;border-color:var(--moss)!important;color:#fff!important}
 .chips button{border-radius:999px!important;border-color:var(--line)!important}
@@ -2936,7 +2935,6 @@ body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!importa
 .aurx summary::after{transition:none}
 }
 @media (prefers-color-scheme:dark){
-:root:not([data-theme="light"]) body{--topo:none}
 :root:not([data-theme="light"]) .chips button[aria-pressed="true"]{color:#000!important}
 }
 .day[data-d="2"],.thero[data-d="2"]{--ph:url(img/d2.jpg)}
@@ -2961,7 +2959,7 @@ body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!importa
 /* 1 版本標籤 */
 .vtag{color:var(--moss);border:1px solid color-mix(in srgb,var(--moss) 55%,transparent);background:color-mix(in srgb,var(--moss) 8%,transparent);border-radius:999px;padding:1px 9px;font-family:var(--sans);font-size:12px;font-weight:600}
 /* 2 標題右邊掣：半透明底，唔會壓住相 */
-.day>h3 .h3act button,.day>h3 .h3act a{background:rgba(255,252,245,.88)!important;border:1px solid var(--line)!important;color:var(--fg)!important;box-shadow:0 1px 3px rgba(0,0,0,.08);-webkit-backdrop-filter:none!important;backdrop-filter:none}
+.day>h3 .h3act button,.day>h3 .h3act a{background:rgba(255,255,255,.88)!important;border:1px solid var(--line)!important;color:var(--fg)!important;box-shadow:0 1px 3px rgba(0,0,0,.08);-webkit-backdrop-filter:none!important;backdrop-filter:none}
 /* 4 預報：細標籤 */
 .dhW{width:auto;min-width:0;display:inline-flex;align-items:center;gap:4px;align-self:flex-start;padding:3px 10px;border-radius:999px;background:var(--fill);font-size:12px;color:var(--muted)}
 .dhW b{font-size:14px;line-height:1}
@@ -3007,7 +3005,7 @@ body:not(#_) .sched.rich{grid-template-columns:var(--tcol) minmax(0,1fr)!importa
 #panel article.day>.scenbox .seg,#today .viewbox .seg,.scenbox .seg{margin-left:auto!important;flex:none!important;width:auto!important}
 /* 日期標題左右留位（要蓋過舊 article.day>h3 設定） */
 article.day>h3,#panel article.day>h3,#panel .day.dtonly>h3{padding-left:16px;padding-right:12px}
-.hero:not(.compact){background-position:0 0,right -40px top -40px,right 30%!important;background:var(--topo) right -40px top -40px/280px no-repeat,var(--bg)!important}
+.hero:not(.compact){background:var(--bg)!important}
 .day[data-d="2"] > h3,#today .thero[data-d="2"]{background-position:0 0,center 12%,0 0!important}
 /* 今日卡：日期喺相片下面，用深色字 */
 #today .thero .tdate,.thero .tdate{color:var(--fg)!important;text-shadow:none!important}
@@ -3027,18 +3025,17 @@ article.day>h3,#panel article.day>h3,#panel .day.dtonly>h3{padding-left:16px;pad
 .simbar button{flex:none;border:0;border-radius:999px;padding:2px 10px;background:#fff;color:var(--gold);font-weight:700;font-size:11px}
 .simrow input{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
 /* ===== 首頁（Landing）＋ Logo：Nordic Expedition Editorial ===== */
-.logo{color:var(--moss)!important}
 .landing{background:linear-gradient(180deg,rgba(24,30,26,.05) 0%,rgba(24,30,26,.2) 45%,rgba(24,30,26,.6) 100%),url(img/hero.jpg) center 40%/cover no-repeat,#2f3a33}
 .landing .lbox{width:min(460px,100%)}
 .landing .ltitle{font-family:var(--serif);font-weight:600;letter-spacing:.06em;color:#fffaf0;text-shadow:0 2px 18px rgba(0,0,0,.4)}
 .landing .lring{color:#f1dfb4;letter-spacing:.3em}
 .landing .lring i{background:linear-gradient(90deg,transparent,rgba(241,223,180,.85),transparent)}
-.lcard{background:var(--topo) right -60px top -60px/260px no-repeat,rgba(255,252,245,.94)!important;color:var(--fg)!important;border:1px solid var(--line);border-radius:22px!important;box-shadow:0 16px 44px rgba(30,24,12,.3)!important;font-family:var(--sans)!important}
+.lcard{background:rgba(255,255,255,.94)!important;color:var(--fg)!important;border:1px solid var(--line);border-radius:22px!important;box-shadow:0 16px 44px rgba(13,27,39,.3)!important;font-family:var(--sans)!important}
 .landing .ltag b{color:var(--gold);letter-spacing:.16em}
 .landing .ltag span,.landing .lsub,.landing .lnote,.landing .lmsg,.landing .lnum span{color:var(--muted)}
 .landing .lnum b{font-family:var(--serif)!important;font-weight:600!important;color:var(--moss)!important}
 .landing .lwel{font-family:var(--serif);font-weight:600;color:var(--fg)}
-.lenter{background:var(--moss)!important;color:#fff!important;font-weight:700!important;box-shadow:0 4px 14px rgba(79,107,61,.35)}
+.lenter{background:var(--moss)!important;color:#fff!important;font-weight:700!important;box-shadow:0 4px 14px rgba(31,95,122,.35)}
 body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 /* 今日卡：相片貼頂，唔再上面留一條空位；日期唔好被截斷 */
 #today .thero{background-position:0 0,center top,0 0!important}

@@ -62,7 +62,6 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 /* 私人資料（管理者專用）：公開網頁不包括含，登入同步後由 Google Sheet 下載，存在這部機（iceland-priv-0、-1…）；
    亦可以在「⋯ 工具」匯入 private-data.json。正規表示式用 {"__re":…} 儲存，讀入時還原。 */
 let PRIV={};try{let t="",i=0;for(;;){const c=store.get("iceland-priv-"+i);if(c==null||c==="")break;t+=c;i++}if(t)PRIV=JSON.parse(t,(k,v)=>v&&typeof v==="object"&&typeof v.__re==="string"?new RegExp(v.__re,v.__f||""):v)||{}}catch(e){PRIV={};ERR("私人資料讀取",e)}
-const HASPRIV=!!(PRIV&&PRIV.PRE);
 /* 朋友原定行程（2026-10-20 群組）和網站版本對比；只限管理者（split_private 會抽走） */
 const CMPX=(PRIV.CMPX||null);
 let RECP={};try{RECP=JSON.parse(store.get("iceland-recp")||"{}")}catch(e){RECP={}}
@@ -2565,7 +2564,6 @@ if(STALE){(async()=>{let ok=false;try{if(navigator.serviceWorker){const rs=await
 try{if(!STALE&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!/claude/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 try{if(/github\.io$/.test(location.hostname))$("kmlp").hidden=false}catch(e){}
 try{mapHint()}catch(e){}
-try{if(DT&&!HASPRIV){const p=document.createElement("p");p.className="privwarn";p.textContent="按右上角「登入」才會顯示 H0–H5、D0、機票等私人資料。";const sub=document.querySelector(".hero .sub");if(sub)sub.insertAdjacentElement("afterend",p)}}catch(e){}
 
 /* 由行程跳去準備頁時：頂部顯示「← 返回第 N 日」；按其他分頁就收起 */
 function prepBack(d){const b=$("prepBack");if(!b)return;if(d==null){b.hidden=true;b.innerHTML="";return}
