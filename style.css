@@ -1842,7 +1842,7 @@ dialog.optdlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:12px 20px 
 .editor .edtop{top:110px}
 .bnav button[aria-selected="true"]{background:var(--tint)!important;color:var(--route)!important}
 #home{align-items:start}
-#home>#homeL{display:grid;gap:12px}
+#home>#homeL{display:grid;width:100%;max-width:none;grid-template-columns:minmax(0,1fr) minmax(320px,540px);gap:20px;align-items:start}
 #home>#stays{margin-top:0}
 }
 @supports (overflow:clip){
@@ -1960,7 +1960,6 @@ html[data-page="trip"] .hero{padding-bottom:0!important}
 /* ==== ctr6 ==== */
 /* 電腦版：內容置中 */
 #home{grid-template-columns:minmax(0,1fr);margin-inline:auto;width:100%;max-width:none}
-#homeTop{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
 #prep,#tips,#stays{margin-inline:auto;width:100%;max-width:880px;box-sizing:border-box}
 #prep *:not(svg):not(img):not(input),#tips *:not(svg):not(img):not(input),#stays *:not(svg):not(img):not(input){max-width:100%!important}
 /* ==== spsolid ==== */
@@ -1972,7 +1971,7 @@ html[data-page="trip"] .hero{padding-bottom:0!important}
 html.sbmin{--sbw:68px}
 .wrap>*{grid-column:2;min-width:0;width:auto;box-sizing:border-box;margin-left:32px!important;margin-right:32px!important}
 .wrap>.hero{padding-top:24px}
-.wrap>#home{max-width:none;width:auto}
+.wrap>#home{max-width:1400px;width:auto}
 .wrap>#prep,.wrap>#tips,.wrap>#stays{margin-left:32px!important;margin-right:32px!important;width:auto!important;max-width:none!important}
 .wrap>.bnav{grid-column:1;grid-row:1/span 30;position:sticky!important;top:0!important;transform:none!important;align-self:start;max-height:none;min-height:100vh;box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:stretch;gap:2px;margin:0!important;padding:12px!important;background:var(--side,#ececf0)!important;border:0!important;border-right:.5px solid var(--line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden}
 .wrap>.bnav button{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;align-self:stretch;width:100%;max-width:none;flex:0 0 auto;padding:10px 12px!important;font-size:15px;text-align:left;white-space:nowrap;box-sizing:border-box}
@@ -1992,7 +1991,6 @@ html.sbmin .wrap>.bnav button{justify-content:center;padding:10px 0!important;ga
 /* 電腦版總覽：左邊卡片、右邊地圖（黏住），同行程頁一致 */
 
  
-#homeL{grid-template-columns:minmax(0,1fr) clamp(320px,38%,540px)!important;align-items:start!important}
 #homeTop{grid-column:1!important;grid-row:1!important;}
 #homeMap{grid-column:2!important;grid-row:1!important;position:sticky!important;top:16px!important}
 }
@@ -2477,13 +2475,11 @@ article.day>h3 .optbtn span{display:none}
 }
 @media (min-width:1000px){
 /* 總覽電腦版：封面和旅程安排並排 */
-#home #homeTop{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important}
 #home .ovhero{margin:0}
 }
 /* 預訂清單（按日子）：D 編號固定闊度，日期對齊 */
 .bkd{display:inline-block;min-width:2.6em}
 /* 總覽：互動地圖放在封面和旅程安排之間（電腦版：左邊封面＋安排，右邊地圖） */
-#home #homeL{grid-template-columns:minmax(0,1fr)!important}
 #home #homeTop{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)!important}
 /* 今日重點 */
 .tquick dl{margin:6px 0 0;display:grid;gap:8px}
@@ -2530,9 +2526,6 @@ article.day>h3 .optbtn span{display:none}
 .fcd .fct b{font:700 34px/1.1 var(--sans);color:var(--fg)}
 .fcd .fct span{color:var(--muted);font-size:13px}
 @media (min-width:1000px){
-#home #homeTop{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"hero map" "plan plan";align-items:stretch}
-#home .ovhero{grid-area:hero}
-#home .ovplan{grid-area:plan}
 /* 電腦版今日行程：左邊今日（窄欄），右邊地圖 */
 
  
@@ -3045,14 +3038,12 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 :root:not([data-theme="light"]) .day>h3 .h3act button:not(.sunbtn[aria-pressed="true"]),:root:not([data-theme="light"]) .day>h3 .h3act a{background:rgba(30,30,32,.8)!important}
 }
 @media (min-width:900px){
-/* 網頁版（闊螢幕）：卡片放中間偏左，標題放大 */
+/* 網頁版（闊螢幕）：卡片放中間，標題放大 */
 
  
-.landing{align-items:center!important;justify-content:flex-start!important;padding-left:max(6vw,48px);background-position:0 0,center 45%,0 0!important}
-.landing .lbox{width:440px!important;padding:0!important;text-align:left!important}
-.landing .ltitle{font-size:72px!important}
-.landing .lring{justify-content:flex-start!important}
-.landing .lring i:first-child{display:none}
+.landing{align-items:center!important;justify-content:center!important;background-position:0 0,center 45%,0 0!important}
+.landing .lbox{width:440px!important;padding:0!important;text-align:center!important}
+.landing .ltitle{font-size:72px!important;white-space:nowrap;display:flex;justify-content:center}
 }
 @media (min-width:1100px){
 /* 網頁版主網站：內容唔好拉到太闊 */
@@ -3134,7 +3125,7 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 /* 電腦版：內容欄同手機版一樣闊（約 430px），置中；側欄保留 */
 
  
-body .wrap>[id]:not(.bnav):not(#view-trip):not(#home),body .wrap>.hero,body .wrap>div:not([id]):not(.bnav){max-width:430px!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+body .wrap>[id]:not(.bnav):not(#view-trip):not(#home),body .wrap>.hero.compact,body .wrap>div:not([id]):not(.bnav){max-width:430px!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
 body .wrap>#prep,body .wrap>#tips,body .wrap>#stays,body .wrap>#today,body .wrap>#budget,body .wrap>#pack{max-width:430px!important;width:100%!important;margin-left:auto!important;margin-right:auto!important}
 body .wrap>.hero{padding-inline:16px!important}
 /* 電腦版：旅行費用頁四邊留白 */
@@ -3147,7 +3138,6 @@ body .wrap>.hero{padding-inline:16px!important}
 /* 電腦版旅程總覽：右邊顯示同詳細時間表一樣嘅互動地圖（地圖固定右欄，頂部對齊） */
 
  
-#homeL{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(320px,38%,540px)!important;gap:20px!important;align-items:start}
 #homeTop{grid-column:1;grid-row:1;min-width:0}
 #homeMap{display:block!important;grid-column:2;grid-row:1;position:sticky;top:16px;min-width:0}
 }
@@ -3183,11 +3173,9 @@ body:not(#_) .sched.rich:not(.simp) .a:has(.tl-h .gpin):has(>details.dsx) .tl-h 
  
 #homeMap:empty,#maptog{display:none!important}
 #homeMap .mapcol{position:relative!important;max-height:calc(100vh - 32px)!important}
-#homeL{width:100%;max-width:none;grid-template-columns:minmax(0,1fr) minmax(320px,540px)!important}
 #homeTop{width:100%;max-width:none}
 #homeMap .mapcol{width:100%;max-width:none}
 #homeMap{width:100%;max-width:540px;justify-self:end;overflow:visible}
-#homeTop .ovdays{width:100%!important}
 #view-trip.nomap{grid-template-columns:minmax(0,1fr) clamp(320px,38%,540px)!important}
 #view-trip.nomap .mapcol{display:block!important;grid-column:2!important;grid-row:1/span 40!important}
 #view-trip.nomap #panel{grid-column:1!important;max-width:none!important}
