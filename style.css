@@ -1306,7 +1306,6 @@ h1,h2,.pghead h2,#budget>h2,#tips>h2,.day h3>span:first-child,.tht,.bkh,.pkgh{fo
 .day,.card2,.tcat,.stc,.sd-t,.pdash2,.thd,.prelist li,.mapbox,.bkchk li{border-color:var(--line)!important}
 .tl-card{border-radius:12px}
 .navbtn,.cuopen,.mini,.mapbtn,.sunb>summary,.tct,.mvseg button,.rmode button{transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s ease}
-.navbtn{background:var(--fjord)!important;color:#fffdf8!important}
 .navbtn:active,.mapbtn:active,.cuopen:active,.tct:active{transform:scale(.97)}
 .cuopen{border-color:var(--sage)!important;color:var(--fjord)!important;border-style:solid!important}
 @media (max-width:560px){
@@ -1322,7 +1321,6 @@ html,body{overflow-x:hidden}
 .sched.rich .tl-d,.sched.rich .tl-more{overflow-wrap:anywhere}
 }
 @media (prefers-color-scheme: dark){
-:root:not([data-theme="light"]) .navbtn{background:var(--route)!important}
 }
 .sched.rich .tod{color:var(--ok2);letter-spacing:.18em}
 .sched.rich .tod::after{background:var(--line);opacity:.7}
@@ -1402,7 +1400,6 @@ body{background:var(--bg);font-size:16px;-webkit-font-smoothing:antialiased}
 .dsum2 svg,.dstat2 svg{stroke:var(--muted)!important}
 .dsum2 .dlong{font-size:14px}
 /* 掣：主要＝實色；次要＝淡色底＋強調色字；統一高度 */
-.navbtn{background:var(--route)!important;color:#fff!important;border:0!important}
 .dsum2 .mapbtn,.day h3 .h3act .cuopen,.cuopen,.mini,.cpday,.mapbtn{background:var(--tint)!important;color:var(--route)!important;border:0!important;box-shadow:none!important}
 .day h3 .h3act .sunbtn{background:var(--al-drvbg)!important;color:var(--meal)!important;border:0!important}
 .day h3 .h3act .sunbtn[aria-pressed="true"]{background:var(--meal)!important;color:var(--card)!important}
@@ -1469,7 +1466,7 @@ body,button,input,select,textarea{font-family:var(--sans)!important}
 :root:not([data-theme="light"]) .chips button[aria-pressed="true"],:root:not([data-theme="light"]) .chips button.on{color:#000!important}
 :root:not([data-theme="light"]) .chips button[aria-pressed="true"] small{color:rgba(0,0,0,.7)!important}
 }
-.tcatnav .tct[aria-selected="true"],.psub .tct[aria-selected="true"],.tcatnav .tct.on{background:var(--route)!important;color:#fff!important}
+.tcatnav .tct[aria-selected="true"],.psub .tct[aria-selected="true"],.tcatnav .tct.on{background:var(--moss)!important;color:#fff!important}
 .tcatnav .tct[aria-selected="true"] svg{color:#fff!important}
 #tips .tcat::before,#tips [class*="tcbar"]{display:none!important}
 /* 官方資訊：iOS 分組列表 */
@@ -2352,7 +2349,7 @@ article.day>h3 .optbtn span{display:none}
 .dhW span{font-size:14px;font-weight:700}
 .dhW small,.dhW > span:only-of-type{font-size:11px;color:var(--muted);font-weight:600}
 .sunlab{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
-.sunbar{height:6px;border-radius:3px}
+.sunbar{height:6px;border-radius:999px}
 #panel .dsum2.dsB .dlong,#panel .dsum2.dsB .dact{margin-top:12px}
 /* 時間表分類 emoji、預訂分類 emoji */
 .sched.rich.simp .tcat{font-style:normal;font-size:15px;margin-right:6px;display:inline-block;width:20px;text-align:center;vertical-align:-1px}
@@ -2519,7 +2516,7 @@ article.day>h3 .optbtn span{display:none}
 .tcard,.fcd,.ovplan,.ovhero{border-radius:12px}
 .tdate,.ovhero h1,.ovhero h2,.thd2 b,.ovplan h2,.ovplan h3{font-family:var(--sans);letter-spacing:.01em}
 .thero .tsub{letter-spacing:.14em;text-transform:uppercase}
-.tcard.tquick{border-top:3px solid #c9a45c}
+.tcard.tquick{border-top:3px solid var(--moss)}
 /* 倒數卡 F */
 .fcd{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);padding:18px}
 .fcd .fct{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -2535,8 +2532,8 @@ article.day>h3 .optbtn span{display:none}
 .landing{align-items:center}
 .landing .lbox{margin:0}
 }
-.fcd .fcb{height:10px;border-radius:9px;background:var(--line);margin:16px 6px 8px;position:relative}
-.fcd .fcb i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#4aa3c7,#14283a)}
+.fcd .fcb{height:8px;border-radius:999px;background:var(--line);margin:16px 6px 8px;position:relative}
+.fcd .fcb i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--route)}
 .fcd .fcb u{position:absolute;top:-8px;font-size:20px;text-decoration:none;transform:translateX(-50%)}
 .fcd .fcb u.car{top:-16px}
 .fcd .fcr{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
@@ -2551,10 +2548,8 @@ article.day>h3 .optbtn span{display:none}
 .glst{display:grid;grid-template-columns:repeat(4,1fr)}
 .glst>div{display:grid;justify-items:center}
 .glst b{font:700 26px/1.1 var(--sans);color:var(--fg);font-variant-numeric:tabular-nums}
-.glk{font:700 15px var(--sans);display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.glk:before{content:"";width:18px;height:2px;background:#c9a45c}
 .tquick .bdg svg{filter:drop-shadow(0 4px 8px rgba(20,40,58,.18));transition:transform .2s}
-#homeKnow .tipcard{border-left:3px solid #c9a45c}
+#homeKnow .tipcard{border-left:3px solid var(--moss)}
 .tbtns .troute{background:var(--card);border-color:var(--line);color:var(--fg)}
 .tbtns .tfull2{border:0;background:none;color:var(--route);font-weight:600;padding:0 4px}
 .tdep{display:flex;align-items:center;gap:10px}
@@ -2648,7 +2643,6 @@ article.day>h3 .optbtn span{display:none}
 .thd2{margin-bottom:12px}
 .glh{margin-bottom:16px}
 .glh small,.tsub{font:600 11px/1 system-ui,sans-serif!important;letter-spacing:.15em;color:var(--muted)!important;text-transform:none;margin-bottom:6px}
-.glk:before{display:none}
 .tcard,.hcard,.glance,.fcd{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:12px!important}
 .tcard,.hcard,.glance{padding:18px!important}
 .ovhero .fcd{border:0!important;border-radius:0!important;padding:12px 0 0!important}
@@ -2912,7 +2906,7 @@ h1,.hero h1,.tdate,.pghead h1,.day>h3>span:first-child,.hcard h3,.tcard h2,.tcar
 .tbtns .troute,.navbtn{background:var(--moss)!important;border-color:transparent!important;color:#fff!important}
 .tbtns button,.tbtns a{border-color:var(--line)}
 /* 日照時間線：冰川藍→金 */
-.sunbar{background:linear-gradient(90deg,#2d3b4a,var(--gold) 18%,var(--glacier) 50%,var(--gold) 82%,#2d3b4a)}
+.sunbar{background:linear-gradient(90deg,#1f2a30,color-mix(in srgb,var(--gold) 65%,var(--glacier)) 18%,var(--glacier) 50%,color-mix(in srgb,var(--gold) 65%,var(--glacier)) 82%,#1f2a30)}
 /* 導航列 */
 .bnav{background:var(--nav)!important;border-color:var(--line)!important;-webkit-backdrop-filter:saturate(1.2) blur(14px);backdrop-filter:saturate(1.2) blur(14px)}
 .bnav [aria-current="page"],.bnav .on{color:var(--moss)!important}
@@ -3011,7 +3005,7 @@ article.day>h3,#panel article.day>h3,#panel .day.dtonly>h3{padding-left:16px;pad
 /* 今日頁日子掣：放喺卡片外面（同行程頁一樣） */
 #today>.tchips,#todayIn>.tchips,.tchips:not(.thero .tchips){margin:0 0 10px!important;padding:2px 0!important;background:none!important;border:0!important;box-shadow:none!important}
 /* 模擬日子提示條 */
-.simbar{position:sticky;top:0;z-index:999;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;padding:calc(3px + env(safe-area-inset-top,0px)) 10px 3px;background:var(--gold);color:#fff;font-size:11px;font-weight:600;text-align:center;line-height:1.3}
+.simbar{position:sticky;top:0;z-index:999;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap;padding:calc(3px + env(safe-area-inset-top,0px)) 10px 3px;background:var(--gold);color:#1f2a30;font-size:11px;font-weight:600;text-align:center;line-height:1.3}
 .simbar>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .simbar button{flex:none;border:0;border-radius:999px;padding:2px 10px;background:#fff;color:var(--gold);font-weight:700;font-size:11px}
 .simrow input{font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
@@ -3094,12 +3088,11 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 /* 今日頁倒數卡：頂部冰島大圖 */
 .fcph{display:none}
 /* 今日頁倒數卡及路線圖（2026-11-25） */
-#today .fcd,#prep .fcd{overflow:hidden;padding-top:0!important;background:#fbfbf9!important;box-shadow:0 1px 3px rgba(0,0,0,.05)!important}
+#today .fcd,#prep .fcd{overflow:hidden;padding-top:0!important;background:var(--card)!important;box-shadow:0 1px 3px rgba(0,0,0,.05)!important}
 #today .fcph,#prep .fcph{display:block;height:170px;margin:0 -18px 14px;background:linear-gradient(180deg,rgba(24,30,26,0) 40%,rgba(24,30,26,.35) 100%),url(img/hero.jpg) center 40%/cover no-repeat,#2f3a33}
 #today .fcd .fct b,#prep .fcd .fct b{display:flex;align-items:baseline;gap:6px}
 #today .fcd .fcn,#prep .fcd .fcn{font-style:normal;font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 #today .fcd .fcu,#prep .fcd .fcu{font-size:13px;font-weight:500;color:var(--muted)}
-#today .fcd .fcb i,#prep .fcd .fcb i{background:linear-gradient(90deg,#9bb096,#5e7a5a)!important}
 #today .fcd .fci,#prep .fcd .fci{align-items:baseline;gap:6px}
 #today .fcd .fci small,#prep .fcd .fci small{font-size:12px;color:var(--muted)}
 #today .fcd .fctm,#prep .fcd .fctm{font-style:normal;font-size:24px;font-weight:600;line-height:1.2;color:var(--fg);font-variant-numeric:tabular-nums}
@@ -3108,7 +3101,7 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 #today .ovdc .ovmt{font-size:18px;font-weight:600;line-height:1.3;margin:0 2px 10px}
 #today .ovdcs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #today .ovdcs::-webkit-scrollbar{display:none}
-#today .ovdcard{flex:0 0 168px;scroll-snap-align:start;display:flex;flex-direction:column;padding:0;border:0;border-radius:12px;overflow:hidden;background:#fbfbf9;text-align:left;font:inherit;color:var(--fg);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+#today .ovdcard{flex:0 0 168px;scroll-snap-align:start;display:flex;flex-direction:column;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--card);text-align:left;font:inherit;color:var(--fg);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 #today .ovdi{display:block;aspect-ratio:16/10;background:#5e6f66 center/cover no-repeat}
 #today .ovdt{display:flex;flex-direction:column;gap:4px;padding:10px 12px 12px;min-height:106px;box-sizing:border-box}
 #today .ovdt small{font-size:12px;line-height:1.3;color:var(--muted);letter-spacing:.04em;font-variant-numeric:tabular-nums}
@@ -3285,7 +3278,7 @@ details.dmore .dmm > button,details.dmore .dmm > button.cuopen,details.dmore .dm
 .scenbox .seg button:not([aria-pressed="true"]),.viewbox .seg button:not([aria-pressed="true"]){font-weight:500!important}
 .psub{display:flex;gap:2px;padding:3px;background:var(--fill);border-radius:999px}
 .psub .tct{flex:1;justify-content:center;min-height:36px;padding:0 10px!important;background:transparent!important;color:var(--muted)!important;font-size:14px;font-weight:500!important}
-.psub .tct[aria-selected="true"]{background:var(--route)!important;color:#fff!important;font-weight:600!important}
+.psub .tct[aria-selected="true"]{background:var(--moss)!important;color:#fff!important;font-weight:600!important}
 /* 乙類（卡片內選項）：米色軌道＋選中白卡；32 高、13px；HKD／AUD 同選單保持 8px 圓角 */
 .tkseg button{font-size:13px;font-weight:500}
 #bookp .tkseg button[aria-pressed="true"]{font-weight:600}
