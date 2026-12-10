@@ -59,3 +59,9 @@
 - 階段 3B 死碼清理（獨立 commit）：靜態確認全部 JS／HTML（包括動態生成 HTML）都冇輸出 `#homeToday`（只有 `$("homeToday")` 查找，從未建立）、`.tlist`、`.bpass`／`.bpg`／`.bpw`（`bpassHTML` 只輸出 `.fcd` 系列）、`.day h3 .vtag`（D8 標籤已搬出 `h3`）；刪 55 條全死規則、99 個 selector 部分，多 selector 規則只刪死嗰部分，註解保留；`!important` 910 → 889。
 - 階段 3B A／B 清理：66 個候選排除 11 個（`.btn:not(.ghostb)`、通用 `dialog`／`dialog .btn`／`dialog button.mini`：影響登入、文件等未測對話框）、12 個（selector 部分冇配對：`.simbox select`、`.day>.addp`、`#today .fcd,#prep .fcd`、`.hk,.tt .tk…,.tsub`）；A 類 16 個 `MODE=group` 一次通過；B 類 27 個 `MODE=seq` 通過 11。修復 1 輪：手機闊度搜尋框 `#spot #spq` background 保留。實際：拎走 16 個 `!important`、刪 10 個被覆蓋宣告、刪 1 條變空規則；`!important` 889 → 863。
   - 驗收：受影響狀態 17 個畫面（可選行程對話框 390／820 深淺色、地點簡介、搜尋 390／820／1280、側欄收起 1280、1000px、今日頁旅程後、準備、更多）＋抽樣 19 個其他畫面（首頁、預算、D2／D5／D7／D8／D12、貼士、住宿、地圖、公眾版、出發前）computed style 全部一樣；截圖只有 820px 搜尋畫面不一致（baseline 自己跑兩次都唔一致，屬動畫波動）；validate.js PASS。冇全量回歸。
+
+## 主題色重設計（決定記錄，2026-12-10）
+- 主色：A1 峽灣藍 `#1f5f7a`（淺色輔助 `#d9ecf1`）；冷白底 `#f3f6f7`、卡片 `#fff`、玄武岩深灰字 `#1f2a30`。
+- 刪除標題「ICELAND 2027」附近背景嘅金色等高線（`--topo`）。
+- Logo 重新設計：草圖比較中，未定案。
+- 刪除首頁提示「按右上角「登入」才會顯示 H0–H5、D0、機票等私人資料。」。
