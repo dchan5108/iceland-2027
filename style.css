@@ -3038,14 +3038,12 @@ body,button,input,select,textarea,.lcard{font-family:var(--sans)!important}
 :root:not([data-theme="light"]) .day>h3 .h3act button:not(.sunbtn[aria-pressed="true"]),:root:not([data-theme="light"]) .day>h3 .h3act a{background:rgba(30,30,32,.8)!important}
 }
 @media (min-width:900px){
-/* 網頁版（闊螢幕）：卡片放中間偏左，標題放大 */
+/* 網頁版（闊螢幕）：卡片放中間，標題放大 */
 
  
-.landing{align-items:center!important;justify-content:flex-start!important;padding-left:max(6vw,48px);background-position:0 0,center 45%,0 0!important}
-.landing .lbox{width:440px!important;padding:0!important;text-align:left!important}
-.landing .ltitle{font-size:72px!important;white-space:nowrap}
-.landing .lring{justify-content:flex-start!important}
-.landing .lring i:first-child{display:none}
+.landing{align-items:center!important;justify-content:center!important;background-position:0 0,center 45%,0 0!important}
+.landing .lbox{width:440px!important;padding:0!important;text-align:center!important}
+.landing .ltitle{font-size:72px!important;white-space:nowrap;display:flex;justify-content:center}
 }
 @media (min-width:1100px){
 /* 網頁版主網站：內容唔好拉到太闊 */
