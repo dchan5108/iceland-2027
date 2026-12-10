@@ -2574,7 +2574,7 @@ article.day>h3 .optbtn span{display:none}
 /* 今日頁頭格撐滿、不溢出 */
 /* 徽章：一行排完，名稱不加箭咀 */
 .tquick .bdgs{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
-.tquick .bdg span{font-size:11px}
+.tquick .bdg span{font-size:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tquick .bdg span:after{content:none}
 /* 頭格一律用 block，避免 Safari 把 grid 欄縮成內容寬度 */
 .dsum2.dsB{width:100%;box-sizing:border-box}
@@ -2847,6 +2847,7 @@ dialog.optdlg.spdlg .odb{padding-bottom:18px}
 #budget .bmiss{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:var(--sea);font-size:13px;line-height:1.5}
 #budget .bme,#budget .btable td.num small,#budget .btot small{display:block}
 #budget #b-adm,#budget #bs-tbl{margin-top:12px}
+#budget #bs-tbl>summary{padding:0}
 #budget #bs-tbl>summary span{margin-left:8px;font-weight:400;font-size:12px;color:var(--muted)}
 #budget #bs-tbl .bwrap{overflow-x:auto;padding:0 8px 10px}
 #budget .bjn{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;font-size:13px}

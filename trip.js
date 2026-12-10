@@ -34,7 +34,7 @@ const pts={lmlg:["Landmannalaugar（H1 起點，海拔約 600 米）",-19.0600,6
  djup:["Djúpalónssandur 黑沙灘",-23.900,64.753,"spot",null,1], grjo:["Grjótagjá 溫泉洞",-16.8835,65.6262,"opt"], stud:["Stuðlagil 玄武岩峽谷",-15.31,65.16,"opt"], brynja:["Brynja 冰淇淋店",-18.0868539,65.6722718,"opt"],
  fjall:["Fjallsárlón 小冰河湖",-16.37,64.01,"spot","l"], hofsk:["Hofskirkja 草皮教堂",-16.70,63.90,"opt"], skool:["Skool Beans 校巴咖啡店",-18.9813,63.4203,"opt"], svart:["Svartifoss 黑瀑布",-16.975,64.028,"opt"], stjo:["Stjórnarfoss 瀑布",-18.05,63.80,"opt"], hvamm:["Hvammsvík 溫泉",-21.53,64.36,"spot","r"], hverf:["Hverfjall 火山口",-16.87,65.605,"opt"], geosea:["GeoSea 海水溫泉",-17.335,66.056,"spot","r"], thingv:["Þingvellir 國家公園",-21.13,64.256,"spot","t"], almg:["大裂谷 Almannagjá",-21.126,64.259,"opt"], oxar:["Öxarárfoss 瀑布",-21.118,64.266,"opt"]
 };
-const N={skyl:"Sky Lagoon",borg:"博爾加內斯",hver:"Hverir 地熱區",rvk:"雷克雅維克",seyd:"藍色教堂",hjok:"冰河湖",skal:"Skálakot 馬場",solh:"Sólheimajökull 冰川",vik:"維克",skaf:"斯卡夫塔山",husa:"胡薩維克",hofn:"赫本",jok:"冰河湖",silf:"Silfra"};
+const N={dc3:"DC-3 殘骸",skyl:"Sky Lagoon",borg:"博爾加內斯",hver:"Hverir 地熱區",rvk:"雷克雅維克",seyd:"藍色教堂",hjok:"冰河湖",skal:"Skálakot 馬場",solh:"Sólheimajökull 冰川",vik:"維克",skaf:"斯卡夫塔山",husa:"胡薩維克",hofn:"赫本",jok:"冰河湖",silf:"Silfra"};
 const ROUTES={
   "d1":[L("kef","rvk",45,{ride:"Flybus 機場巴士",c:1}),L("rvk","hvamm",50,{c:1}),L("hvamm","rvk",50,{c:1})],
   "d2":[L("rvk","ytri",115,{c:1,via:["Hvalfjörður 隧道","博爾加內斯"]}),L("ytri","budir",45,{c:1,via:["Hjá Góðu Fólki（午餐）"]}),L("budir","ingj",40,{c:1}),L("ingj","kirk",30,{dy:-16,c:1}),L("kirk","midh",45,{c:1,via:["54、56 號公路"]})],
