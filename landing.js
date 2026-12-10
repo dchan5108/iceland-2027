@@ -120,20 +120,20 @@ const SG=(k,mo)=>{if(!mo&&SCN[k]){const a=SCN[k];return {sky:[a[0],a[1]],far:a[2
 const MAP={waterfall:"kirk goda dett rjuk gufu skog selj oxar svart stjo gull fridh kolu",ice:"jok fjall jks hjok skaf solh",mountain:"vest fjad thingv almg",rhyo:"lmlg",snow:"hrafn",lake:"alft",canyon:"emst stud",forest:"thor",stack:"reyn dyr djup hvit ytri hjal",church:"budir ingj stykk hallg seyd hofsk glaum",crater:"grab viti hverf skutu eld leir dimmu raufar",hot:"hver geys myvb bl skyl geosea laugd nauth hvamm grjo silf",whale:"husa",light:"grotta hvaln"};
 const KEYM={};Object.entries(MAP).forEach(([m,s])=>s.split(" ").forEach(k=>KEYM[k]=m));
 function badge(k,size,mo){const m=SG(k,mo),id="lb"+(++U),S=size||76;
-  /* 琺瑯徽章款：金屬邊框＋金線勾邊＋琺瑯紋理和光澤（與冒險徽章同一套） */
+  /* 琺瑯徽章款：冰藍金屬細邊框＋勾邊＋琺瑯紋理和光澤（配合 A1 主題色） */
   const body=m.g().replace(/url\(#WF\)/g,`url(#${id}w)`).replace(/url\(#SE\)/g,`url(#${id}e)`);
   return `<svg class="bdgsv" viewBox="0 0 100 100" width="${S}" height="${S}" aria-hidden="true"><defs>
-<linearGradient id="${id}r" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fbeec4"/><stop offset=".22" stop-color="#d9b56a"/><stop offset=".5" stop-color="#8f6a2e"/><stop offset=".72" stop-color="#e6c983"/><stop offset="1" stop-color="#7a5624"/></linearGradient>
-<linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a8"/><stop offset=".5" stop-color="#c49a4c"/><stop offset="1" stop-color="#e9cf8c"/></linearGradient>
+<linearGradient id="${id}r" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#f4f9fb"/><stop offset=".22" stop-color="#bcd6e1"/><stop offset=".5" stop-color="#4e7d92"/><stop offset=".72" stop-color="#d3e6ee"/><stop offset="1" stop-color="#3b687c"/></linearGradient>
+<linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef6f9"/><stop offset=".5" stop-color="#8fb7c7"/><stop offset="1" stop-color="#d6e8ef"/></linearGradient>
 <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m.sky[0]}"/><stop offset="1" stop-color="${m.sky[1]}"/></linearGradient>
 <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfe6f2"/></linearGradient>
 <linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb2cc"/><stop offset="1" stop-color="#3f7896"/></linearGradient>
 <radialGradient id="${id}v" cx=".5" cy=".42" r=".6"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
 <filter id="${id}t" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="${U%9}"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
 <clipPath id="${id}c"><circle cx="50" cy="50" r="40.5"/></clipPath></defs>
-<circle cx="50.6" cy="51.4" r="48" fill="#000" opacity=".2"/><circle cx="50" cy="50" r="48" fill="url(#${id}r)"/><circle cx="50" cy="50" r="44.6" fill="none" stroke="#5a3f18" stroke-width=".6" opacity=".55"/><circle cx="50" cy="50" r="43.4" fill="url(#${id}r)" transform="rotate(180 50 50)"/>
+<circle cx="50.6" cy="51.4" r="44.5" fill="#000" opacity=".2"/><circle cx="50" cy="50" r="44.5" fill="url(#${id}r)"/><circle cx="50" cy="50" r="43.1" fill="none" stroke="#23485a" stroke-width=".6" opacity=".55"/><circle cx="50" cy="50" r="42.2" fill="url(#${id}r)" transform="rotate(180 50 50)"/>
 <g clip-path="url(#${id}c)"><rect width="100" height="100" fill="url(#${id}s)"/>${m.far?FAR:""}<g stroke="url(#${id}l)" stroke-width=".8" stroke-linejoin="round">${body}</g><rect width="100" height="100" fill="url(#${id}v)"/><rect width="100" height="100" fill="#fff" filter="url(#${id}t)"/><path d="M14 38A38 38 0 0 1 60 11L62 18A32 32 0 0 0 22 42Z" fill="#fff" opacity=".16"/></g>
-<circle cx="50" cy="50" r="40.6" fill="none" stroke="url(#${id}l)" stroke-width="1.4"/><path d="M9.5 40A42 42 0 0 1 40 8.5" stroke="#fff" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/><path d="M91 60A42 42 0 0 1 62 91" stroke="#3d2a10" stroke-width="1.4" fill="none" opacity=".35" stroke-linecap="round"/></svg>`}
+<circle cx="50" cy="50" r="40.6" fill="none" stroke="url(#${id}l)" stroke-width="1.4"/><path d="M12 41A39.5 39.5 0 0 1 41 11" stroke="#fff" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/><path d="M88.5 59A39.5 39.5 0 0 1 61 88.5" stroke="#1d3a48" stroke-width="1.4" fill="none" opacity=".35" stroke-linecap="round"/></svg>`}
 /* 封面風景 */
 function ridge(seed,base,amp,fill,step){let x=0,p=`M0 ${base}`,s=seed;const r=()=>(s=(s*9301+49297)%233280)/233280;
   for(;x<=800;x+=step){p+=` L${x} ${(base-amp*r()).toFixed(0)}`}return `<path d="${p} L800 500 L0 500Z" fill="${fill}"/>`}
