@@ -2907,7 +2907,7 @@ h1,.hero h1,.tdate,.pghead h1,.day>h3>span:first-child,.hcard h3,.tcard h2,.tcar
 .tbtns .troute,.navbtn{background:var(--moss)!important;border-color:transparent!important;color:#fff!important}
 .tbtns button,.tbtns a{border-color:var(--line)}
 /* 日照時間線：冰川藍→金 */
-.sunbar{background:linear-gradient(90deg,#1f2a30,color-mix(in srgb,var(--gold) 65%,var(--glacier)) 18%,var(--glacier) 50%,color-mix(in srgb,var(--gold) 65%,var(--glacier)) 82%,#1f2a30)}
+.sunbar{background:linear-gradient(90deg,#2b4a63,#f2b866 18%,#7cc6e6 50%,#f2b866 82%,#2b4a63)}
 /* 導航列 */
 .bnav{background:var(--nav)!important;border-color:var(--line)!important;-webkit-backdrop-filter:saturate(1.2) blur(14px);backdrop-filter:saturate(1.2) blur(14px)}
 .bnav [aria-current="page"],.bnav .on{color:var(--moss)!important}
