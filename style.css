@@ -2187,7 +2187,7 @@ body #view-trip>.srow.srow .mvseg{display:inline-flex!important;margin-top:5px;b
 body #view-trip>.srow.srow .mvseg button{border-radius:999px!important;min-height:34px;min-width:40px;justify-content:center;padding:0 10px}
 body #view-trip>.srow.srow .mvl{display:none}
 body #view-trip>.chips{--mvseg-room:104px;padding-right:var(--mvseg-room);scroll-padding-inline-end:var(--mvseg-room)}
-body #view-trip>.srow.srow .mvseg button[aria-pressed="true"]{background:var(--route)!important;color:#fff!important}
+body #view-trip>.srow.srow .mvseg button[aria-pressed="true"]{background:var(--moss)!important;color:#fff!important}
 #view-trip{padding-bottom:64px}
 /* 標題列：日子、早起／日出掣、⋯ 同一行 */
 
@@ -2333,7 +2333,7 @@ article.day>h3 .optbtn span{display:none}
 .thbig{flex:none;font-size:20px;font-weight:800;line-height:1.2}/* 例外：旅程進度大數字保留 800 */
 .thbig small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px}
 .thhero .hbar{flex:1 1 auto;margin:0}
-.thnow{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--route);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.thnow{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--moss);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 /* 「今日」提示：同其他卡一樣白底，藍色標題（唔再用綠色） */
 #panel .today{color:var(--fg)!important;}
 #panel .today li,#panel .today b{color:var(--fg)!important}
