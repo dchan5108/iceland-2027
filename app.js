@@ -197,7 +197,7 @@ function gButton(box,msg){const go=()=>{try{google.accounts.id.initialize({clien
     try{let j,raw="";try{const r=await fetch(CONTENT_URL,{method:"POST",body:JSON.stringify({op:"glogin",idt:resp.credential})});raw=await r.text();j=JSON.parse(raw)}
       catch(e){const t=String(raw||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();msg.textContent=raw?"Apps Script 出錯："+(t.match(/(?:Error|錯誤|Exception)[^.。]{0,160}/i)||[t.slice(0,160)])[0]:"連線失敗（"+(e&&e.message||e)+"）";return}
       if(j.ok){privStore(j.priv||"",j.role);localStorage.setItem("iceland-gsk",j.sk);["iceland-sync-user","iceland-sync-pass","iceland-sync-url"].forEach(k=>localStorage.removeItem(k));
-        try{sessionStorage.setItem("iceland-landing","1");const lp=document.getElementById("landing");if(lp)lp.classList.add("out")}catch(e){}try{sessionStorage.setItem("iceland-login-msg",j.role==="pending"?"已登入，申請已提交，等管理員批准":"已登入")}catch(e){}msg.textContent="登入成功，載入中…";location.reload();return}
+        try{sessionStorage.setItem("iceland-landing","1");const lp=document.getElementById("landing");if(lp)lp.classList.add("out")}catch(e){}if(j.role==="pending")try{sessionStorage.setItem("iceland-login-msg","已登入，申請已提交，等管理員批准")}catch(e){}msg.textContent="登入成功，載入中…";location.reload();return}
       msg.textContent=j.err==="gdeny"?`這個 Gmail（${j.email||""}）的申請未獲批准`:j.err==="gtoken"?"Google 登入失敗，請再試一次":(j.sv||0)<7?"Apps Script 未更新到新版本":"登入失敗："+(j.err||"")}catch(e){msg.textContent="連線失敗，請檢查網絡"}}});
     google.accounts.id.renderButton(box,{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"zh-TW",width:260})}catch(e){msg.textContent="Google 登入載入失敗"}};
   if(window.google&&google.accounts&&google.accounts.id){go();return}
