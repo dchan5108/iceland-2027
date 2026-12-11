@@ -358,7 +358,7 @@ function buildKML(){
 <Style id="opt"><IconStyle><Icon><href>https://maps.google.com/mapfiles/kml/paddle/ylw-circle.png</href></Icon></IconStyle></Style>`;
  DS.forEach(d=>{styles+=`<Style id="line${d.d}"><LineStyle><color>${kc(d.d>=0?COL[d.d]:"ff9e9e9e")}</color><width>4</width></LineStyle></Style>`});
  const desc=k=>{const p=SP[k];let h="";if(p){h+=`${ae(p.d)}<br>`;[["park","停車"],["hours","營業時間"],["ticket","門票／收費"],["book","預約"],["stay","建議停留"]].forEach(([f,l])=>{if(p[f])h+=`<b>${l}</b>：${p[f]}<br>`});(p.w||[]).forEach(t=>h+=`・${t}<br>`)}
-   h+=`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(Q[k]?Q[k]+", Iceland":pts[k][2]+","+pts[k][1])}">Google Maps 準確位置</a>`;if(PQ[k])h+=`<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PQ[k]+", Iceland")}">導航去停車場</a>`;return h};
+   h+=`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(Q[k]?Q[k]+", Iceland":pts[k][2]+","+pts[k][1])}">Google Maps 準確位置</a>`;if(PQ[k])h+=`<br><a href="https://www.google.com/maps/search/?api=1&query=${enc(PQ[k])}">導航去停車場</a>`;return h};
  const pm=(name,k,style,extra="")=>{const [,lon,lat]=pts[k];return `<Placemark><name>${x(ae(name))}</name><styleUrl>#${style}</styleUrl><description><![CDATA[${extra}${desc(k)}]]></description><Point><coordinates>${lon},${lat},0</coordinates></Point></Placemark>`};
  let body="";
  DS.forEach(d=>{
@@ -850,7 +850,7 @@ const qn=k=>NAVQ[k]||Q[k]||(UPTS[k]?`${UPTS[k][2]},${UPTS[k][1]}`:null)||(pts[k]
 /* 開車導航目的地：有停車場（PQ）就去停車場；步行、巴士、景點資料照用 qn */
 const cq=k=>NAVQ[k]||PQ[k]||qn(k);
 const PQ=DATA.PQ;
-const parkUrl=k=>PQ[k]?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PQ[k]+", Iceland")}`:"";
+const parkUrl=k=>PQ[k]?`https://www.google.com/maps/search/?api=1&query=${enc(PQ[k])}`:"";/* PQ 可以係搜尋字或者「緯度,經度」 */
 /* toilets: "有" = there is one at the spot; otherwise the nearest option */
 const WC={"grab": "沒有；博爾加內斯 Borgarnes 吃午餐時去", "glaum": "有（博物館，入場用）", "klaus": "鎮上油站或咖啡店", "bl": "有（入場後更衣室）", "hvamm": "有（入場後更衣室）", "graik": "有（店內，幫襯）", "icemem": "沒有；用附近咖啡店", "hall": "附近咖啡店或餐廳（幫襯）", "nauth": "有（更衣室，入場用）", "volc": "有（集合點小屋）", "ytri": "不肯定；最近較穩妥是 Vegamót 餐廳油站（54 號公路）", "budir": "沒有公廁；Hótel Búðir（幫襯）", "djup": "有（停車場洗手間）", "ingj": "沒有；最近是 Hellissandur 或 Ólafsvík 鎮", "kirk": "不肯定；最近較穩妥是格倫達菲厄澤 Grundarfjörður 鎮上油站（約 5 分鐘）", "borg": "有（餐廳，幫襯）", "stykk": "教堂沒有；鎮上港口一帶咖啡店或油站", "kolu": "沒有；最近是 1 號公路 Víðigerði 油站", "husa": "有（港口賞鯨公司售票處）", "geosea": "有（入場後）", "leir": "有（Krafla 停車場洗手間）", "goda": "有（Fosshóll 一帶，收費或幫襯）", "hver": "有（停車場，收費）", "dett": "有（西岸停車場）", "gufu": "沒有；藍色教堂所在的 Seyðisfjörður 鎮上用", "fask": "有（餐廳，幫襯）", "egg": "雕塑旁沒有；Djúpivogur 鎮上咖啡店或油站", "hvaln": "沒有；上一個是 Djúpivogur，下一個是赫本 Höfn（約 45 分鐘）", "petra": "有（博物館內）", "seyd": "鎮上咖啡店或油站", "vest": "有（Viking Café，入場費已包）", "jok": "有（停車場，可能收費）", "diam": "沒有；用對面冰河湖 Jökulsárlón 停車場", "fjall": "有（Frost 咖啡店旁）", "hof": "沒有固定公廁；最近是斯卡夫塔山 Skaftafell 遊客中心", "skaf": "有（遊客中心）", "svart": "步道沒有；出發前在遊客中心去", "eld": "沒有；最近是 Kirkjubæjarklaustur 油站", "fjad": "有（停車場，曾經有人遇到關閉）", "reyn": "有（Black Sand 餐廳旁，停車費已包）", "dyr": "有（停車場，收費約 200 ISK）", "solh": "有（停車場，可能收費）", "skog": "有（停車場旁，可能收費）", "skal": "有（馬場，參加者用）", "selj": "有（停車場，收費）", "gull": "有（上層遊客中心）", "geys": "有（Geysir Center 對面）", "silf": "有（P5 停車場）", "thing": "有（P1 遊客中心）", "skyl": "有（入場後）", "costco": "有（店內）"};
 if(REAL)for(const k in WC)if(SP[k])SP[k].wc=WC[k];
