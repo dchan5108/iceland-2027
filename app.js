@@ -403,7 +403,7 @@ const RNAV=(a,dd)=>{const p=String(a).replace(/<[^>]*>/g,""),W="",G="https://www
   else if(/^早餐：Ketilkaffi/.test(p))u=G+enc("Ketilkaffi, Akureyri")+W;
   return u?` data-nav="${escA(u)}" data-walk="1"`:""};
 /* 私人小行程（y 行）：「出發去 X／開回 X」也有導航 */
-const YNAV=a=>{const m=String(a).replace(/<[^>]*>/g,"").match(/^(?:出發去|開一部車去|開車去|開去|開回)\s*([^\s（(，,]+)/);if(!m)return "";const nm0=m[1],k=Object.keys(pts).find(k=>String(pts[k][0]).includes(nm0)),q=k?qn(k):nm0+", Iceland";return ` data-nav="${escA(`https://www.google.com/maps/search/?api=1&query=${enc(q)}`)}"`};
+const YNAV=a=>{const m=String(a).replace(/<[^>]*>/g,"").match(/^(?:出發去|開一部車去|開車去|開去|開回)\s*([^\s（(，,]+)/);if(!m)return "";const nm0=m[1],k=Object.keys(pts).find(k=>String(pts[k][0]).includes(nm0)),q=k?cq(k):nm0+", Iceland";return ` data-nav="${escA(`https://www.google.com/maps/search/?api=1&query=${enc(q)}`)}"`};
 const dLab=d=>d===-5?"H0":d===-4?"徒步":d<0?(days.find(x=>x.d===d)||{date:""}).date.replace(/（[^）]*）/g,"").replace(/\s/g,""):`D${d}`;
 const shiftClock=s=>!OFS?s:s.replace(/(\d{1,2}):(\d{2})/g,(m,h,mi)=>{let t=+h*60+ +mi-OFS;if(t<0)t+=1440;return `${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`});
 const shiftBook=s=>!OFS?s:s.replace(/(預約(?:約)? ?)(\d{1,2}:\d{2})/g,(m,p,t)=>p+shiftClock(t));
@@ -785,11 +785,11 @@ const vq=v=>v in VQ?VQ[v]:String(v).replace(/[（(][^）)]*[）)]/g,"").trim()||
 const dir=(stops,mode)=>{const o=stops[0],d=stops[stops.length-1],w=stops.slice(1,-1);
   return `https://www.google.com/maps/search/?api=1&query=${enc(d)}`};
 const stopsOf=day=>{const lg=day.legs.filter(l=>!l.c2);if(!lg.length)return[];const s=[lg[0].a];lg.forEach(l=>{(l.via||[]).forEach(v=>s.push("via:"+v));s.push(l.b)});return s};
-const legUrl=l=>dir([qn(l.a),...(l.via||[]).map(vq).filter(Boolean),qn(l.b)],l.city?"transit":"");
+const legUrl=l=>{const f=l.city?qn:cq;return dir([f(l.a),...(l.via||[]).map(vq).filter(Boolean),f(l.b)],l.city?"transit":"")};
 const dayUrl=day=>{let s=stopsOf(day);
   /* 加入咗早起行程（例如 D3 Stykkishólmur）：全日導航先去早起景點再返出發點 */
   try{const eo=(day.opt||[]).find(x=>x.early&&x.k&&pts[x.k]);if(eo&&s.length&&(RECP[day.d]||[]).includes(eo.id)){const o=s[0],r=s.filter((k,i)=>i===0||k!==eo.k);s=[o,eo.k,o,...r.slice(1)]}}catch(e){}
-  return s.length?dir(s.map(k=>k.startsWith("via:")?vq(k.slice(4)):qn(k)).filter(Boolean)):null};
+  return s.length?dir(s.map(k=>k.startsWith("via:")?vq(k.slice(4)):cq(k)).filter(Boolean)):null};
 const Rd=Math.PI/180;
 function sunAt(Nd,lat,lon,rise,zen){const lh=lon/15,t=Nd+((rise?6:18)-lh)/24,M=0.9856*t-3.289;
   const Lg=(M+1.916*Math.sin(M*Rd)+0.020*Math.sin(2*M*Rd)+282.634+360)%360;
@@ -847,6 +847,8 @@ Object.entries({lmlg:"Laugavegur 徒步起點，海拔約 600 米。四周是彩
 const SPKW=DATA.SPKW;
 const NAVQ={dett:"https://maps.app.goo.gl/oNYhVgamqSEoWtSW8"};/* 黛提瀑布西岸停車場（862 柏油路，避開東岸 864 石路） */
 const qn=k=>NAVQ[k]||Q[k]||(UPTS[k]?`${UPTS[k][2]},${UPTS[k][1]}`:null)||(pts[k]?`${pts[k][2]},${pts[k][1]}`:null)||k;
+/* 開車導航目的地：有停車場（PQ）就去停車場；步行、巴士、景點資料照用 qn */
+const cq=k=>NAVQ[k]||PQ[k]||qn(k);
 const PQ=DATA.PQ;
 const parkUrl=k=>PQ[k]?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PQ[k]+", Iceland")}`:"";
 /* toilets: "有" = there is one at the spot; otherwise the nearest option */
@@ -856,7 +858,7 @@ if(REAL)for(const k in WC)if(SP[k])SP[k].wc=WC[k];
 const SUNRISE=DATA.SUNRISE;
 
 const SPF=DATA.SPF;
-const spDetail=k=>{const p=SP[k],pu=parkUrl(k);return `<div class="spd"><div class="spt">${p.t}</div><p>${p.d}${ieB("sp",k,"d",p.d)}</p><dl>${SPF.filter(([f])=>p[f]).map(([f,l])=>`<dt>${l}</dt><dd>${p[f]}${typeof p[f]==="string"?ieB("sp",k,f,p[f]):""}${f==="park"&&pu?` <a class="plink navpill" href="${pu}" target="_blank" rel="noopener">停車場</a>`:""}</dd>`).join("")}${p.w&&p.w.length?`<dt>注意事項</dt><dd><ul>${p.w.map(x=>`<li>${x}</li>`).join("")}</ul></dd>`:""}</dl>${p.map?`<a class="plink" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}" target="_blank" rel="noopener">Google Maps ↗</a>`:""}</div>`};
+const spDetail=k=>{const p=SP[k],pu=parkUrl(k);return `<div class="spd"><div class="spt">${p.t}</div><p>${p.d}${ieB("sp",k,"d",p.d)}</p><dl>${SPF.filter(([f])=>p[f]).map(([f,l])=>`<dt>${l}</dt><dd>${p[f]}${typeof p[f]==="string"?ieB("sp",k,f,p[f]):""}${f==="park"&&pu?` <a class="plink navpill" href="${pu}" target="_blank" rel="noopener">停車場</a>`:""}</dd>`).join("")}${p.w&&p.w.length?`<dt>注意事項</dt><dd><ul>${p.w.map(x=>`<li>${x}</li>`).join("")}</ul></dd>`:""}</dl>${p.map||Q[k]?`<a class="plink" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map||Q[k])}" target="_blank" rel="noopener">Google Maps ↗</a>`:""}</div>`};
 
 let TIPS=DATA.TIPS;
 /* 文字覆寫（DT 版編輯，按項目存；空值 = 原版）：行程備註、注意事項、景點資料 */
@@ -1030,7 +1032,7 @@ function richRows(day){
   /* 時間軸每行：名稱＋停留／車程＋一行簡介；其餘資料收在「詳情」 */
   const dep=depI(plan),LG=(day.legs||[]).filter(l=>!l.c2&&!l.hide),usedL=new Set(),PD={v:null};
   /* 開車行的目的地：之後第一個有地點的站；按這一行就導航去那裡 */
-  const drvTo=i=>{if(day.d===-4)return "";{/* 目的地唔喺地圖站嘅開車行：直接用名搜尋導航 */const DNAV=[[/^退房（Old farm）出發去 Akureyri/,"Akureyri"],[/^開去 Polar Hestar/,"Grýtubakki II, Grenivík"]],ov=DNAV.find(([r])=>r.test(String(plan[i][1]).replace(/<[^>]*>/g,"")));if(ov)return ` data-nav="${escA(`https://www.google.com/maps/search/?api=1&query=${enc(ov[1])}`)}"`}let j=i+1;const pk=x=>plan[x][2]==="pk"&&att[x].sp[0]&&(pts[att[x].sp[0]]||Q[att[x].sp[0]]);/* 可選站（例如 Diamond Beach）：導航去佢，同標題一致 */while(j<plan.length&&!SK[j]&&!pk(j))j++;const k=j<plan.length?(SK[j]||(pk(j)?att[j].sp[0]:"")):"";if(!k||!(pts[k]||Q[k]))return "";const q=qn(k),lg0=(day.legs||[]).find(l=>l.b===k&&!l.walk);return ` data-to="${escA(k)}"${lg0&&lg0.m?` data-dm="${Math.round(lg0.m)}"`:""} data-nav="${escA(`https://www.google.com/maps/search/?api=1&query=${enc(q)}`)}"`};
+  const drvTo=i=>{if(day.d===-4)return "";{/* 目的地唔喺地圖站嘅開車行：直接用名搜尋導航 */const DNAV=[[/^退房（Old farm）出發去 Akureyri/,"Akureyri"],[/^開去 Polar Hestar/,"Grýtubakki II, Grenivík"]],ov=DNAV.find(([r])=>r.test(String(plan[i][1]).replace(/<[^>]*>/g,"")));if(ov)return ` data-nav="${escA(`https://www.google.com/maps/search/?api=1&query=${enc(ov[1])}`)}"`}let j=i+1;const pk=x=>plan[x][2]==="pk"&&att[x].sp[0]&&(pts[att[x].sp[0]]||Q[att[x].sp[0]]);/* 可選站（例如 Diamond Beach）：導航去佢，同標題一致 */while(j<plan.length&&!SK[j]&&!pk(j))j++;const k=j<plan.length?(SK[j]||(pk(j)?att[j].sp[0]:"")):"";if(!k||!(pts[k]||Q[k]))return "";const q=cq(k),lg0=(day.legs||[]).find(l=>l.b===k&&!l.walk);return ` data-to="${escA(k)}"${lg0&&lg0.m?` data-dm="${Math.round(lg0.m)}"`:""} data-nav="${escA(`https://www.google.com/maps/search/?api=1&query=${enc(q)}`)}"`};
   const driveTo=k=>{const i=LG.findIndex((l,x)=>!usedL.has(x)&&l.b===k);if(i<0)return 0;usedL.add(i);return LG[i]};
   const bodyA=plan.map(([t,a,f],i)=>{if(isConn(i)){if(SK[i])driveTo(SK[i]);const p=String(a).replace(/<[^>]*>/g,"");
       let tx=p.replace(/\s*[（(]\s*/," · ").replace(/[）)]\s*[：:，,]\s*/," · ").replace(/[）)]\s*$/,"").replace(/[）)]\s*/g," ").replace(/[；;]\s*/g," · ").replace(/\s+·/g," ·");
@@ -1066,7 +1068,7 @@ function richRows(day){
      plan.forEach((r,i)=>{const k=SK[i];if(!k||!pts[k]||i===0)return;let j=i-1;while(j>=0&&!plan[j])j--;if(j<0)return;
        if(isConn(j)||isDrv(plan[j][1])||j===dep)return;
        let ps=i-1;while(ps>=0&&!SK[ps])ps--;if(ps<0)return;for(let q=ps+1;q<i;q++){if(plan[q]&&plan[q][2]!=="m"&&!isConn(q))return}const lg=(day.legs||[]).find(l=>l.a===SK[ps]&&l.b===k&&!l.c2&&!l.walk&&!l.ride&&!l.city);if(!lg||!lg.m)return;
-       const pv=sm(plan[j][0]),at=pv?pv.e:null,me=sm(r[0]);if(at!=null&&me&&Math.abs(at+lg.m-me.s)>20)return;const q=qn(k),nav=`https://www.google.com/maps/search/?api=1&query=${enc(q)}`,lng=lg.m>=120;
+       const pv=sm(plan[j][0]),at=pv?pv.e:null,me=sm(r[0]);if(at!=null&&me&&Math.abs(at+lg.m-me.s)>20)return;const q=cq(k),nav=`https://www.google.com/maps/search/?api=1&query=${enc(q)}`,lng=lg.m>=120;
        const h=`<span class="t cn">${at!=null?hm(at):""}</span><span class="a drv cn auto${lng?" longd":""}" data-to="${escA(k)}" data-nav="${escA(nav)}"><svg class="cnic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/></svg>約 ${du(lg.m)}${lng?`<span class="alrt drvA">長途駕駛</span>`:""}</span>`;
        const b=bodyA[i];if(/^<div class="tod/.test(b)){const x=b.indexOf("</div>")+6;bodyA[i]=b.slice(0,x)+h+b.slice(x)}else bodyA[i]=h+b})}catch(e){}
   /* AI 建議同行程調整原因放入行程表（喺相關嗰行下面），版本掣上面唔再因版本變高度 */
