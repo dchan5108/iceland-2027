@@ -1601,11 +1601,11 @@ html.spon{overflow:hidden}
 .stx b{font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stx small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 最佳結果大卡 */
-.sptop{background:var(--card);border-radius:14px;overflow:hidden}
-.sptop .sgrp{border-radius:0}
-.sptop .sic{width:44px;height:44px;border-radius:11px}
-.sptop .sic svg{width:22px;height:22px}
-.sptop .stx b{font-size:17px;font-weight:600}
+.spp .sptop{background:var(--card);border-radius:14px;overflow:hidden}
+.spp .sptop .sgrp{border-radius:0}
+.spp .sptop .sic{width:44px;height:44px;border-radius:11px}
+.spp .sptop .sic svg{width:22px;height:22px}
+.spp .sptop .stx b{font-size:17px;font-weight:600}
 .sacts{display:flex;gap:8px;padding:0 12px 12px}
 .sact{flex:1;text-align:center;padding:8px 0;border:0;border-radius:9px;background:var(--fill);color:var(--route);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
 .spnone{padding:18px 4px;color:var(--muted);font-size:14px}
@@ -1615,7 +1615,7 @@ html.spon{overflow:hidden}
 @media (min-width:820px){
 .spot{align-items:flex-start;padding:12vh 16px 16px;background:rgba(0,0,0,.18);-webkit-backdrop-filter:none;backdrop-filter:none}
 .spp{max-width:640px;max-height:72vh;padding-top:0;border-radius:18px;background:var(--card);box-shadow:var(--shadow-l);overflow:hidden}
-.sgrp,.sptop{background:var(--bg)}
+.sgrp,.spp .sptop{background:var(--bg)}
 }
 .hero .nw{white-space:nowrap}
 @media (max-width:819px){
